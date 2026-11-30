@@ -212,16 +212,6 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .hint{color:var(--muted);font-size:.9rem;margin:0}
 .legend-notes .hint{opacity:.72}
 .hint+.hint{margin-top:8px}
-.site-footer{padding-bottom:24px;color:var(--muted);color:color-mix(in srgb,var(--ink) 68%,transparent);font-size:.8125rem}
-.footer-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 20px;padding-top:10px}
-.footer-credit{margin:4px 0}
-.footer-credit strong{font-weight:600}
-.footer-actions{display:flex;align-items:center;gap:6px}
-.footer-action{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:2px 7px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
-.footer-action:hover,.footer-action:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.footer-action svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.share-status{margin:0;text-align:end}
-.share-status:not(:empty){margin-top:6px}
 :root{--focus-ring:color-mix(in srgb,var(--focus) 48%,transparent)}
 :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 .style-option:focus-visible{outline-offset:-2px}
@@ -243,10 +233,6 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 @media (max-width:600px){
   .roll-empty{display:none}
   .samples-label{flex-basis:100%}
-  .footer-row{display:grid;justify-content:start}
-  .footer-actions{flex-wrap:wrap;margin-inline-start:-7px}
-  .footer-action{min-height:44px}
-  .share-status{text-align:start}
 }
 
 .christmas-backdrop{
