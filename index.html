@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <title>Turn Source Code Into Music | Leitmotif</title>
 <meta name="description" content="Paste source code into Leitmotif and hear it become deterministic music in your browser. Try Ambient or Piano, watch live visualizations, and export a WAV.">
 <meta name="application-name" content="Leitmotif">
@@ -14,15 +20,15 @@
 <meta property="og:title" content="Turn Source Code Into Music | Leitmotif">
 <meta property="og:description" content="Paste source code and hear it become deterministic music in your browser, with live visualizations and WAV export.">
 <meta property="og:url" content="https://iam0k.github.io/leitmotif/">
-<meta property="og:image" content="https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="904">
-<meta property="og:image:alt" content="Leitmotif playing a JavaScript snippet with a live spectrogram.">
+<meta property="og:image" content="https://iam0k.github.io/leitmotif/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leitmotif: Hear your code. A live spectrogram of a JavaScript snippet playing as music.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Turn Source Code Into Music | Leitmotif">
 <meta name="twitter:description" content="Paste source code and hear it become deterministic music in your browser, with live visualizations and WAV export.">
-<meta name="twitter:image" content="https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png">
-<meta name="twitter:image:alt" content="Leitmotif playing a JavaScript snippet with a live spectrogram.">
+<meta name="twitter:image" content="https://iam0k.github.io/leitmotif/assets/social-card.png">
+<meta name="twitter:image:alt" content="Leitmotif: Hear your code. A live spectrogram of a JavaScript snippet playing as music.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -59,15 +65,33 @@
         "Local in-browser processing"
       ],
       "screenshot": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
-      "sameAs": "https://github.com/iam0k/leitmotif",
+      "author": { "@id": "https://iam0k.github.io/leitmotif/#author" },
+      "creator": { "@id": "https://iam0k.github.io/leitmotif/#author" },
       "license": "https://github.com/iam0k/leitmotif/blob/main/LICENSE",
       "softwareHelp": {
         "@type": "WebPage",
-        "@id": "https://iam0k.github.io/leitmotif/docs/site/overview.html"
+        "@id": "https://iam0k.github.io/leitmotif/docs/site/"
       },
       "isPartOf": {
         "@id": "https://iam0k.github.io/leitmotif/#website"
       }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://iam0k.github.io/leitmotif/#source",
+      "name": "Leitmotif source code",
+      "codeRepository": "https://github.com/iam0k/leitmotif",
+      "programmingLanguage": ["JavaScript", "HTML", "CSS"],
+      "runtimePlatform": "Web browser",
+      "license": "https://github.com/iam0k/leitmotif/blob/main/LICENSE",
+      "author": { "@id": "https://iam0k.github.io/leitmotif/#author" },
+      "targetProduct": { "@id": "https://iam0k.github.io/leitmotif/#application" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://iam0k.github.io/leitmotif/#author",
+      "name": "iam0k",
+      "url": "https://github.com/iam0k"
     }
   ]
 }
@@ -194,7 +218,26 @@
 
     <aside class="legend" aria-labelledby="orchestra-title">
       <h2 id="orchestra-title">Meet the little code orchestra</h2>
-      <div class="orchestra" id="orchestra"></div>
+      <!-- The default Ambient legend, so readers without JavaScript see it; renderOrchestra() replaces it. -->
+      <div class="orchestra" id="orchestra">
+        <div class="orchestra-section"><h3>Melody</h3><ul>
+          <li class="orchestra-voice" data-voice="name"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Synth lead</span><span class="voice-detail">Each variable name gets a note and a spot in the stereo field.</span></span></li>
+          <li class="orchestra-voice" data-voice="call"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Electric piano</span><span class="voice-detail">Function calls play soft electric piano notes.</span></span></li>
+          <li class="orchestra-voice" data-voice="str"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Arpeggios</span><span class="voice-detail">Longer strings unfold into longer runs.</span></span></li>
+          <li class="orchestra-voice" data-voice="num"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Marimba</span><span class="voice-detail">Numbers play little wooden notes.</span></span></li>
+        </ul></div>
+        <div class="orchestra-section"><h3>Rhythm</h3><ul>
+          <li class="orchestra-voice" data-voice="ctrl"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Kick drum</span><span class="voice-detail">If, for, and return play the kick and briefly soften the harmony.</span></span></li>
+          <li class="orchestra-voice" data-voice="punct"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Hi-hat</span><span class="voice-detail">Brackets and semicolons tap out the beat.</span></span></li>
+          <li class="orchestra-voice" data-voice="op"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Little percussion</span><span class="voice-detail">Operators tap, shake, or click.</span></span></li>
+        </ul></div>
+        <div class="orchestra-section"><h3>Texture</h3><ul>
+          <li class="orchestra-voice" data-voice="type"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Handpan</span><span class="voice-detail">Types and classes play soft, resonant chords.</span></span></li>
+          <li class="orchestra-voice" data-voice="kw"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Bass</span><span class="voice-detail">Keywords like class, public, and int play notes from the current chord.</span></span></li>
+          <li class="orchestra-voice" data-voice="com"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Bell</span><span class="voice-detail">Comments ring out like a small bell.</span></span></li>
+          <li class="orchestra-voice" data-voice="pad"><span class="voice-mark" aria-hidden="true"></span><span><span class="voice-name">Harmony</span><span class="voice-detail">A soft pad plays chords that follow the melody.</span></span></li>
+        </ul></div>
+      </div>
       <div class="legend-notes">
         <span class="note-mark" aria-hidden="true">♪</span>
         <div class="note-copy">

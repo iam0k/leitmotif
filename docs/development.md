@@ -23,6 +23,7 @@ Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative 
 | Piano sample selection | [tools/bundle-piano-samples.mjs](../tools/bundle-piano-samples.mjs) |
 | Self-hosted fonts | [tools/fetch-fonts.mjs](../tools/fetch-fonts.mjs), [styles/fonts.css](../styles/fonts.css) |
 | Holiday backdrop | [assets/jingle-bells-christmas.svg](../assets/jingle-bells-christmas.svg) |
+| Icons and social image | [assets/icons/](../assets/icons/), [tools/social-card.html](../tools/social-card.html) |
 
 ## How do I verify a change?
 

@@ -1140,7 +1140,7 @@ function renderOrchestra(style, score){
       var row = document.createElement("li"), mark = document.createElement("span");
       var copy = document.createElement("span"), label = document.createElement("span"), detail = document.createElement("span");
       row.className = "orchestra-voice";
-      row.style.setProperty("--voice-color", "var(--c-" + voice + ")");
+      row.dataset.voice = voice;
       mark.className = "voice-mark";
       mark.setAttribute("aria-hidden", "true");
       label.className = "voice-name";

@@ -224,6 +224,18 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 }
 .orchestra-section h3::after{content:"";flex:1;border-top:1px solid var(--line);opacity:.65}
 .orchestra-section ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:13px}
+/* Voice colors match the static legend markup and renderOrchestra(). */
+.orchestra-voice[data-voice="name"]{--voice-color:var(--c-name)}
+.orchestra-voice[data-voice="call"]{--voice-color:var(--c-call)}
+.orchestra-voice[data-voice="str"]{--voice-color:var(--c-str)}
+.orchestra-voice[data-voice="num"]{--voice-color:var(--c-num)}
+.orchestra-voice[data-voice="ctrl"]{--voice-color:var(--c-ctrl)}
+.orchestra-voice[data-voice="punct"]{--voice-color:var(--c-punct)}
+.orchestra-voice[data-voice="op"]{--voice-color:var(--c-op)}
+.orchestra-voice[data-voice="type"]{--voice-color:var(--c-type)}
+.orchestra-voice[data-voice="kw"]{--voice-color:var(--c-kw)}
+.orchestra-voice[data-voice="com"]{--voice-color:var(--c-com)}
+.orchestra-voice[data-voice="pad"]{--voice-color:var(--c-pad)}
 .orchestra-voice{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start}
 .voice-mark{width:20px;height:5px;margin-top:.56rem;border-radius:999px;background:var(--voice-color)}
 .voice-name{display:block;font-size:.94rem;font-weight:600;line-height:1.4}
