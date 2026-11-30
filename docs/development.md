@@ -48,11 +48,12 @@ Use this manual checklist. The project has no automated test suite yet.
 1. Open `index.html` directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use and that **Play** keeps keyboard focus while it loads.
 2. Try **Python · Twinkle** and **Jingle Bells**. Check that Jingle Bells plays the written tune in both Ambient and Piano.
 3. Paste a snippet, edit it, then press **Play**. Check that the active token follows the score and the editor unlocks after **Stop**.
-4. Try **Undo** after **Clear**. Switch between two examples and use **Back to my code** to restore your draft.
-5. Switch among **Spectrogram**, **Piano Roll**, and **Notes** during playback. Use **Save WAV** on a short snippet and play the file.
-6. Check both themes and a narrow mobile viewport. Use **Tab** and **Shift+Tab** through the controls and arrow keys in the style menu.
-7. Enable reduced motion, then play Jingle Bells. Check that the snow stays still.
-8. If you changed the docs, run `node tools/build-docs.mjs --check`.
+4. Play the pasted snippet and select **C#** during playback. Check that playback stops and the example has syntax colors. Press **Play** again and check that the active highlight follows the example's tokens.
+5. Try **Undo** after **Clear**. Switch between two examples and use **Back to my code** to restore your draft.
+6. Switch among **Spectrogram**, **Piano Roll**, and **Notes** during playback. Use **Save WAV** on a short snippet and play the file.
+7. Check both themes and a narrow mobile viewport. Use **Tab** and **Shift+Tab** through the controls and arrow keys in the style menu.
+8. Enable reduced motion, then play Jingle Bells. Check that the snow stays still.
+9. If you changed the docs, run `node tools/build-docs.mjs --check`.
 
 ### What should playback look like on mobile?
 

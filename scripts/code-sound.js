@@ -1469,7 +1469,11 @@ function paintHighlights(toks, segments){
 
 function setEditorText(text){
   var scrollTop = codeEl.scrollTop;
-  codeEl.textContent = text;
+  // Keep replacement text in an inline element so WebKit can paint
+  // highlights after a multiline paste.
+  const source = document.createElement("span");
+  source.textContent = text;
+  codeEl.replaceChildren(source);
   codeEl.scrollTop = scrollTop;
 }
 
