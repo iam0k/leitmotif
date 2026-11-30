@@ -29,7 +29,7 @@ source code -> tokenize() -> build() -> events measured in steps
 ### 1. Tokenizer (`RULES`, `tokenize`)
 
 The simplified regex tokenizer supports C-like languages and Python. Rule order matters:
-`comment` (`//`, `/* */`, `#`) -> `string` (quoted strings, template literals, triple-quoted strings, C# interpolated and verbatim strings) -> `newline` -> `space` -> `number` -> `word` -> `punct` (`{}()[];`) -> `op` (runs of `=+-*/%<>!&|^~?:.`) -> `other` (anything else, such as commas; silent).
+`comment` (`//`, `/* */`, `#`) -> `string` (quoted strings, template literals, triple-quoted strings, C# interpolated and verbatim strings) -> `newline` -> `space` -> `number` -> `word` (Unicode letters, digits, and underscores; symbols such as smart quotes, dashes, `×`, `÷`, and emoji are `other`) -> `punct` (`{}()[];`) -> `op` (runs of `=+-*/%<>!&|^~?:.`) -> `other` (anything else, such as commas; silent).
 
 ### 2. Event construction (`build`)
 
@@ -38,8 +38,8 @@ One **step is an eighth note**. A bar (`BAR`) is 8 steps. Every event stores `de
 | Token | Class | Instrument | Duration (`delta`) |
 |---|---|---|---|
 | Variable | `name` | `lead`: synth lead with two detuned oscillators, filter, and vibrato | 1 |
-| Name before `(` | `call` | `call`: FM electric piano | 1 |
-| Capitalized name (`/^[A-Z][a-z0-9]/`) | `type` | `handpan chord`: soft resonant three-note handpan-like voice | 1 |
+| Name before `(`, including capitalized method names such as `ContainsKey(` | `call` | `call`: FM electric piano | 1 |
+| Capitalized name (`/^[A-Z][a-z0-9]/`) that is not a call, or that follows `new` | `type` | `handpan chord`: soft resonant three-note handpan-like voice | 1 |
 | `class`, `public`, `int`, etc. (`KEYWORDS`) | `kw` | `bass`: bass note from the current chord | 1 |
 | `if`, `for`, `return`, etc. (`CONTROL`) | `ctrl` | `kick` | 1 |
 | String | `str` | `arp`: 3–8 chord tones based on string length / 4 | 1 |
@@ -96,7 +96,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 
 ### 7. Scheduler, editor, and visualization
 
-- `schedule()` runs every 25 ms and schedules events within a 150 ms lookahead window. Tempo is read live, so the slider works during playback.
+- `schedule()` runs every 25 ms and schedules events within a 150 ms lookahead window. While the tab is hidden, browsers run timers about once a second, so the lookahead grows to 2 seconds and `visibilitychange` fills it at once. Tempo is read live, so the slider works during playback.
 - The tempo control is intentionally hidden in the current UI, but its markup and live-tempo logic must remain available for possible future use.
 - The single contenteditable `<pre>` is the editor and playback surface. `refreshEditor()` colors tokens with the CSS Custom Highlight API (`::highlight(t-*)`) and does not rewrite the editor DOM while the visitor types, so the caret and the browser's native undo and redo history stay intact. Only examples, Clear, Undo, Back to my code, and over-limit edits replace the text. Browsers without the API fall back to rebuilding token spans, which resets native undo. Highlights cannot change font weight or style, so bold and italic token styles appear only in the fallback.
 - `readEditor()` reads the editor as rendered text. Typed line breaks can arrive as `<br>` or block elements, which `textContent` ignores; a final `<br>` is the browser's caret placeholder and is not counted. Paste and drop insert through `execCommand("insertText")` so they stay undoable.
@@ -104,7 +104,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - A semi-transparent SVG icon button for Clear sits inside the editor's top-right corner. Keep its English `aria-label` and `title` attributes. It is disabled during playback. Pasting remains available through native keyboard and context-menu actions.
 - Clear offers one-step Undo. Loading an example saves the visitor's current draft and style in memory for Back to my code. Switching between built-in examples keeps the draft. Editing an example makes that version the current draft.
 - Paste formatting normalizes line endings, converts tabs to four spaces, trims trailing whitespace, and removes common leading indentation without rewriting syntax.
-- Paste and drop read only `text/plain`. Render source with text nodes and keep insertion ranges inside the editor. The editor limits source to 64,000 UTF-16 code units and restores the last valid text if a native edit exceeds the limit.
+- Paste and drop read only `text/plain`. Text dragged within the editor moves natively; text dropped from elsewhere is inserted as a copy. Render source with text nodes and keep insertion ranges inside the editor. The editor limits source to 64,000 UTF-16 code units and restores the last valid text if a native edit exceeds the limit.
 - Tab and Shift+Tab use the browser's native focus order, which follows the document order and includes the editor. Do not intercept Tab or add positive `tabindex` values. The music style menu uses arrow keys, and Tab closes it and continues from the style button. Keyboard focus shows a dismissible hint and a translucent outline with at least 3:1 contrast. The editor hint hides after 2.5 seconds.
 - During playback, the editor becomes read-only. `visQueue` is processed in `requestAnimationFrame` to highlight the active token (an `on-*` highlight, or the `.on` span class in the fallback) and add notes to the canvas piano roll at 110 px/s.
 - The visualizer toolbar offers Spectrogram, Piano Roll, and Notes and displays the active view's name beside the controls. Ambient defaults to Spectrogram and Piano defaults to Piano Roll. Notes shows recent pitches on a live treble and bass staff. The spectrogram keeps eight seconds of logarithmically spaced frequency history during playback and uses a violet-to-yellow intensity scale in decibels. All three views can be switched mid-playback.
@@ -118,6 +118,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - A first line of `# Leitmotif: F minor` changes the Ambient scale to F minor.
 - The Jingle Bells example uses `# Leitmotif: Jingle Bells` and a literal Python `score` tuple. Each row supplies a bass MIDI note, a melody MIDI note (0 for a rest), and a duration in sixteenth notes. The engine reads the table without executing Python, and the orchestra legend follows the arrangement while the table is valid. The example defaults to Ambient and also plays the written tune in Piano. Both styles start at 132 BPM and add soft sleigh bells on the offbeats in live playback and WAV export.
 - Piano uses C major at 88 BPM and recordings of Alexander Holm's Salamander Grand Piano V3. The browser downloads and decodes the bundled MP3 bank on first use. Live playback and offline WAV export share the same samples and voice mapping.
+- One status line under the transport buttons (`setTransportStatus()`) reports Piano loading errors, truncated playback, and WAV export progress.
 - The style selector sits beside Play and Save WAV. The tempo follows the selected style or the written arrangement's default. The selection is locked while a melody is playing.
 
 ## Conventions
@@ -128,6 +129,8 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - Voice colors (`--c-*`) are shared by the legend, syntax highlighting, and piano roll. Add a new voice color everywhere it is represented.
 - Music and rhythm must be deterministic. Randomness is allowed only for percussion noise and the reverb impulse response.
 - Keep the current version free of external JavaScript libraries; use the Web Audio API directly.
+- The browser baseline is Chrome and Edge 111+, Firefox 136+, and Safari 16.2+ (set by CSS `color-mix()`, `Object.hasOwn`, and `contenteditable="plaintext-only"`). Do not add fallbacks for older browsers. Feature checks remain only for APIs outside the baseline: the CSS Custom Highlight API, Web Share, the Clipboard API, and caret lookup from a point.
+- Declare constants near the top of the script and page elements and shared state in the block before the functions that read them. The file still mixes `var` with newer syntax; use `const` and `let` in new code and convert the rest during the TypeScript refactor.
 - Maintain visible focus states and a responsive layout down to mobile widths.
 - Keep text, including syntax colors, at 4.5:1 contrast or more against its background in both themes. Do not lower text contrast with `opacity`.
 - A button whose visible label changes (Play/Stop, the theme toggle) must not also use `aria-pressed`. Wrap decorative glyphs such as ▶, ■, ◐, and ☀ in `aria-hidden` spans. The visualizer canvas has `role="img"` and a label that names the current view; the compact spectrum is decorative and hidden from assistive technology.
@@ -136,12 +139,11 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 ## Known limitations and technical debt
 
 - The application logic is grouped in one JavaScript file. There are no modules, tests, or build system.
-- The tokenizer is intentionally simplified: `#` is always a comment, which breaks C# `#region` and JavaScript private fields; single quotes conflict with Rust lifetimes; structural context is not parsed.
+- The tokenizer is intentionally simplified: `#` is always a comment, which breaks C# `#region` and JavaScript private fields; single quotes conflict with Rust lifetimes; structural context is not parsed. Keywords are global across languages; contextual words such as `data`, `event`, `get`, `set`, `select`, `print`, and `type` count as keywords only when a word, string, `{`, or `;` follows, so `return data;` still plays as a keyword.
 - Changing tempo during playback can slightly desynchronize token events and the harmony clock.
-- Playback is capped at 4,000 events (`MAX_EVENTS`).
+- Playback is capped at 4,000 events (`MAX_EVENTS`). Live playback shows a notice when a snippet is truncated.
 - Harmony selection is simple and can choose surprising chords.
 - There is no video export or shareable URL.
-- Older browsers without `StereoPannerNode` fall back to centered audio.
 
 ## Verification
 

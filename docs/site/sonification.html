@@ -118,8 +118,8 @@
               <thead><tr><th scope="col">Source token</th><th scope="col">Ambient sound</th><th scope="col">Advance in steps</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Plain name</th><td>Synth lead</td><td>1</td></tr>
-                <tr><th scope="row">Name before <code>(</code></th><td>Electric piano</td><td>1</td></tr>
-                <tr><th scope="row">Type-like name such as <code>Counter</code></th><td>Handpan chord</td><td>1</td></tr>
+                <tr><th scope="row">Name before <code>(</code>, such as <code>retry(</code> or C# <code>ContainsKey(</code></th><td>Electric piano</td><td>1</td></tr>
+                <tr><th scope="row">Other capitalized name, such as <code>Counter</code> or <code>new Error(</code></th><td>Handpan chord</td><td>1</td></tr>
                 <tr><th scope="row">Keyword such as <code>class</code> or <code>let</code></th><td>Bass</td><td>1</td></tr>
                 <tr><th scope="row">Control flow such as <code>if</code> or <code>return</code></th><td>Kick</td><td>1</td></tr>
                 <tr><th scope="row">String literal</th><td>Arpeggio</td><td>1</td></tr>
@@ -132,6 +132,7 @@
               </tbody>
             </table>
           </div>
+          <p>Some words are keywords in one language and ordinary names in another, such as <code>data</code>, <code>event</code>, <code>get</code>, <code>set</code>, <code>select</code>, <code>print</code>, and <code>type</code>. Leitmotif treats them as keywords only when another word, a string, <code>{</code>, or <code>;</code> follows. So <code>get;</code> in a C# property plays bass, while <code>data.status</code> and <code>print(x)</code> play as a name and a call.</p>
           <p>Piano gives these roles to grand piano samples. A name plays a right-hand note. A call plays a short two-note reply. An operator adds an accent with zero advance.</p>
         </section>
 

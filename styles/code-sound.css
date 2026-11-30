@@ -129,8 +129,8 @@ canvas{display:block;width:100%;height:100%}
 .style-option[hidden]{display:none}
 .style-option-check{width:1em;visibility:hidden}
 .style-option[aria-checked="true"] .style-option-check{visibility:visible}
-.save-status{flex:0 0 100%;margin:0;color:var(--muted);font-size:.9rem}
-.save-status:empty{position:absolute}
+.transport-status{flex:0 0 100%;margin:0;color:var(--muted);font-size:.9rem}
+.transport-status:empty{position:absolute}
 .ctl{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
 .tempo-control[hidden]{display:none}
 input[type=range]{accent-color:var(--ink);width:150px;max-width:40vw}
@@ -249,7 +249,7 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
   .transport-button{width:100%;min-width:0;padding-inline:10px}
   .play,.save-wav{white-space:normal}
   .spectrum-wrap{grid-column:2;grid-row:2;width:100%;margin-left:0}
-  .tempo-control,.save-status{grid-column:1/-1}
+  .tempo-control,.transport-status{grid-column:1/-1}
 }
 @media (max-width:600px){
   .roll-empty{display:none}

@@ -237,9 +237,39 @@ js: [
 
 var CONTROL = new Set("if else elif for foreach while do switch case default return break continue try catch except finally throw raise yield await goto when match loop with".split(" "));
 var KEYWORDS = new Set(("public private protected internal static readonly const var let function def class struct interface enum record new this base super void int uint string bool boolean double float long short char byte decimal object dynamic async import from using namespace package extends implements override virtual abstract sealed final true false null undefined None True False nil in is as of typeof instanceof delete lambda pass and or not fn mut impl pub self Self export type out ref params get set partial event delegate operator unsafe fixed lock checked unchecked sizeof nameof global local nonlocal assert del print echo func go chan defer select val fun companion data").split(" "));
+// Words that are keywords in some languages but common names in others. They
+// play as keywords only when another word, a string, "{", or ";" follows.
+var CONTEXTUAL_KEYWORDS = new Set("as data delete dynamic echo event fixed from get global go local lock of out params partial print record ref select set type val".split(" "));
 var MAX_CODE_LENGTH = 64_000;
 var MAX_EVENTS = 4000;
 var BAR = 8; // steps (eighth notes) per bar
+
+/* ---------- timing, export, and visualization constants ---------- */
+// Schedule audio this far ahead of the clock. Hidden tabs run timers about once a
+// second, so they need a longer buffer to play without gaps.
+var SCHEDULE_AHEAD_SECONDS = 0.15, HIDDEN_SCHEDULE_AHEAD_SECONDS = 2;
+var FINALE_MIN_SECONDS = 2.5, FINALE_MAX_SECONDS = 9;
+var FINALE_QUIET_SECONDS = 0.5, FINALE_QUIET_LEVEL = 0.24;
+var WAV_SAMPLE_RATE = 44100, WAV_MAX_SCORE_SECONDS = 5 * 60;
+var SPECTROGRAM_SECONDS = 8, SPECTROGRAM_ROWS = 192, SPECTROGRAM_COLUMNS_PER_SECOND = 60;
+var SPECTROGRAM_COLUMNS = SPECTROGRAM_SECONDS * SPECTROGRAM_COLUMNS_PER_SECOND;
+var SPECTROGRAM_MIN_HZ = 25, SPECTROGRAM_MAX_HZ = 12000;
+var SPECTROGRAM_MIN_DB = -96, SPECTROGRAM_MAX_DB = -24;
+var SPECTROGRAM_TICKS = [50, 100, 250, 500, 1000, 2500, 5000, 10000];
+var SPECTROGRAM_COLORS = [
+  [0, [10, 6, 17]],
+  [0.07, [10, 6, 17]],
+  [0.21, [27, 12, 48]],
+  [0.38, [66, 22, 92]],
+  [0.53, [126, 35, 112]],
+  [0.68, [196, 56, 77]],
+  [0.82, [246, 107, 43]],
+  [0.92, [255, 168, 61]],
+  [1, [255, 244, 170]]
+];
+var PPS = 110;
+var MOTIF_CUE_SECONDS = 1.5, ROLL_FADE_SECONDS = 4.5;
+var TOKEN_CLASSES = ["ctrl", "kw", "name", "call", "type", "str", "num", "com", "punct", "op"];
 
 var RULES = [
   ["comment", /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|#[^\n]*/y],
@@ -247,10 +277,11 @@ var RULES = [
   ["newline", /\n/y],
   ["space", /[ \t\r]+/y],
   ["number", /0[xX][\da-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[a-zA-Z]*/y],
-  ["word", /[A-Za-z_\u00C0-\uFFFF][\w\u00C0-\uFFFF]*/y],
+  // Unicode letters, but not symbols such as smart quotes, dashes, \u00D7 or \u00F7.
+  ["word", /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}]*/uy],
   ["punct", /[{}()\[\];]/y],
   ["op", /[=+\-*\/%<>!&|^~?:.]+/y],
-  ["other", /[\s\S]/y]
+  ["other", /[\s\S]/uy]
 ];
 
 function tokenize(src){
@@ -292,6 +323,17 @@ function nextSolid(toks, i){
   for (var j = i + 1; j < toks.length; j++){ var t = toks[j].type; if (t !== "space") return toks[j]; }
   return null;
 }
+function prevSolid(toks, i){
+  for (var j = i - 1; j >= 0; j--){ if (toks[j].type !== "space") return toks[j]; }
+  return null;
+}
+function isKeyword(toks, i){
+  var word = toks[i].text;
+  if (!KEYWORDS.has(word)) return false;
+  if (!CONTEXTUAL_KEYWORDS.has(word)) return true;
+  var next = nextSolid(toks, i);
+  return !!next && (next.type === "word" || next.type === "string" || next.text === "{" || next.text === ";");
+}
 
 function build(raw){
   if (raw.length > MAX_CODE_LENGTH) return null;
@@ -322,13 +364,14 @@ function build(raw){
     else if (t === "number"){ tk.cls = "num"; push({kind:"marimba", h:h, delta:0.5, tok:i, depth:depth}); }
     else if (t === "word"){
       if (CONTROL.has(x)){ tk.cls = "ctrl"; push({kind:"kick", delta:1, tok:i, depth:depth}); }
-      else if (KEYWORDS.has(x)){ tk.cls = "kw"; push({kind:"bass", h:h, delta:1, tok:i, depth:depth}); }
+      else if (isKeyword(toks, i)){ tk.cls = "kw"; push({kind:"bass", h:h, delta:1, tok:i, depth:depth}); }
       else {
         names.add(x);
-        var nx = nextSolid(toks, i);
-        var isCall = nx && nx.text === "(";
-        if (/^[A-Z][a-z0-9]/.test(x)){ tk.cls = "type"; push({kind:"type", h:h, delta:1, tok:i, depth:depth}); }
-        else if (isCall){ tk.cls = "call"; push({kind:"call", h:h, delta:1, tok:i, depth:depth}); }
+        var nx = nextSolid(toks, i), px = prevSolid(toks, i);
+        // A capitalized name before "(" is a call, such as C# ContainsKey(), unless it follows "new".
+        var isCall = nx && nx.text === "(" && !(px && px.text === "new");
+        if (isCall){ tk.cls = "call"; push({kind:"call", h:h, delta:1, tok:i, depth:depth}); }
+        else if (/^[A-Z][a-z0-9]/.test(x)){ tk.cls = "type"; push({kind:"type", h:h, delta:1, tok:i, depth:depth}); }
         else { tk.cls = "name"; push({kind:"lead", h:h, delta:1, tok:i, depth:depth}); }
       }
     }
@@ -361,7 +404,7 @@ function buildWrittenScore(src, score){
   var end = closing.exec(src);
   if (!end) return null;
   var body = src.slice(offset, end.index);
-  var events = [], token = 0, tokenOffset = 0, steps = 0, bassStart = null, truncated = false;
+  var events = [], token = 0, tokenOffset = 0, steps = 0, lastBass = null, truncated = false;
   function numberTokenAt(at){
     while (tokenOffset < at && token < score.toks.length) tokenOffset += score.toks[token++].text.length;
     return tokenOffset === at && score.toks[token]?.type === "number" ? token : -1;
@@ -380,9 +423,8 @@ function buildWrittenScore(src, score){
     if (bassTok < 0 || pitchTok < 0) return null;
 
     var event = {kind:"score-note", pos:steps, delta:ticks / 2, tok:midi ? pitchTok : bassTok,
-      bassTok:bassTok, midi:midi, bass:bass, bassDuration:0};
-    if (!bassStart || bass !== bassStart.bass) bassStart = event;
-    bassStart.bassDuration += event.delta;
+      bassTok:bassTok, midi:midi, bass:bass, startsBass:bass !== lastBass};
+    lastBass = bass;
     events.push(event);
     steps += event.delta;
   }
@@ -522,6 +564,8 @@ function createAudioEngine(a, monitor){
     return style.root + 12 * octave + style.scale[index];
   }
   function melDeg(e){ return (e.h % (scaleLen() * 2)) + e.depth; }
+  // A bar without melody that has repeated one chord moves through this many chords.
+  var STUCK_CHORD_CYCLE = 4;
   function chordOrder(n){ return n === 7 ? [0,5,3,2,4,6,1] : [0,3,1,4,2]; }
   function goodChord(r){ var n = scaleLen(); return n !== 7 || deg2midi(r + 4) - deg2midi(r) === 7; }
   function pickChord(b, prev, stuck){
@@ -529,7 +573,8 @@ function createAudioEngine(a, monitor){
     if (!mel.length){
       if (prev === null) return 0;
       if (!stuck) return prev;
-      return order[(order.indexOf(prev) + 1) % 4];
+      // Cycle through the strongest chords only, at the front of the preference order.
+      return order[(order.indexOf(prev) + 1) % Math.min(STUCK_CHORD_CYCLE, order.length)];
     }
     var degs = mel.map(function(e){ return ((melDeg(e) % n) + n) % n; });
     var best = 0, bestS = -1e9;
@@ -605,11 +650,9 @@ function createAudioEngine(a, monitor){
     var outL = a.createGain(), outR = a.createGain(); outL.gain.value = 0.65; outR.gain.value = 0.65;
     dlyIn.connect(dlf); dlf.connect(dL);
     dL.connect(fbL); fbL.connect(dR); dR.connect(fbR); fbR.connect(dL);
-    if (a.createStereoPanner){
-      var pL = a.createStereoPanner(), pR = a.createStereoPanner(); pL.pan.value = -0.85; pR.pan.value = 0.85;
-      dL.connect(outL); outL.connect(pL); pL.connect(master);
-      dR.connect(outR); outR.connect(pR); pR.connect(master);
-    } else { dL.connect(outL); outL.connect(master); dR.connect(outR); outR.connect(master); }
+    var pL = a.createStereoPanner(), pR = a.createStereoPanner(); pL.pan.value = -0.85; pR.pan.value = 0.85;
+    dL.connect(outL); outL.connect(pL); pL.connect(master);
+    dR.connect(outR); outR.connect(pR); pR.connect(master);
 
     var noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate);
     var nd = noiseBuf.getChannelData(0);
@@ -640,7 +683,7 @@ function createAudioEngine(a, monitor){
   function out(wet, dly, pan, toPad){
     var g = a.createGain(); g.gain.value = 0;
     var node = g;
-    if (pan && a.createStereoPanner){ var p = a.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); node = p; }
+    if (pan){ var p = a.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); node = p; }
     node.connect(toPad ? bus.pad : bus.dry);
     if (wet && !toPad){
       if (wet === true) node.connect(bus.wet);
@@ -765,10 +808,9 @@ function createAudioEngine(a, monitor){
       var basePan = i % 2 ? 0.62 : -0.62;
       [-8, 8].forEach(function(det, j){
         var level = a.createGain(); level.gain.value = 0.5;
-        var dest = level;
-        if (a.createStereoPanner){ var p = a.createStereoPanner(); p.pan.value = Math.max(-0.9, Math.min(0.9, basePan + (j ? 0.12 : -0.12))); level.connect(p); p.connect(f); }
-        else level.connect(f);
-        osc(md.padWave, mtof(m), t, end, dest, det);
+        var p = a.createStereoPanner(); p.pan.value = Math.max(-0.9, Math.min(0.9, basePan + (j ? 0.12 : -0.12)));
+        level.connect(p); p.connect(f);
+        osc(md.padWave, mtof(m), t, end, level, det);
       });
       if (i < 3){
         var air = a.createGain(); air.gain.value = 0.08; air.connect(f);
@@ -929,8 +971,8 @@ function createAudioEngine(a, monitor){
         notes.push({voice:"name", midi:e.midi, dur:hold});
       }
     }
-    if (e.pos % (BAR / 2) === 0 || e.bassDuration){
-      var bass = (e.pos % BAR === 0 || e.bassDuration) ? e.bass : e.bass - 5;
+    if (e.pos % (BAR / 2) === 0 || e.startsBass){
+      var bass = (e.pos % BAR === 0 || e.startsBass) ? e.bass : e.bass - 5;
       var chord = [0, 4, 7].map(function(interval){ return inRange(e.bass + interval, 48, 59); });
       chord.sort(function(a, b){ return a - b; });
       var duration = Math.max(2.1, Math.min(BAR, e.delta * 0.86)) * sd;
@@ -1037,7 +1079,8 @@ function createAudioEngine(a, monitor){
     playHarmony:playHarmony, setDelayTime:setDelayTime, fadeOut:fadeOut};
 }
 
-/* ---------- transport ---------- */
+/* ---------- page elements and shared state ---------- */
+// Declare everything the functions below read before any of them can run.
 var a = null, liveEngine = null, spectrumData = null;
 var tempo = document.getElementById("tempo"), tempoOut = document.getElementById("tempoOut");
 var defaultTempo = null;
@@ -1045,6 +1088,34 @@ var styleControl = document.getElementById("musicStyle"), playbackStyle = STYLES
 var styleLabel = document.getElementById("styleLabel"), styleMenu = document.getElementById("styleMenu");
 var styleOptions = Array.from(styleMenu.querySelectorAll("[data-style-option]")), styleName = "ambient";
 var orchestra = document.getElementById("orchestra"), orchestraKey = null;
+var playing = false, current = null, evPos = 0, nextTime = 0, timer = null, scoreEndAt = null, visQueue = [], roll = [], tokenTargets = [], lit = null, loopOn = false, clockTime = 0, clockIdx = 0;
+var quietSince = null, lastMotifNotes = new Map(), motifCue = null;
+var playBtn = document.getElementById("play"), codeEl = document.getElementById("code");
+var editorStatus = document.getElementById("editorStatus"), lastEditorText = "";
+var editCodeHint = codeEl.dataset.hint;
+var useHighlights = !!(window.CSS && CSS.highlights && window.Highlight);
+var rollEmpty = document.getElementById("rollEmpty"), rollCue = document.getElementById("rollCue");
+var themeToggle = document.getElementById("themeToggle"), root = document.documentElement;
+var clearCodeBtn = document.getElementById("clearCode"), snow = document.getElementById("snow");
+var christmasBackdrop = document.getElementById("christmasBackdrop");
+var saveWavBtn = document.getElementById("saveWav"), transportStatus = document.getElementById("transportStatus");
+var transportStatusTimer = null;
+var canvas = document.getElementById("roll"), g2d = canvas.getContext("2d"), cssW = 0, cssH = 0, colors = {};
+var visualizationButtons = document.querySelectorAll("[data-visualization]"), visualization = "spectrogram";
+var visualizationLabel = document.getElementById("visualizationLabel");
+var visualizationLabels = {spectrogram:"Live spectrogram", "piano-roll":"Piano Roll", notes:"Live musical staff"};
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+var spectrumCanvas = document.getElementById("spectrum"), spectrum2d = spectrumCanvas.getContext("2d"), spectrumW = 0, spectrumH = 0;
+var spectrumBars = new Float32Array(24);
+var spectrogram = null;
+var spectrogramPalette = createSpectrogramPalette();
+var highlightFrame = null, composing = false, draggingInEditor = false;
+var undoClearBtn = document.getElementById("undoClear"), restoreCodeBtn = document.getElementById("restoreCode");
+var exampleCode = null, savedCode = null, clearedCode = null;
+var focusHint = document.getElementById("focusHint");
+var focusHintTimer = null;
+
+/* ---------- transport ---------- */
 function stepDur(){ return 60 / Number(tempo.value) / 2; }
 function selectedStyle(){ return STYLES[styleName]; }
 function setScoreTempo(style, score){
@@ -1162,19 +1233,6 @@ function dismissStyleMenu(event){
 document.addEventListener("pointerdown", dismissStyleMenu);
 document.addEventListener("focusin", dismissStyleMenu);
 
-var playing = false, current = null, evPos = 0, nextTime = 0, timer = null, scoreEndAt = null, visQueue = [], roll = [], tokenTargets = [], lit = null, loopOn = false, clockTime = 0, clockIdx = 0;
-var quietSince = null, lastMotifNotes = new Map(), motifCue = null;
-var FINALE_MIN_SECONDS = 2.5, FINALE_MAX_SECONDS = 9;
-var FINALE_QUIET_SECONDS = 0.5, FINALE_QUIET_LEVEL = 0.24;
-var playBtn = document.getElementById("play"), codeEl = document.getElementById("code");
-var editorStatus = document.getElementById("editorStatus"), lastEditorText = "";
-var editCodeHint = codeEl.dataset.hint;
-var TOKEN_CLASSES = ["ctrl", "kw", "name", "call", "type", "str", "num", "com", "punct", "op"];
-var useHighlights = !!(window.CSS && CSS.highlights && window.Highlight);
-var rollEmpty = document.getElementById("rollEmpty"), rollCue = document.getElementById("rollCue");
-var themeToggle = document.getElementById("themeToggle"), root = document.documentElement;
-var clearCodeBtn = document.getElementById("clearCode"), snow = document.getElementById("snow");
-var christmasBackdrop = document.getElementById("christmasBackdrop");
 
 function resolvedTheme(){
   return root.getAttribute("data-theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -1207,7 +1265,7 @@ themeToggle.addEventListener("click", function(){
 
 function schedule(){
   if (!playing) return;
-  var ahead = a.currentTime + 0.15, sd = stepDur();
+  var ahead = a.currentTime + (document.hidden ? HIDDEN_SCHEDULE_AHEAD_SECONDS : SCHEDULE_AHEAD_SECONDS), sd = stepDur();
   while (evPos < current.ev.length && nextTime < ahead){
     var e = current.ev[evPos];
     var notes = e.kind === "rest" ? [] : liveEngine.playEvent(e, nextTime, sd);
@@ -1457,14 +1515,26 @@ function setPlayingUI(p){
   if (!p) clearLit();
 }
 
+// One status line under the transport buttons reports playback and export messages.
+function setTransportStatus(message, duration = 0){
+  clearTimeout(transportStatusTimer);
+  transportStatusTimer = null;
+  transportStatus.textContent = message;
+  if (duration){
+    transportStatusTimer = setTimeout(function(){
+      transportStatus.textContent = "";
+      transportStatusTimer = null;
+    }, duration);
+  }
+}
+
 async function play(){
   var raw = getCode(), data = build(raw), samples = null;
   if (!data){ showCodeLengthLimit(); return; }
   if (!data.notes){ codeEl.focus(); return; }
   var choice = applyStyle(data);
   if (!liveEngine){
-    var AC = window.AudioContext || window.webkitAudioContext;
-    a = new AC();
+    a = new AudioContext();
     liveEngine = createAudioEngine(a, true);
     spectrumData = new Uint8Array(liveEngine.analyser.frequencyBinCount);
     spectrogram = createSpectrogram(liveEngine.spectrogramAnalyser, a.sampleRate);
@@ -1481,7 +1551,7 @@ async function play(){
       samples = ready[0];
     } catch (error){
       console.error("Could not load piano audio", error);
-      setSaveStatus("The piano couldn’t get ready. Try again in a moment.");
+      setTransportStatus("The piano couldn’t get ready. Try again in a moment.");
       return;
     } finally {
       playBtn.disabled = false;
@@ -1503,6 +1573,9 @@ async function play(){
   lastMotifNotes.clear();
   motifCue = null;
   playing = true; rollEmpty.hidden = true;
+  setTransportStatus(data.truncated
+    ? "This snippet is long, so Leitmotif plays only its first " + MAX_EVENTS.toLocaleString("en-US") + " notes and rests."
+    : "");
   setPlayingUI(true);
   schedule(); timer = setInterval(schedule, 25);
   startLoop();
@@ -1520,26 +1593,13 @@ function stop(){
 }
 
 playBtn.addEventListener("click", function(){ playing ? stop() : play(); });
+// Fill the longer buffer as soon as the tab is hidden.
+document.addEventListener("visibilitychange", function(){ if (document.hidden) schedule(); });
 
 /* ---------- WAV export ---------- */
-var saveWavBtn = document.getElementById("saveWav"), saveStatus = document.getElementById("saveStatus");
-var saveStatusTimer = null;
-var WAV_SAMPLE_RATE = 44100, WAV_MAX_SCORE_SECONDS = 5 * 60;
 
-function setSaveStatus(message, duration = 0){
-  clearTimeout(saveStatusTimer);
-  saveStatusTimer = null;
-  saveStatus.textContent = message;
-  if (duration){
-    saveStatusTimer = setTimeout(function(){
-      saveStatus.textContent = "";
-      saveStatusTimer = null;
-    }, duration);
-  }
-}
-
-async function renderScore(score, sd, duration, style, OfflineContext){
-  var audio = new OfflineContext(2, Math.ceil((duration + FINALE_MAX_SECONDS) * WAV_SAMPLE_RATE), WAV_SAMPLE_RATE);
+async function renderScore(score, sd, duration, style){
+  var audio = new OfflineAudioContext(2, Math.ceil((duration + FINALE_MAX_SECONDS) * WAV_SAMPLE_RATE), WAV_SAMPLE_RATE);
   var engine = createAudioEngine(audio, false);
   var samples = style.name === "piano" ? await loadPiano(audio) : null;
   engine.begin(score, sd, style, samples);
@@ -1612,62 +1672,30 @@ saveWavBtn.addEventListener("click", async function(){
   var sd = stepDur();
   var duration = swingStep(score.steps, style) * sd;
   if (!score.notes){
-    setSaveStatus("Add a little code before saving a melody.");
+    setTransportStatus("Add a little code before saving a melody.");
     codeEl.focus();
     return;
   }
   if (score.truncated || duration > WAV_MAX_SCORE_SECONDS){
-    setSaveStatus("This snippet is too long to save as a WAV. Try a shorter snippet under five minutes.");
-    return;
-  }
-  var OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!OfflineContext){
-    setSaveStatus("WAV export isn’t available in this browser.");
+    setTransportStatus("This snippet is too long to save as a WAV. Try a shorter snippet under five minutes.");
     return;
   }
 
   saveWavBtn.disabled = true;
-  setSaveStatus("Preparing your WAV…");
+  setTransportStatus("Preparing your WAV…");
   try {
-    var rendered = await renderScore(score, sd, duration, style, OfflineContext);
+    var rendered = await renderScore(score, sd, duration, style);
     downloadWav(encodeWav(rendered, duration));
-    setSaveStatus("WAV download started.", 4000);
+    setTransportStatus("WAV download started.", 4000);
   } catch (error){
     console.error("WAV export failed", error);
-    setSaveStatus("Couldn’t save the WAV. Please try again.");
+    setTransportStatus("Couldn’t save the WAV. Please try again.");
   } finally {
     saveWavBtn.disabled = false;
   }
 });
 
 /* ---------- music visualizations ---------- */
-var canvas = document.getElementById("roll"), g2d = canvas.getContext("2d"), cssW = 0, cssH = 0, colors = {};
-var visualizationButtons = document.querySelectorAll("[data-visualization]"), visualization = "spectrogram";
-var visualizationLabel = document.getElementById("visualizationLabel");
-var visualizationLabels = {spectrogram:"Live spectrogram", "piano-roll":"Piano Roll", notes:"Live musical staff"};
-var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-var spectrumCanvas = document.getElementById("spectrum"), spectrum2d = spectrumCanvas.getContext("2d"), spectrumW = 0, spectrumH = 0;
-var spectrumBars = new Float32Array(24);
-var spectrogram = null;
-var SPECTROGRAM_SECONDS = 8, SPECTROGRAM_ROWS = 192, SPECTROGRAM_COLUMNS_PER_SECOND = 60;
-var SPECTROGRAM_COLUMNS = SPECTROGRAM_SECONDS * SPECTROGRAM_COLUMNS_PER_SECOND;
-var SPECTROGRAM_MIN_HZ = 25, SPECTROGRAM_MAX_HZ = 12000;
-var SPECTROGRAM_MIN_DB = -96, SPECTROGRAM_MAX_DB = -24;
-var SPECTROGRAM_TICKS = [50, 100, 250, 500, 1000, 2500, 5000, 10000];
-var SPECTROGRAM_COLORS = [
-  [0, [10, 6, 17]],
-  [0.07, [10, 6, 17]],
-  [0.21, [27, 12, 48]],
-  [0.38, [66, 22, 92]],
-  [0.53, [126, 35, 112]],
-  [0.68, [196, 56, 77]],
-  [0.82, [246, 107, 43]],
-  [0.92, [255, 168, 61]],
-  [1, [255, 244, 170]]
-];
-var spectrogramPalette = createSpectrogramPalette();
-var PPS = 110;
-var MOTIF_CUE_SECONDS = 1.5, ROLL_FADE_SECONDS = 4.5;
 
 function readColors(){
   var cs = getComputedStyle(document.documentElement);
@@ -1793,8 +1821,7 @@ function drawSpectrogram(){
   if (width <= 0 || height <= 0) return;
   g2d.save();
   g2d.beginPath();
-  if (g2d.roundRect) g2d.roundRect(left, top, width, height, 4);
-  else g2d.rect(left, top, width, height);
+  g2d.roundRect(left, top, width, height, 4);
   g2d.clip();
   g2d.fillStyle = "rgb(" + SPECTROGRAM_COLORS[0][1].join(",") + ")";
   g2d.fillRect(left, top, width, height);
@@ -2042,8 +2069,7 @@ function drawSpectrum(){
     var height = Math.max(2, spectrumBars[i] * (spectrumH - 4));
     var x = i * (barW + gap), y = (spectrumH - height) / 2, radius = Math.min(barW / 2, height / 2);
     spectrum2d.beginPath();
-    if (spectrum2d.roundRect) spectrum2d.roundRect(x, y, barW, height, radius);
-    else spectrum2d.rect(x, y, barW, height);
+    spectrum2d.roundRect(x, y, barW, height, radius);
     spectrum2d.fill();
   }
   spectrum2d.globalAlpha = 1;
@@ -2083,9 +2109,6 @@ function frame(){
 function startLoop(){ if (!loopOn){ loopOn = true; requestAnimationFrame(frame); } }
 
 /* ---------- editor, controls, samples ---------- */
-var highlightFrame = null, composing = false;
-var undoClearBtn = document.getElementById("undoClear"), restoreCodeBtn = document.getElementById("restoreCode");
-var exampleCode = null, savedCode = null, clearedCode = null;
 
 function loadExample(key, requestedStyle){
   if (playing) stop();
@@ -2155,7 +2178,7 @@ codeEl.addEventListener("compositionstart", function(){ composing = true; });
 codeEl.addEventListener("compositionend", function(){ composing = false; refreshEditor(); });
 codeEl.addEventListener("beforeinput", function(event){
   var type = event.inputType || "";
-  if (playing || type === "insertFromPaste" || type === "insertFromPasteAsQuotation" || type === "insertFromDrop"){
+  if (playing || type === "insertFromPaste" || type === "insertFromPasteAsQuotation" || (type === "insertFromDrop" && !draggingInEditor)){
     event.preventDefault();
     return;
   }
@@ -2178,14 +2201,18 @@ codeEl.addEventListener("paste", function(event){
   if (playing || !event.clipboardData) return;
   insertPlainCode(event.clipboardData.getData("text/plain"), selectedEditorRange(window.getSelection()));
 });
+// Text dragged within the editor moves natively, which keeps it undoable and plain.
+codeEl.addEventListener("dragstart", function(){ draggingInEditor = true; });
+codeEl.addEventListener("dragend", function(){ draggingInEditor = false; });
 codeEl.addEventListener("dragover", function(event){
   event.preventDefault();
   if (event.dataTransfer){
     var supported = !playing && Array.from(event.dataTransfer.types).includes("text/plain");
-    event.dataTransfer.dropEffect = supported ? "copy" : "none";
+    event.dataTransfer.dropEffect = !supported ? "none" : draggingInEditor ? "move" : "copy";
   }
 });
 codeEl.addEventListener("drop", function(event){
+  if (draggingInEditor && !playing) return;
   event.preventDefault();
   if (playing || !event.dataTransfer) return;
   var text = event.dataTransfer.getData("text/plain");
@@ -2215,8 +2242,6 @@ tempo.addEventListener("input", function(){
   if (liveEngine) liveEngine.setDelayTime(stepDur());
 });
 
-var focusHint = document.getElementById("focusHint");
-var focusHintTimer = null;
 function hideFocusHint(){
   clearTimeout(focusHintTimer);
   focusHintTimer = null;
@@ -2285,11 +2310,9 @@ document.querySelectorAll("[data-sample]").forEach(function(b){
 var mq = window.matchMedia("(prefers-color-scheme: dark)");
 updateThemeToggle();
 readColors();
-if (mq.addEventListener) mq.addEventListener("change", function(){ updateThemeToggle(); readColors(); draw(); drawSpectrum(); });
-if (window.ResizeObserver){
-  var visualObserver = new ResizeObserver(function(){ sizeCanvas(); sizeSpectrum(); });
-  visualObserver.observe(canvas); visualObserver.observe(spectrumCanvas);
-} else window.addEventListener("resize", function(){ sizeCanvas(); sizeSpectrum(); });
+mq.addEventListener("change", function(){ updateThemeToggle(); readColors(); draw(); drawSpectrum(); });
+var visualObserver = new ResizeObserver(function(){ sizeCanvas(); sizeSpectrum(); });
+visualObserver.observe(canvas); visualObserver.observe(spectrumCanvas);
 sizeCanvas(); sizeSpectrum();
 applyVisualization(visualization);
 

@@ -12,7 +12,7 @@ Paste a snippet and press **Play**. Leitmotif turns your code into music in the 
 2. Choose the built-in **JavaScript** retry example, or paste your own code.
 3. Select **Ambient** for layered synths or **Piano** for a sampled grand piano, then press **Play**. Switch to **Piano Roll** to watch recurring names return as notes.
 
-No installation or build step is required. On iPhone, turn off Silent mode if you don’t hear playback.
+No installation or build step is required. Leitmotif supports current Chrome and Edge (111 or later), Firefox (136 or later), and Safari (16.2 or later). On iPhone, turn off Silent mode if you don’t hear playback.
 
 ### Hear what changes when you rename a variable
 
@@ -52,7 +52,7 @@ Your code stays in the current browser tab. Leitmotif reads it as text to make m
 
 ## Current limits
 
-The tokenizer is designed around common C-like and Python syntax and uses heuristics to classify tokens. The editor accepts up to 64,000 UTF-16 code units, and playback is capped at 4,000 score events. WAV export requires a complete score of five minutes or less.
+The tokenizer is designed around common C-like and Python syntax and uses heuristics to classify tokens. The editor accepts up to 64,000 UTF-16 code units, and playback is capped at 4,000 score events; longer snippets play their beginning and show a notice. WAV export requires a complete score of five minutes or less.
 
 ## Project structure
 
