@@ -1,0 +1,63 @@
+# Leitmotif development guide: Run and test the app locally
+
+Open [`index.html`](../index.html) from a complete checkout in a modern browser. Leitmotif runs as a static page, so no package installation or build step is required to play code or export WAV files.
+
+## How do I serve Leitmotif over HTTP?
+
+For most work, open the file directly. To test **Share**, serve the project over HTTP. If you have Python 3, run this command from the repository root:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative paths intact.
+
+## Where should I make changes?
+
+| Change | File |
+| --- | --- |
+| Controls, page text, or editor markup | [index.html](../index.html) |
+| Layout, themes, or shared voice colors | [styles/code-sound.css](../styles/code-sound.css) |
+| Token rules, score data, voices, or interaction | [scripts/code-sound.js](../scripts/code-sound.js) |
+| Theme choice before the first render | [scripts/theme-init.js](../scripts/theme-init.js) |
+| Piano sample selection | [tools/bundle-piano-samples.mjs](../tools/bundle-piano-samples.mjs) |
+| Holiday backdrop | [assets/jingle-bells-christmas.svg](../assets/jingle-bells-christmas.svg) |
+
+## How do I verify a change?
+
+Use this manual checklist. The project has no automated test suite yet.
+
+1. Open `index.html` directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use.
+2. Try **Python · Twinkle** and **Jingle Bells**. Check that Jingle Bells plays the written tune in both Ambient and Piano.
+3. Paste a snippet, edit it, then press **Play**. Check that the active token follows the score and the editor unlocks after **Stop**.
+4. Try **Undo** after **Clear**. Switch between two examples and use **Back to my code** to restore your draft.
+5. Switch among **Spectrogram**, **Piano Roll**, and **Notes** during playback. Use **Save WAV** on a short snippet and play the file.
+6. Check both themes and a narrow mobile viewport. Use **Tab** and **Shift+Tab** through the controls and arrow keys in the style menu.
+7. Enable reduced motion, then play Jingle Bells. Check that the snow stays still.
+
+### What should playback look like on mobile?
+
+At 390 pixels wide, the playback controls and example buttons wrap to fit above the editor. The active token remains visible in the code, and the Piano Roll shows the cue for a recurring note.
+
+<img src="i/leitmotif-mobile-piano-roll-and-code-editor.png" width="390" alt="Leitmotif at 390 pixels wide. The light-theme Piano Roll shows a recurring total note above wrapped controls and a highlighted JavaScript token.">
+
+<details>
+<summary>Watch the three visualizer views during playback (7-second loop)</summary>
+
+![Leitmotif switches from Spectrogram to Piano Roll to the Notes staff while the JavaScript example continues to play.](i/leitmotif-switch-spectrogram-piano-roll-notes.gif)
+
+The Spectrogram shows frequency over time, the Piano Roll shows note pitch and duration, and Notes shows the score on a live musical staff.
+
+</details>
+
+If you hear no sound, check the output volume and press **Play** again. On iPhone, turn off Silent mode. If only Piano fails, check the browser console and verify that `scripts/piano-samples.js` sits beside `scripts/code-sound.js`.
+
+## How do I regenerate the Piano sample bank?
+
+Use a recent Node.js release with built-in `fetch`. The generator needs internet access. Run the command from the repository root.
+
+```sh
+node tools/bundle-piano-samples.mjs
+```
+
+The tool downloads selected MP3 files and writes [`scripts/piano-samples.js`](../scripts/piano-samples.js). Keep the sample bank in the repository; the browser loads the script directly. After changing a sample, review the output and test both Piano playback and Piano WAV export. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample credits.

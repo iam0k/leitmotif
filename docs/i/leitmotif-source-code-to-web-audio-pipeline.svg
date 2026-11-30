@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 394" role="img" aria-labelledby="title desc">
+  <title id="title">Leitmotif’s code-to-audio pipeline</title>
+  <desc id="desc">A tokenizer builds a score from source text. The live scheduler drives Web Audio and sends token and note cues to the editor and note views. Web Audio feeds the spectrogram. A separate offline context renders the same score as a WAV file.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#a59ac5"/>
+    </marker>
+    <style>
+      text{font-family:system-ui,sans-serif;fill:#f4f1fb}
+      .heading{font-size:30px;font-weight:700;letter-spacing:-.55px}
+      .subtitle{font-size:17px;fill:#c4bcd5}
+      .label{font-size:18px;font-weight:650}
+      .detail{font-size:14px;fill:#c4bcd5}
+      .node{fill:#211d2d;stroke:#534967;stroke-width:1.2}
+      .score{fill:#32244a;stroke:#b391f2;stroke-width:1.5}
+      .path{fill:none;stroke:#a59ac5;stroke-width:1.6;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="940" height="394" rx="22" fill="#15131d"/>
+  <text class="heading" x="28" y="49">From source code to audio</text>
+  <text class="subtitle" x="29" y="77">One score powers live playback and WAV export.</text>
+  <g class="path">
+    <path d="M166 149H188"/>
+    <path d="M329 149H351"/>
+    <path d="M504 149H526"/>
+    <path d="M692 149H714"/>
+    <path d="M609 184V216"/>
+    <path d="M815 184V216"/>
+    <path d="M428 184V328H526"/>
+    <path d="M692 328H714"/>
+  </g>
+  <g>
+    <rect class="node" x="28" y="114" width="138" height="70" rx="11"/>
+    <text class="label" x="43" y="144">Source text</text>
+    <text class="detail" x="43" y="165">Code editor</text>
+    <rect class="node" x="191" y="114" width="138" height="70" rx="11"/>
+    <text class="label" x="206" y="144">Tokenizer</text>
+    <text class="detail" x="206" y="165">Regex rules</text>
+    <rect class="score" x="354" y="114" width="150" height="70" rx="11"/>
+    <text class="label" x="369" y="144">Score</text>
+    <text class="detail" x="369" y="165">Events and steps</text>
+    <rect class="node" x="529" y="114" width="163" height="70" rx="11"/>
+    <text class="label" x="544" y="144">Live scheduler</text>
+    <text class="detail" x="544" y="165">Audio clock</text>
+    <rect class="node" x="717" y="114" width="195" height="70" rx="11"/>
+    <text class="label" x="732" y="144">Web Audio engine</text>
+    <text class="detail" x="732" y="165">Sound to speakers</text>
+    <rect class="node" x="529" y="219" width="163" height="62" rx="11"/>
+    <text class="label" x="544" y="245">Editor and notes</text>
+    <text class="detail" x="544" y="265">Token and note cues</text>
+    <rect class="node" x="717" y="219" width="195" height="62" rx="11"/>
+    <text class="label" x="732" y="245">Spectrogram</text>
+    <text class="detail" x="732" y="265">Audio analyser data</text>
+    <rect class="node" x="529" y="297" width="163" height="62" rx="11"/>
+    <text class="label" x="544" y="323">Offline render</text>
+    <text class="detail" x="544" y="343">Same engine code</text>
+    <rect class="node" x="717" y="297" width="195" height="62" rx="11"/>
+    <text class="label" x="732" y="323">Stereo WAV</text>
+    <text class="detail" x="732" y="343">44.1 kHz · 16-bit PCM</text>
+  </g>
+</svg>

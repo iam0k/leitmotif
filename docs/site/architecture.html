@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow Leitmotif’s code sonification pipeline from tokens and a timed score to live Web Audio, visualizations, and offline WAV export.">
+  <title>Leitmotif architecture | From source text to Web Audio</title>
+  <script src="../../scripts/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="docs.css">
+  <script src="docs-menu.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to the guide</a>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 10v4m4-7v10m4-14v18m4-15v12m4-8v4"/>
+        </svg>
+        Leitmotif
+      </a>
+      <nav class="header-links" aria-label="Project">
+        <a class="try-link" href="../../index.html">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.9v10.2L13 8z"/></svg>
+          Try Leitmotif
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="site-width docs-layout">
+    <aside class="sidebar">
+      <nav aria-labelledby="contents-title">
+        <h2 id="contents-title">On this page</h2>
+        <a href="#pipeline">The code-to-audio pipeline</a>
+        <a href="#sync">Live playback and visuals</a>
+        <a href="#audio-graph">The Web Audio graph</a>
+        <a href="#privacy">Data in the browser</a>
+        <a href="#wav">WAV export</a>
+      </nav>
+      <nav class="related-nav" aria-labelledby="guides-title">
+        <h2 id="guides-title">Documentation</h2>
+        <a href="overview.html">Overview</a>
+        <a href="index.html">Case study</a>
+        <a href="architecture.html" aria-current="page">Architecture</a>
+        <a href="sonification.html">Sonification</a>
+        <a href="development.html">Development</a>
+        <a href="third-party-notices.html">Credits</a>
+      </nav>
+    </aside>
+
+    <main id="guide" class="guide" tabindex="-1">
+      <article>
+        <header class="article-header">
+          <p class="kicker">Architecture</p>
+          <h1>From source text to Web Audio</h1>
+          <p class="lede">Leitmotif turns source text into a timed score. Live playback and WAV export use the same Web Audio instruments and effects.</p>
+        </header>
+
+        <section id="pipeline">
+          <h2>How does data move through the app?</h2>
+          <figure class="diagram">
+            <img src="../i/leitmotif-source-code-to-web-audio-pipeline.svg" width="940" height="394" alt="Leitmotif’s tokenizer builds one score. The live scheduler drives Web Audio and visual cues. The offline renderer uses the same score to write a stereo WAV.">
+            <figcaption>One score feeds live playback and offline export.</figcaption>
+          </figure>
+          <p>The live engine supplies spectrogram data. The scheduler sends token and note cues to the editor and note views. Both use the audio clock.</p>
+          <div class="table-frame">
+            <table class="table-stack" role="table" aria-label="Code-to-audio pipeline stages">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Stage</th><th scope="col" role="columnheader">Code</th><th scope="col" role="columnheader">Role</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <th scope="row" role="rowheader">Startup</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>index.html</code>, <code>theme-init.js</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Apply the saved theme before CSS. Load the Piano sample bank before the app script.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Score</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>tokenize()</code>, <code>build()</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Turn text into tokens and score events. Keep token indexes for the visualizer.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Live transport</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>play()</code>, <code>schedule()</code>, <code>stop()</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Start audio, queue events, and stop playback.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Audio engine</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>createAudioEngine()</code>, <code>playEvent()</code>, <code>playHarmony()</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Play events, choose chords, and add accompaniment.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Editor and visuals</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>renderCode()</code>, <code>frame()</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Render source as text, highlight the active token, and draw the current view.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Export</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>renderScore()</code>, <code>encodeWav()</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Render the score and effects tail. Encode 44.1 kHz, 16-bit stereo PCM.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The <a href="../../scripts/code-sound.js">browser app script</a> contains the score, audio engine, and interface code.</p>
+        </section>
+
+        <section id="sync">
+          <h2>How does live playback stay in sync?</h2>
+          <p>The scheduler checks the audio clock every 25 ms. It queues events up to 150 ms ahead. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add swing.</p>
+          <p>Each animation frame checks the same clock. It draws notes after their start times and highlights the active token. The spectrogram shows eight seconds of frequency history from a Web Audio analyser.</p>
+        </section>
+
+        <section id="audio-graph">
+          <h2>How does the Web Audio graph route sound?</h2>
+          <p>The engine sends voices to the dry mix. Some voices also feed reverb and delay. Ambient uses stereo convolution reverb and ping-pong delay. A dry mono bus carries the lowest bass. Each kick hit briefly lowers the pad and sub-bass levels.</p>
+          <p>The master applies a low cut, low-shelf boost, saturation, and compression. Two analyser nodes read the signal after compression. They feed the compact spectrum and spectrogram. Each session gets its own mix bus so <strong>Stop</strong> can fade its voices.</p>
+        </section>
+
+        <section id="privacy">
+          <h2>What stays in the browser?</h2>
+          <p>The app reads pasted and dropped source as plain text. It creates text nodes for the source and spans for token colors. The editor locks during playback so token indexes remain valid.</p>
+          <p>Drafts stay in tab memory. The theme choice goes into local storage. <strong>Share</strong> sends the page URL without its query or fragment. Google Fonts supplies the typefaces. The browser loads the Piano samples from a local script.</p>
+        </section>
+
+        <section id="wav">
+          <h2>How does WAV export work?</h2>
+          <p>An <code>OfflineAudioContext</code> renders the score and accompaniment. The export includes the effects tail. It accepts complete scores of up to five minutes.</p>
+          <div class="read-next">
+            <a href="sonification.html"><strong>Code sonification</strong><span>See how the app assigns pitches and rests.</span></a>
+            <a href="development.html"><strong>Development guide</strong><span>Run the app and verify playback or export.</span></a>
+          </div>
+        </section>
+      </article>
+      <footer class="article-footer"><a href="#guide">Back to top</a></footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Leitmotif turns source code into repeatable music with a browser-native Web Audio engine, live visualizations, and WAV export.">
+  <title>Leitmotif case study | Turn source code into music</title>
+  <script src="../../scripts/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="docs.css">
+  <script src="docs-menu.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#case-study">Skip to the case study</a>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 10v4m4-7v10m4-14v18m4-15v12m4-8v4"/>
+        </svg>
+        Leitmotif
+      </a>
+      <nav class="header-links" aria-label="Project">
+        <a class="try-link" href="../../index.html">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.9v10.2L13 8z"/></svg>
+          Try Leitmotif
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="site-width docs-layout">
+    <aside class="sidebar">
+      <nav aria-labelledby="contents-title">
+        <h2 id="contents-title">On this page</h2>
+        <a href="#challenge">The design challenge</a>
+        <a href="#demo">Try it in under a minute</a>
+        <a href="#engine">One Web Audio engine</a>
+        <a href="#next">What comes next</a>
+      </nav>
+      <nav class="related-nav" aria-labelledby="guides-title">
+        <h2 id="guides-title">Documentation</h2>
+        <a href="overview.html">Overview</a>
+        <a href="index.html" aria-current="page">Case study</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="sonification.html">Sonification</a>
+        <a href="development.html">Development</a>
+        <a href="third-party-notices.html">Credits</a>
+      </nav>
+    </aside>
+
+    <main id="case-study" tabindex="-1">
+      <article>
+        <header class="article-header">
+          <p class="kicker">Case study</p>
+          <h1>Turn source code into music.</h1>
+          <p class="lede">Leitmotif turns a code snippet into a score in your browser. Press Play to hear the music and see the tokens that shape it.</p>
+        </header>
+
+        <figure class="hero-figure">
+          <a class="hero-image" href="../i/leitmotif-javascript-live-spectrogram.png" aria-label="Open the full Leitmotif playback screenshot">
+            <img src="../i/leitmotif-javascript-live-spectrogram.png" width="1080" height="904" alt="Leitmotif’s Ambient spectrogram shows the frequency bands of a JavaScript retry example. The editor highlights the active token.">
+          </a>
+          <figcaption>Live playback of the JavaScript retry example in Ambient.</figcaption>
+        </figure>
+
+        <section id="challenge">
+          <h2>What makes code sonification hard?</h2>
+          <p>The music needs structure to sound coherent. A code edit also needs a clear effect you can hear. Leitmotif gives identifiers repeatable notes and uses the melody to choose chords. Deeper blocks move the melody higher.</p>
+          <div class="table-frame">
+            <table class="table-stack" role="table" aria-label="Code sonification design trade-offs">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Design choice</th><th scope="col" role="columnheader">Listener benefit</th><th scope="col" role="columnheader">Trade-off</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <th scope="row" role="rowheader">Regex tokenizer</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Paste a fragment and get a score right away.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>A token rule can misread syntax such as a JavaScript private field.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Pitch from identifier text</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Hear a note return when a name appears at the same depth.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>Different names can land on the same note.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Chords from the melody</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Hear harmony that follows each bar of the snippet.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>A small set of chord rules can pick an unexpected chord.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">One editor for input and playback</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Follow the notes in the code you pasted.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>The editor stays read-only during playback.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="demo">
+          <h2>What can you try in under a minute?</h2>
+          <p>Choose the <strong>JavaScript</strong> retry example and press <strong>Play</strong> in <strong>Ambient</strong>. Switch to <strong>Piano Roll</strong> and look for a name label as its note returns. Stop and try the same snippet in <strong>Piano</strong>. The two styles use different scales, instruments, and tempos.</p>
+
+          <div class="experiment">
+            <div class="experiment-copy">
+              <h3>Change one name. Hear a new note.</h3>
+              <p>Paste the snippet and select Piano. Replace <code>total</code> with <code>count</code> and play it again. The repeated note changes pitch. The rhythm stays the same.</p>
+              <a href="../../index.html">Open the code editor</a>
+            </div>
+            <pre aria-label="JavaScript snippet for the variable rename experiment"><code><span class="code-keyword">let</span> <span class="code-name">total</span> = <span class="code-number">0</span>;
+<span class="code-name">total</span> = <span class="code-name">total</span> + <span class="code-number">3</span>;
+<span class="code-name">total</span> = <span class="code-name">total</span> + <span class="code-number">5</span>;</code></pre>
+          </div>
+        </section>
+
+        <section id="engine">
+          <h2>One engine for live audio and WAV</h2>
+          <p>The live scheduler queues events just ahead of playback. An offline audio context renders the full score for export. Both paths share the Web Audio instruments and effects.</p>
+          <figure class="diagram">
+            <img src="../i/leitmotif-source-code-to-web-audio-pipeline.svg" width="940" height="394" loading="lazy" alt="A tokenizer builds a score from source code. The live scheduler drives sound and visual cues. An offline render writes the same score as a WAV file.">
+            <figcaption>Live playback and export share the same score and instrument code.</figcaption>
+          </figure>
+          <p>Leitmotif bundles 15 Piano samples in a 1.26 MB script. That lets Piano work when you open the app directly from disk. The browser downloads the script with the page and decodes the samples when you first use Piano.</p>
+        </section>
+
+        <section id="next">
+          <h2>What comes next?</h2>
+          <p>Today, Leitmotif plays Ambient and Piano, offers three live visualizations, and exports stereo WAV in the browser. Your source stays in the current tab. The app treats it as text.</p>
+          <p>The roadmap starts with a Vite and TypeScript refactor, followed by automated score tests. Those tests will help check that future changes preserve the notes and rhythm.</p>
+          <div class="read-next">
+            <a href="architecture.html"><strong>Web Audio architecture</strong><span>Follow the score through live playback and export.</span></a>
+            <a href="sonification.html"><strong>Code sonification</strong><span>See the exact rules for pitches, chords, and rests.</span></a>
+          </div>
+        </section>
+      </article>
+      <footer class="article-footer"><a href="#case-study">Back to top</a></footer>
+    </main>
+  </div>
+</body>
+</html>

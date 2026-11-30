@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See how Leitmotif maps code tokens to instruments, repeats notes with an identifier hash, and chooses chords from the melody.">
+  <title>Leitmotif sonification | How tokens become music</title>
+  <script src="../../scripts/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="docs.css">
+  <script src="docs-menu.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to the guide</a>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 10v4m4-7v10m4-14v18m4-15v12m4-8v4"/>
+        </svg>
+        Leitmotif
+      </a>
+      <nav class="header-links" aria-label="Project">
+        <a class="try-link" href="../../index.html">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.9v10.2L13 8z"/></svg>
+          Try Leitmotif
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="site-width docs-layout">
+    <aside class="sidebar">
+      <nav aria-labelledby="contents-title">
+        <h2 id="contents-title">On this page</h2>
+        <a href="#token-map">Token-to-sound map</a>
+        <a href="#pitch">Repeatable pitches</a>
+        <a href="#rename">The variable rename</a>
+        <a href="#chords">Chord choice</a>
+        <a href="#source">Source text and written scores</a>
+      </nav>
+      <nav class="related-nav" aria-labelledby="guides-title">
+        <h2 id="guides-title">Documentation</h2>
+        <a href="overview.html">Overview</a>
+        <a href="index.html">Case study</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="sonification.html" aria-current="page">Sonification</a>
+        <a href="development.html">Development</a>
+        <a href="third-party-notices.html">Credits</a>
+      </nav>
+    </aside>
+
+    <main id="guide" class="guide" tabindex="-1">
+      <article>
+        <header class="article-header">
+          <p class="kicker">Sonification</p>
+          <h1>How tokens become music</h1>
+          <p class="lede">Code sonification turns source text into sound. Identifiers supply notes, control flow adds accents, and line breaks add rests.</p>
+        </header>
+
+        <section id="token-map">
+          <h2>What sound does each token make?</h2>
+          <p>One score step equals one eighth note. A bar contains eight steps. An event stores its start position (<code>pos</code>) and the advance to the next event (<code>delta</code>). An audio envelope shapes the sound itself.</p>
+          <div class="table-frame">
+            <table aria-label="Ambient token-to-sound map">
+              <thead><tr><th scope="col">Source token</th><th scope="col">Ambient sound</th><th scope="col">Advance in steps</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Plain name</th><td>Synth lead</td><td>1</td></tr>
+                <tr><th scope="row">Name before <code>(</code></th><td>Electric piano</td><td>1</td></tr>
+                <tr><th scope="row">Type-like name such as <code>Counter</code></th><td>Handpan chord</td><td>1</td></tr>
+                <tr><th scope="row">Keyword such as <code>class</code> or <code>let</code></th><td>Bass</td><td>1</td></tr>
+                <tr><th scope="row">Control flow such as <code>if</code> or <code>return</code></th><td>Kick</td><td>1</td></tr>
+                <tr><th scope="row">String literal</th><td>Arpeggio</td><td>1</td></tr>
+                <tr><th scope="row">Number</th><td>Marimba</td><td>0.5</td></tr>
+                <tr><th scope="row">Comment</th><td>Bell</td><td>2</td></tr>
+                <tr><th scope="row">Bracket, brace, parenthesis, or semicolon</th><td>Hi-hat</td><td>0.5</td></tr>
+                <tr><th scope="row">Operator</th><td>Short percussion accent</td><td>0</td></tr>
+                <tr><th scope="row">Line break</th><td>Rest</td><td>0.5, or 1 on a blank line</td></tr>
+                <tr><th scope="row">Space, comma, or other unmatched text</th><td>None</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Piano gives these roles to grand piano samples. A name plays a right-hand note. A call plays a short two-note reply. An operator adds an accent with zero advance.</p>
+        </section>
+
+        <section id="pitch">
+          <h2>Why do repeated names return to the same note?</h2>
+          <p>Leitmotif hashes each name with 32-bit FNV-1a. The hash picks a degree within two octaves of the scale. The score then adds code depth. It uses the greater of brace depth and indentation depth, up to six levels.</p>
+          <div class="table-frame">
+            <table aria-label="Default scales and tempos">
+              <thead><tr><th scope="col">Style</th><th scope="col">Default scale</th><th scope="col">Default tempo</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Ambient</th><td>A major pentatonic</td><td>96 BPM</td></tr>
+                <tr><th scope="row">Piano</th><td>C major</td><td>88 BPM</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Put <code># Leitmotif: F minor</code> on the first line to switch the Ambient scale to F minor.</p>
+          <p>A name at the same depth returns to the same note in a given style. The same snippet and style produce the same notes and rhythm. Random noise in percussion and reverb can change the waveform. Different names can share a pitch.</p>
+        </section>
+
+        <section id="rename">
+          <h2>What happens when you rename a variable?</h2>
+          <p>Paste this fragment and choose <strong>Piano</strong>.</p>
+          <pre class="code-block"><code><span class="code-name">total</span> += <span class="code-number">3</span>;
+<span class="code-name">total</span> += <span class="code-number">5</span>;</code></pre>
+          <p>Both <code>total</code> tokens play G5 (MIDI 79). Their events start at steps 0 and 2.5. The first <code>+=</code> and <code>3</code> share step 1. The semicolon advances half a step. The line break adds another half-step rest.</p>
+          <p>Replace both instances with <code>count</code>. The repeated note moves to B4 (MIDI 71). The token events keep their positions and advances. The new melody can also affect the chord choice.</p>
+          <figure class="diagram">
+            <img src="../i/leitmotif-variable-rename-pitch-and-rhythm.svg" width="940" height="321" loading="lazy" alt="Piano note timeline in Leitmotif. Total plays G5 and count plays B4. Both names start at score steps 0 and 2.5.">
+            <figcaption>The rename changes the pitch while the two note starts stay in place.</figcaption>
+          </figure>
+          <details class="media-details">
+            <summary>Watch a recurring variable in Piano Roll (6-second loop)</summary>
+            <figure>
+              <img src="../i/leitmotif-recurring-variable-piano-roll.gif" width="871" height="608" loading="lazy" alt="Leitmotif’s Piano Roll outlines and connects repeated notes for the variable total. The editor highlights each active source token.">
+              <figcaption>The curve connects consecutive <code>total</code> notes in a three-line snippet.</figcaption>
+            </figure>
+          </details>
+        </section>
+
+        <section id="chords">
+          <h2>How does Leitmotif choose chords?</h2>
+          <p>The engine checks which chords contain the bar’s lead and call notes. It gives the first melody note more weight. It favors the previous chord a little and penalizes a chord that has lasted two bars.</p>
+          <p>Ambient plays a pad and bass drone at the start of the bar. Piano plays bass notes and rolled chords twice per bar.</p>
+        </section>
+
+        <section id="source">
+          <h2>Does Leitmotif run the code?</h2>
+          <p>Leitmotif reads source as plain text and never executes it. The tokenizer uses patterns common in C-like languages and Python. It treats <code>#</code> as a comment marker, even in JavaScript private fields.</p>
+          <p>Jingle Bells uses a literal Python score table. Each row gives a bass MIDI note, a melody MIDI note, and a duration in sixteenth notes. A zero melody value marks a rest.</p>
+          <p>Jingle Bells supports both styles at 132 BPM. If the table fails validation, Leitmotif uses the normal token score.</p>
+          <div class="read-next">
+            <a href="architecture.html"><strong>Web Audio architecture</strong><span>Follow the score through playback and export.</span></a>
+            <a href="../../index.html"><strong>Try Leitmotif</strong><span>Hear the effect of a small code edit.</span></a>
+          </div>
+        </section>
+      </article>
+      <footer class="article-footer"><a href="#guide">Back to top</a></footer>
+    </main>
+  </div>
+</body>
+</html>

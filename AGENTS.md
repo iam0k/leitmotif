@@ -1,165 +1,168 @@
-# «Как звучит твой код» — сонификация кода в браузере (AGENTS.md)
+# Leitmotif — Browser Code Sonification
 
-## Что это за проект
+## Language conventions
 
-Pet project: веб-страница, куда можно вставить любой фрагмент кода и услышать его как музыку. Слоган: **«Скопируйте свой код и услышьте его звучание»**.
+- The user and AI may communicate in either English or Russian in chat.
+- The product UI must be English-only.
+- Code comments, sample content, documentation, README files, commit messages, and AI-facing instructions must be written in English.
+- Do not introduce localized UI strings unless the user explicitly changes this rule.
 
-Цели автора: интерес и азарт, результат для портфолио, публичный дневник разработки (LinkedIn и другие площадки). Поэтому важны наглядность, детерминированность (один и тот же код всегда звучит одинаково) и хорошие «истории» из процесса.
+## Project overview
 
-Текущее состояние: рабочий прототип в одном файле `code-sound.html` (лежит в корне репозитория) (HTML + CSS + JS без сборки и без внешних библиотек, только Google Fonts). Открывается в любом современном браузере.
+This pet project is a web page where users can paste any source-code snippet and hear it as music. The core promise is: **paste your code and hear what it sounds like**.
 
-## Как это работает (конвейер)
+The project should feel engaging, produce a strong portfolio piece, and support public development stories for LinkedIn and similar platforms. Visual clarity, determinism, and memorable demos matter. The same code must always produce the same music.
+
+The entry point is `index.html` at the repository root. Styles live in `styles/code-sound.css`, and browser scripts live in `scripts/`. The page runs `scripts/theme-init.js` before loading the stylesheet to apply the stored theme. The bundled Piano sample bank (`scripts/piano-samples.js`) and application (`scripts/code-sound.js`) defer until the page is parsed, with the sample bank loaded first. Artwork lives in `assets/`, and the sample bundler lives in `tools/`. The page uses plain HTML, CSS, and JavaScript with no build step or external JavaScript libraries. Google Fonts is the only external runtime resource.
+
+The page has one editable `<pre>` that serves as both the code editor and the playback view. Pasted code is normalized, syntax-highlighted, and animated in place while audio plays.
+
+## Processing pipeline
 
 ```
-код → tokenize() → build() → события с длительностями в «шагах»
-    → планировщик (lookahead) → playEvent() → инструменты (Web Audio)
-    + параллельные «часы» шестнадцатых → гармония (пэд, бас) и брейкбит
-    → визуализация: подсветка токена в коде + бегущий piano roll на canvas
+source code -> tokenize() -> build() -> events measured in steps
+            -> lookahead scheduler -> playEvent() -> Web Audio instruments
+            + parallel sixteenth-note clock -> pad and bass-drone harmony
+            -> visualization: active-token highlight + spectrogram, piano roll, or live staff
 ```
 
-### 1. Токенизатор (`RULES`, `tokenize`)
+### 1. Tokenizer (`RULES`, `tokenize`)
 
-Упрощённый regex-токенизатор, общий для C-подобных языков и Python. Порядок правил важен:
-`comment` (`//`, `/* */`, `#`) → `string` (`"…"`, `'…'`, `` `…` ``, `"""…"""`, C# `$"…"`, `@"…"`) → `newline` → `space` → `number` → `word` → `punct` (`{}()[];`) → `op` (серии символов `=+-*/%<>!&|^~?:.`) → `other` (всё остальное, например запятая; молчит).
+The simplified regex tokenizer supports C-like languages and Python. Rule order matters:
+`comment` (`//`, `/* */`, `#`) -> `string` (quoted strings, template literals, triple-quoted strings, C# interpolated and verbatim strings) -> `newline` -> `space` -> `number` -> `word` -> `punct` (`{}()[];`) -> `op` (runs of `=+-*/%<>!&|^~?:.`) -> `other` (anything else, such as commas; silent).
 
-### 2. Построение событий (`build`)
+### 2. Event construction (`build`)
 
-Единица времени — **шаг = восьмая нота**. Такт (`BAR`) = 8 шагов. Каждое событие хранит `delta` (сколько шагов до следующего) и `pos` (позицию в шагах).
+One **step is an eighth note**. A bar (`BAR`) is 8 steps. Every event stores `delta`, the number of steps before the next event, and `pos`, its position in steps.
 
-| Токен | Класс | Инструмент | Длительность (delta) |
+| Token | Class | Instrument | Duration (`delta`) |
 |---|---|---|---|
-| Переменная | `name` | `lead` — синт-лид (2 расстроенных осциллятора, фильтр, вибрато) | 1 |
-| Имя перед `(` | `call` | `call` — FM-электропиано | 1 |
-| Имя с заглавной (`/^[A-Z][a-z0-9]/`) | `type` | `brass` — аккорд меди | 1 |
-| `class`, `public`, `int`… (`KEYWORDS`) | `kw` | `bass` — бас по нотам текущего аккорда (в DnB — риз-бас) | 1 |
-| `if`, `for`, `return`… (`CONTROL`) | `ctrl` | `kick` — бочка (в DnB — малый барабан) | 1 |
-| Строка | `str` | `arp` — арпеджио по аккорду, 3–8 нот (длина строки / 4) | 1 |
-| Число | `num` | `marimba` | 0.5 |
-| Комментарий | `com` | `bell` — колокол | 2 |
-| `{}()[];` | `punct` | `hat` — хай-хэт (акцент на `{` и `}`) | 0.5 |
-| Оператор | `op` | `perc`: с `=` — римшот, `+-*/%` — шейкер, `.` — щелчок, прочие — тихий римшот | **0** |
-| Перевод строки | — | пауза | 0.5, у пустой строки 1 |
-| Пробелы, запятая и прочее | — | молчат | 0 |
+| Variable | `name` | `lead`: synth lead with two detuned oscillators, filter, and vibrato | 1 |
+| Name before `(` | `call` | `call`: FM electric piano | 1 |
+| Capitalized name (`/^[A-Z][a-z0-9]/`) | `type` | `handpan chord`: soft resonant three-note handpan-like voice | 1 |
+| `class`, `public`, `int`, etc. (`KEYWORDS`) | `kw` | `bass`: bass note from the current chord | 1 |
+| `if`, `for`, `return`, etc. (`CONTROL`) | `ctrl` | `kick` | 1 |
+| String | `str` | `arp`: 3–8 chord tones based on string length / 4 | 1 |
+| Number | `num` | `marimba` | 0.5 |
+| Comment | `com` | `bell` | 2 |
+| `{}()[];` | `punct` | `hat`, accented for `{` and `}` | 0.5 |
+| Operator | `op` | `perc`: rimshot for `=`, shaker for `+-*/%`, click for `.`, quiet rimshot otherwise | **0** |
+| Newline | — | Rest | 0.5, or 1 for a blank line |
+| Spaces, commas, and other tokens | — | Silent | 0 |
 
-**Глубина** `depth = min(6, max(глубина {}, отступ / единица отступа))`. Единица отступа определяется автоматически (минимальный ненулевой отступ, 2–8). Глубина поднимает мелодию и открывает фильтр.
+**Depth** is `min(6, max(brace depth, indentation / indentation unit))`. The indentation unit is detected automatically as the smallest non-zero indent between 2 and 8 spaces. Greater depth raises the melody and opens the filter.
 
-### 3. Высота нот
+### 3. Pitch mapping
 
-- Хеш имени: FNV-1a 32 бит (`hash`). Одинаковые имена → одинаковые ноты («лейтмотивы»).
-- Мелодия (`lead`, `call`, верхний голос `brass`): ступень `h % (2n) + depth`, где `n` — число ступеней лада; `deg2midi()` переводит ступень в MIDI.
-- Бас, колокол, арпеджио, нижние голоса меди берут ноты **текущего аккорда** такта.
-- Маримба: ступень `2n + h % n`.
-- Панорама: `panOf(h)` раскладывает имена по стерео в диапазоне примерно ±0.65.
+- Names use a 32-bit FNV-1a hash (`hash`). The hash makes each name's motif repeatable within a sound style and nesting depth.
+- Melody voices (`lead`, `call`, and the top `handpan chord` voice) use degree `h % (2n) + depth`, where `n` is the scale length. `deg2midi()` converts scale degree to MIDI.
+- Bass, bell, arpeggio, and lower handpan-chord voices use notes from the current bar's chord.
+- Marimba uses degree `2n + h % n`.
+- `panOf(h)` distributes names across roughly ±0.65 of the stereo field.
 
-### 4. Гармония (`pickChord`, `chordFor`)
+### 4. Harmony (`pickChord`, `chordFor`)
 
-- Для каждого такта собираются ноты мелодии (`lead` и `call`) из `current.bars[b]`.
-- Кандидаты — трезвучия, собранные через ступень (`r, r+2, r+4`). Порядок предпочтения: для 7-ступенных ладов `[0,5,3,2,4,6,1]`, для пентатоник `[0,3,1,4,2]`. В 7-ступенных ладах отбрасываются аккорды без чистой квинты (`goodChord`).
-- Очки: +1.5, если аккорд содержит первую ноту такта; +1 за каждую следующую совпавшую ноту; +0.3 за сохранение прошлого аккорда, но −1.2, если он держится уже 2 такта; −0.05 × позиция в списке предпочтений.
-- В такте без мелодии аккорд сохраняется, а если «застрял», сдвигается на следующий из списка.
-- Результаты кэшируются по настроению (`chordCache`).
+- Each bar collects melody notes from `lead` and `call` events in `current.bars[b]`.
+- Candidate chords use scale degrees `r, r+2, r+4`. Preference order is `[0,5,3,2,4,6,1]` for seven-note scales and `[0,3,1,4,2]` for pentatonic scales. Seven-note chords without a perfect fifth are rejected by `goodChord`.
+- Scoring adds 1.5 when the chord contains the bar's first melody note, 1 for each later match, and 0.3 for retaining the previous chord. It subtracts 1.2 when the same chord has lasted two bars and 0.05 times the preference index.
+- A bar without melody keeps the previous chord unless it has become stuck, in which case it advances through the preference order.
+- Results are cached in `chordCache`.
 
-### 5. «Часы» шестнадцатых (`playHarmony`, `playBreak`)
+### 5. Sixteenth-note clock (`playHarmony`)
 
-Идут параллельно токенам и начинаются в тот же момент, поэтому токены (длительности кратны 0.5 шага) всегда попадают в сетку.
+The accompaniment clock runs in parallel with token events. Ambient uses a straight grid. Piano gently delays offbeats.
 
-- На каждом такте: пэд (трезвучие + основной тон ниже, расстроенные осцилляторы, разнесённые по стерео, медленный фильтр).
-- Бас по настроению (`harm`): `drone` — низкий гул основного тона; `walk` — основной тон и квинта; `octaves` — восьмые с прыжками через октаву; `sub` — саб-бас.
-- В Drum’n’bass ещё и брейкбит: бочка на 1 и 11 шестнадцатой, малый на 5 и 13, «призрачные» удары через такт, сбивка в конце каждого 8-го такта, хай-хэты восьмыми.
+- Ambient starts each bar with a detuned pad and a low drone that follows the chord root.
+- Piano plays a left-hand bass note and rolled chord twice per bar. Its code events play melodies, replies, chord shapes, and short taps on the same sampled instrument.
 
-### 6. Аудиограф (`ensureAudio`, `makeBus`)
+### 6. Audio graph (`createAudioEngine`, `makeBus`)
 
 ```
-голоса → (панорама) → bus.dry ─────────────┐
-                    → bus.wet → предзадержка 25 мс → свёртка (IR 3.4 с) → HPF 200 Гц ─┤
-                    → bus.dly → пинг-понг (пунктирная восьмая, fb 0.42, LPF 2.6 кГц) ─┤
-пэд и саб → bus.pad (дакинг от бочки) → dry + wet ─────────────────────────────────┤
-                                       master 0.8 → tanh-насыщение → компрессор → выход
+voices -> optional pan -> bus.dry ---------------------------------------------+
+                       -> bus.wet -> 35 ms pre-delay -> 4.8 s convolution -> HPF/LPF |
+                       -> bus.dly -> ping-pong dotted eighth -> feedback -> LPF  |
+pad -> bus.pad with kick ducking -> dry + wet --------------------------------+
+deep bass -> mono bus.low with kick ducking ----------------------------------+
+                      master -> rumble cut -> warmth -> saturation -> compressor -> analysers -> output
 ```
 
-- Импульсная характеристика реверберации генерируется шумом с затуханием и потемнением хвоста.
-- Для каждого воспроизведения создаётся новый `bus`, чтобы «Стоп» мог плавно приглушить всё запланированное.
-- Бочка «качает» гармонию: `duck()` на мгновение приглушает `bus.pad`.
+- Reverb uses a generated 4.8-second stereo noise impulse response with a decaying, darkening tail.
+- The bass drone has a true low fundamental on a dedicated dry mono bus plus a filtered harmonic body one octave above it. Do not send sub-bass into reverb or stereo widening.
+- Read-only `AnalyserNode` taps after the compressor drive the compact graphical spectrum and the spectrogram. The spectrogram uses a longer FFT window to show low frequencies. The taps must preserve the sound and expose no EQ controls.
+- The spectrum sits on the opposite edge from Play in a monochrome pill with 24 rounded bars and a subtle horizontal gradient.
+- Every playback creates a new bus so Stop can fade all scheduled audio smoothly.
+- `duck()` briefly reduces both `bus.pad` and `bus.low` when the kick plays.
+- Save WAV uses a separate offline instance of the same engine. It renders the current score in the selected style at the current tempo with the effects tail and exports 44.1 kHz, 16-bit stereo PCM. WAV export is limited to five minutes of score and excludes truncated scores.
 
-### 7. Планировщик и визуализация
+### 7. Scheduler, editor, and visualization
 
-- `schedule()` раз в 25 мс планирует всё, что попадает в окно 150 мс вперёд (классическая схема «lookahead»). Темп читается «вживую», поэтому ползунок работает во время игры.
-- `visQueue` (сортируется по времени) обрабатывается в `requestAnimationFrame`: подсветка токена в `<pre>` и добавление нот в piano roll (canvas, 110 px/с).
-- Конец: через 2 с после последнего токена.
+- `schedule()` runs every 25 ms and schedules events within a 150 ms lookahead window. Tempo is read live, so the slider works during playback.
+- The tempo control is intentionally hidden in the current UI, but its markup and live-tempo logic must remain available for possible future use.
+- The single contenteditable `<pre>` is the editor and playback surface. `refreshEditor()` rebuilds syntax-highlight spans while preserving the caret.
+- The editor spans the full content width. Below it, “Meet the little code orchestra” groups the selected style's instruments into Melody, Rhythm, and Texture cards that stack on narrow screens.
+- A semi-transparent SVG icon button for Clear sits inside the editor's top-right corner. Keep its English `aria-label` and `title` attributes. It is disabled during playback. Pasting remains available through native keyboard and context-menu actions.
+- Clear offers one-step Undo. Loading an example saves the visitor's current draft and style in memory for Back to my code. Switching between built-in examples keeps the draft. Editing an example makes that version the current draft.
+- Paste formatting normalizes line endings, converts tabs to four spaces, trims trailing whitespace, and removes common leading indentation without rewriting syntax.
+- Paste and drop read only `text/plain`. Render source with text nodes and keep insertion ranges inside the editor. The editor limits source to 64,000 UTF-16 code units and restores the last valid text if a native edit exceeds the limit.
+- Tab and Shift+Tab cycle through visible, enabled page controls in document order, including the editor. The music style menu uses arrow keys, and Tab closes it and continues from the style button. Modified browser shortcuts keep their default behavior. Keyboard focus shows a dismissible hint and a translucent outline. The editor hint hides after 2.5 seconds.
+- During playback, the editor becomes read-only. `visQueue` is processed in `requestAnimationFrame` to highlight active token spans and add notes to the canvas piano roll at 110 px/s.
+- The visualizer toolbar offers Spectrogram, Piano Roll, and Notes and displays the active view's name beside the controls. Ambient defaults to Spectrogram and Piano defaults to Piano Roll. Notes shows recent pitches on a live treble and bass staff. The spectrogram keeps eight seconds of logarithmically spaced frequency history during playback and uses a violet-to-yellow intensity scale in decibels. All three views can be switched mid-playback.
+- When a named token (variable, call, or type) recurs, the piano roll briefly shows the name and outlines the new note. A curve links it to the previous note when that note is still visible. Type chords use their top voice.
+- At the end of the score, the last token stays highlighted while the piano roll holds its position and fades behind a brief message. The spectrum shows the audio tail. The editor unlocks once the mix settles or the finale reaches its time limit. Stop can interrupt the finale.
+- Live Jingle Bells playback reveals a fixed, non-interactive backdrop with translucent vector artwork and snowfall. It sits behind the interface and occupies no space in the layout. Reduced motion keeps the snow static.
 
-### 8. Настроения (`MOODS`)
+### 8. Sound styles (`STYLES`)
 
-| Ключ | Название | Лад и тоника | BPM | Особенности |
-|---|---|---|---|---|
-| `ambient` | Эмбиент | мажорная пентатоника, A3 (57) | 96 | треугольный лид, много реверберации, `drone` |
-| `chip` | Чиптюн | минорная пентатоника, A3 (57) | 150 | меандр, сухо, `octaves` |
-| `noir` | Нуар | дорийский, D3 (50) | 108 | пила, `walk` |
-| `dnb` | Drum’n’bass | натуральный минор, F3 (53) | 172 | брейкбит, риз-бас, `sub`, токены `if/for/return` → малый |
+- Ambient is the default. It uses A major pentatonic at 96 BPM, a triangle-wave lead, spacious effects, and a deep mono bass drone.
+- A first line of `# Leitmotif: F minor` changes the Ambient scale to F minor.
+- The Jingle Bells example uses `# Leitmotif: Jingle Bells` and a literal Python `score` tuple. Each row supplies a bass MIDI note, a melody MIDI note (0 for a rest), and a duration in sixteenth notes. The engine reads the table without executing Python, and the orchestra legend follows the arrangement while the table is valid. The example defaults to Ambient and also plays the written tune in Piano. Both styles start at 132 BPM and add soft sleigh bells on the offbeats in live playback and WAV export.
+- Piano uses C major at 88 BPM and recordings of Alexander Holm's Salamander Grand Piano V3. The browser decodes the bundled MP3 bank on first use. Live playback and offline WAV export share the same samples and voice mapping.
+- The style selector sits beside Play and Save WAV. The tempo follows the selected style or the written arrangement's default. The selection is locked while a melody is playing.
 
-## Пример «Бетховен» (важный инвариант!)
+## Conventions
 
-`SAMPLES.ode` — валидный, но бесполезный JavaScript, который в режиме `dnb` играет «Оду к радости» в ля-бемоль мажоре. Слова из стихотворения Шиллера подобраны перебором так, чтобы хеш давал нужные ступени при `depth = 1`:
+- Follow the language rules at the top of this file.
+- Keep the application chrome monochrome: warm white and neutral gray in light mode, black and graphite in dark mode. Color is reserved for syntax highlighting, the legend, active tokens, music visualizations, and the Christmas backdrop.
+- Light and dark themes use CSS custom properties on `:root`, `prefers-color-scheme`, and `data-theme`. The UI toggle stores an explicit choice in `localStorage`; without one, the page follows the system preference.
+- Voice colors (`--c-*`) are shared by the legend, syntax highlighting, and piano roll. Add a new voice color everywhere it is represented.
+- Music and rhythm must be deterministic. Randomness is allowed only for percussion noise and the reverb impulse response.
+- Keep the current version free of external JavaScript libraries; use the Web Audio API directly.
+- Maintain visible focus states and a responsive layout down to mobile widths.
 
-`alle` = ми (C4), `schoener` = фа (Db4), `heilig` = соль (Eb4), `brueder` = ре (Bb3), `welt` = до (Ab3).
+## Known limitations and technical debt
 
-Ритм: `name;` = четверть, пустая строка после = пунктирная четверть, `a, b;` = восьмая + длинная нота. Параметр `bpm = 172` нужен, чтобы вступление длилось ровно один такт и мелодия начиналась с сильной доли.
+- The application logic is grouped in one JavaScript file. There are no modules, tests, or build system.
+- The tokenizer is intentionally simplified: `#` is always a comment, which breaks C# `#region` and JavaScript private fields; single quotes conflict with Rust lifetimes; structural context is not parsed.
+- Changing tempo during playback can slightly desynchronize token events and the harmony clock.
+- Playback is capped at 4,000 events (`MAX_EVENTS`).
+- Harmony selection is simple and can choose surprising chords.
+- There is no video export or shareable URL.
+- Older browsers without `StereoPannerNode` fall back to centered audio.
 
-**Любое изменение хеша, формулы высоты, токенизатора или длительностей может сломать этот пример.** После таких изменений надо перепроверить его, а при необходимости заново подобрать слова. Скрипт подбора (вынести в `tools/find-names.js`):
+## Verification
 
-```js
-// Подбор имён под нужные ступени: deg = hash(name) % (2n) + depth
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-const n = 7, depth = 1;                         // лад dnb: 7 ступеней
-const want = {2:"do", 3:"re", 4:"mi", 5:"fa", 6:"sol"}; // нужные ступени (F aeolian: 2=Ab, 3=Bb, 4=C, 5=Db, 6=Eb)
-const words = "freude funken tochter elysium feuer zauber brueder menschen himmel heilig schoener alle welt".split(" ");
-for (const w of words){ const d = hash(w) % (2*n) + depth; if (want[d]) console.log(want[d], w); }
-```
+Manual verification: open `index.html`, try every example, paste and edit code in the unified editor, start and stop playback, and check light theme, dark theme, and mobile width.
 
-## Соглашения
+The automated suite should eventually run the engine in Node with a mocked `AudioContext`. It should verify finite audio parameters, ensure `exponentialRampToValueAtTime` never receives zero, and ensure `connect` never receives `undefined`.
 
-- Интерфейс на русском, с типографскими кавычками «…» и апострофом ’ в текстах; в коде прямые кавычки.
-- Светлая и тёмная темы через CSS-переменные на `:root` (`prefers-color-scheme` и `data-theme`). Цвета голосов (`--c-*`) общие для легенды, подсветки кода и piano roll — при добавлении голоса добавлять во все три места.
-- Детерминированность: никакой случайности в нотах и ритме (случайность допустима только в шуме для ударных и реверберации).
-- Никаких внешних JS-библиотек в текущей версии; Web Audio API напрямую.
-- Доступность: видимый фокус, адаптивная вёрстка до мобильных.
+## Roadmap
 
-## Известные ограничения и техдолг
+1. **Refactor into a project:** Vite + TypeScript with `tokenizer`, `score`, `harmony`, `instruments`, `engine`, `ui`, and `roll` modules. Preserve behavior and sound.
+2. **Add Vitest coverage:** tokenizer, durations, pitch, chord selection, determinism, editor formatting, and mocked audio.
+3. **Sharing:** encode code into a compressed URL hash.
+4. **Video export:** combine canvas and audio through `MediaRecorder`.
+5. **Real parsing:** tree-sitter WASM for C#, JavaScript/TypeScript, Python, and Java.
+6. **New mapping rules:** function declarations as themes, `return` as a cadence, method complexity as dissonance, and exceptions as sharp accents.
+7. **Comparisons:** sonify the same algorithm across languages or compare open repositories such as `dotnet/winforms` and `dotnet/aspnetcore`.
+8. **Sound:** improve percussion, instruments, and user-configurable mapping rules.
 
-- Всё в одном файле, нет модулей, нет тестов, нет сборки.
-- Токенизатор упрощённый: `#` всегда считается комментарием (ломает `#region` в C# и приватные поля JS), `'` ломает лайфтаймы Rust, нет понимания структуры кода.
-- Смена темпа во время игры может немного рассинхронизировать токены и «часы».
-- Лимит 4000 событий (`MAX_EVENTS`).
-- Гармонизация простая и иногда выбирает неочевидные аккорды.
-- Нет экспорта в аудио или видео, нет ссылок «поделиться».
-- `StereoPannerNode` в старых браузерах отсутствует — есть запасной путь без панорамы.
+## Suggested next refactoring request
 
-## Как проверять
+> Read AGENTS.md and scripts/code-sound.js. Move the project to Vite + TypeScript using the modules listed in roadmap item 1 without changing behavior or sound. Then add the tests from the Verification section. Show a plan first, then make the changes in small steps.
 
-Ручная проверка: открыть `code-sound.html`, прогнать все примеры во всех настроениях, проверить светлую и тёмную тему и мобильную ширину.
+## Development journal ideas
 
-Автоматическая (была при разработке, стоит восстановить как тест): прогон движка в Node с мок-объектом `AudioContext`, который проверяет, что все параметры конечные, `exponentialRampToValueAtTime` не получает ноль, а `connect` не получает `undefined`. Плюс тест на «Оду»: последовательность нот мелодии `C C Db Eb Eb Db C Bb Ab Ab Bb C C Bb Bb …` и начало мелодии на шаге 8.
-
-## Дорожная карта (по приоритету)
-
-1. **Рефакторинг в проект:** Vite + TypeScript, модули `tokenizer`, `score` (события и время), `harmony`, `instruments`, `engine` (граф и планировщик), `ui`, `roll`. Поведение не менять.
-2. **Тесты (Vitest):** токенизатор, длительности, высоты, выбор аккордов, детерминированность, тест «Оды», мок-аудио.
-3. **Поделиться:** код и настроение в ссылке (сжатие + `#hash`), чтобы делиться «звучанием» своего кода.
-4. **Экспорт:** WAV через `OfflineAudioContext`; видео (canvas + звук) через `MediaRecorder` — для постов в LinkedIn.
-5. **Настоящий парсер:** tree-sitter (WASM) для C#, JS/TS, Python, Java — точные роли токенов (объявления, вызовы, типы, литералы), уровни вложенности по AST.
-6. **Новые правила:** объявление функции как «тема», `return` как каденция, сложность метода как диссонанс, исключения как резкие акценты.
-7. **Сравнения:** «как звучат WinForms и Blazor» на открытых репозиториях `dotnet/winforms` и `dotnet/aspnetcore`, разные языки на одном алгоритме, git-история как музыка во времени.
-8. **Ещё мелодии из общественного достояния:** например, «Коробейники» (народная).
-9. **Звук:** сэмплы ударных, более живые инструменты, настраиваемые правила сопоставления.
-
-## Первый запрос к Codex после распаковки
-
-> Прочитай AGENTS.md и code-sound.html. Перенеси проект на Vite + TypeScript с модулями из пункта 1 дорожной карты, не меняя поведение и звучание. Затем добавь тесты из раздела «Как проверять», включая тест примера «Бетховен». Сначала покажи план, потом вноси изменения небольшими шагами.
-
-## Идеи для дневника
-
-- «Я написал программу, которая ничего не делает, но играет Бетховена».
-- Как звучит один и тот же алгоритм на C#, Python и JavaScript.
-- Как устроен подбор гармонии под мелодию из кода.
-- До и после: первый «примитивный» звук против нового движка.
-- Как звучит самый вложенный метод, который ты когда-либо видел.
-
+- What does the same algorithm sound like in C#, Python, and JavaScript?
+- How does code-driven harmony selection work?
+- Before and after: the first primitive sound versus the current engine.
+- What does the most deeply nested method you have ever seen sound like?

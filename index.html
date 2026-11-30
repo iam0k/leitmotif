@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leitmotif — Hear your code.</title>
+<script src="scripts/theme-init.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Onest:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/code-sound.css">
+<script src="scripts/piano-samples.js" defer></script>
+<script src="scripts/code-sound.js" defer></script>
+</head>
+<body>
+<div class="christmas-backdrop" id="christmasBackdrop" aria-hidden="true" hidden>
+  <div id="snow"></div>
+</div>
+<main>
+  <header class="site-header">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M4 10v4m4-7v10m4-14v18m4-15v12m4-8v4"/>
+      </svg>
+      Leitmotif
+    </div>
+    <button class="theme-toggle" id="themeToggle" type="button" tabindex="0" aria-pressed="false" title="Use the dark color scheme.">◐ Dark</button>
+  </header>
+
+  <h1>Hear your code.</h1>
+  <p class="lede">Paste in something you’re building, fixing, or simply curious about. Press Play, and Leitmotif will turn its names, loops, and little details into music. In each style, the same code always plays the same way—and your code deserves to be heard through a good pair of headphones.</p>
+
+  <div class="roll-wrap">
+    <div class="visualizer-toolbar" role="group" aria-label="Music visualization">
+      <span class="visualizer-label" id="visualizationLabel" aria-hidden="true">Spectrogram</span>
+      <button class="visualizer-toggle" data-visualization="spectrogram" type="button" tabindex="0" aria-label="Spectrogram" aria-pressed="true" aria-controls="roll" title="See how sound frequencies change over time.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 8h2m3 2h3m3-4h5M4 14h5m3 1h3m3-3h2M4 18h9m3-1h4"/>
+        </svg>
+      </button>
+      <button class="visualizer-toggle" data-visualization="piano-roll" type="button" tabindex="0" aria-label="Piano Roll" aria-pressed="false" aria-controls="roll" title="See the pitch and duration of each note.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 6h9M10 12h10M4 18h12"/>
+        </svg>
+      </button>
+      <button class="visualizer-toggle" data-visualization="notes" type="button" tabindex="0" aria-label="Notes" aria-pressed="false" aria-controls="roll" title="Follow the notes on a musical staff.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M10 18V5l9-2v4l-9 2"/>
+          <ellipse cx="7" cy="18" rx="3" ry="2.25"/>
+        </svg>
+      </button>
+    </div>
+    <canvas id="roll" data-view="spectrogram" aria-label="Live spectrogram"></canvas>
+    <p class="roll-empty" id="rollEmpty">Your code’s little melody will appear here.</p>
+    <p class="roll-cue" id="rollCue" aria-hidden="true" hidden></p>
+  </div>
+
+  <div class="controls">
+    <div class="transport-actions">
+      <button class="transport-button play" id="play" type="button" tabindex="0" aria-pressed="false" title="Play the code in the editor.">▶ Play</button>
+      <button class="transport-button save-wav" id="saveWav" type="button" tabindex="0" title="Download the melody as a stereo WAV file.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>
+        </svg>
+        Save WAV
+      </button>
+      <div class="style-picker">
+        <button class="transport-button style-trigger" id="musicStyle" type="button" tabindex="0"
+                aria-label="Music style: Ambient" aria-haspopup="menu" aria-expanded="false" aria-controls="styleMenu" title="Choose Ambient or Piano.">
+          <span id="styleLabel">Ambient</span>
+          <svg class="style-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="style-menu" id="styleMenu" role="menu" aria-label="Music styles" hidden>
+          <button class="style-option" type="button" role="menuitemradio" data-style-option="ambient" aria-checked="true" tabindex="-1" title="Play with layered synth sounds and soft percussion.">
+            <span class="style-option-check" aria-hidden="true">✓</span><span class="style-option-label">Ambient</span>
+          </button>
+          <button class="style-option" type="button" role="menuitemradio" data-style-option="piano" aria-checked="false" tabindex="-1" title="Play with a sampled grand piano.">
+            <span class="style-option-check" aria-hidden="true">✓</span><span class="style-option-label">Piano</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <label class="ctl tempo-control" hidden>Tempo
+      <input type="range" id="tempo" tabindex="0" min="60" max="220" value="96" title="Set the tempo in beats per minute.">
+      <output id="tempoOut">96</output>
+    </label>
+    <div class="spectrum-wrap">
+      <canvas id="spectrum" aria-label="Live audio spectrum"></canvas>
+    </div>
+    <p class="save-status" id="saveStatus" role="status"></p>
+  </div>
+
+  <div class="work">
+    <section>
+      <div class="editor-bar">
+        <h2>What are you working on?</h2>
+        <div class="samples">
+          <span class="samples-label">Not sure where to start? Try one:</span>
+          <button class="chip" type="button" tabindex="0" data-sample="cs" title="Load a click counter written in C#.">C#</button>
+          <button class="chip" type="button" tabindex="0" data-sample="js" title="Load a retry example written in JavaScript.">JavaScript</button>
+          <button class="chip" type="button" tabindex="0" data-sample="twinkle" data-style="piano" title="Load Twinkle, Twinkle, Little Star for Piano.">Python · Twinkle</button>
+          <button class="chip" type="button" tabindex="0" data-sample="jingle" data-style="ambient" title="Load Jingle Bells with sleigh bells and falling snow.">Jingle Bells</button>
+        </div>
+      </div>
+      <p class="editor-privacy" id="editorPrivacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3 5 6v5c0 4.3 2.9 8 7 10 4.1-2 7-5.7 7-10V6l-7-3Z"/>
+        </svg>
+        <span><strong>Your code stays in this tab.</strong> Leitmotif reads it to make music and never runs it, uploads it, or saves it between visits.</span>
+      </p>
+      <p class="editor-status" id="editorStatus" role="status"></p>
+      <div class="editor-shell">
+        <div class="editor-actions" role="group" aria-label="Editor actions">
+          <button class="editor-action editor-action-text" id="undoClear" type="button" tabindex="0" aria-controls="code" title="Restore the code you just cleared." hidden>Undo</button>
+          <button class="editor-action editor-action-text" id="restoreCode" type="button" tabindex="0" aria-controls="code" title="Restore the code you were working on before the examples." hidden>Back to my code</button>
+          <button class="editor-action" id="clearCode" type="button" tabindex="0" aria-label="Clear code" title="Remove all code from the editor.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 8.5-8.5a2.1 2.1 0 0 1 3 0l2 2a2.1 2.1 0 0 1 0 3L11 18H7l-3-3Z"/><path d="m9.5 9.5 5 5M11 18h9"/></svg>
+          </button>
+        </div>
+        <pre id="code" class="code-editor" tabindex="0" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Code to sonify" aria-describedby="editorPrivacy" aria-multiline="true" aria-readonly="false" data-placeholder="Paste your code here" data-hint="Paste or type source code. Use Tab to move focus."></pre>
+      </div>
+    </section>
+
+    <aside class="legend" aria-labelledby="orchestra-title">
+      <h2 id="orchestra-title">Meet the little code orchestra</h2>
+      <div class="orchestra" id="orchestra"></div>
+      <div class="legend-notes">
+        <span class="note-mark" aria-hidden="true">♪</span>
+        <div class="note-copy">
+          <p class="hint">Blank lines let the music breathe. The deeper the code goes, the higher and brighter it sounds.</p>
+          <p class="hint">On iPhone, remember to turn off Silent mode.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="footer-row">
+    <p class="footer-credit"><strong>Leitmotif</strong> <span aria-hidden="true">·</span> An open-source project</p>
+    <div class="footer-actions">
+      <a class="footer-action" href="docs/site/index.html" tabindex="0" title="Read the Leitmotif documentation.">Documentation</a>
+      <button class="footer-action" id="sharePage" type="button" tabindex="0" title="Share a link to Leitmotif.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/>
+        </svg>
+        Share
+      </button>
+      <a class="footer-action" href="https://github.com/iam0k" target="_blank" rel="noopener noreferrer" tabindex="0" title="Visit iam0k on GitHub (opens in a new tab).">
+        GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M13 5h6v6m0-6-9 9m0-8H5v13h13v-5"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+  <p class="share-status" id="shareStatus" role="status"></p>
+</footer>
+<div class="focus-hint" id="focusHint" aria-hidden="true" hidden></div>
+</body>
+</html>

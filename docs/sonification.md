@@ -1,0 +1,73 @@
+# Code sonification in Leitmotif: How tokens become music
+
+Code sonification turns source text into sound. Leitmotif reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.
+
+## What sound does each token make?
+
+One score step equals one eighth note, and a bar contains eight steps. Each event stores its start position (`pos`) and the number of steps before the next event (`delta`). The audio envelope sets the length of the sound itself.
+
+| Source token | Ambient sound | Advance in steps |
+| --- | --- | ---: |
+| Variable or other plain name | Synth lead | 1 |
+| Name before `(` | Electric piano | 1 |
+| Type-like name such as `Counter` | Handpan chord | 1 |
+| Keyword such as `class` or `let` | Bass | 1 |
+| Control flow such as `if` or `return` | Kick | 1 |
+| String literal | Arpeggio | 1 |
+| Number | Marimba | 0.5 |
+| Comment | Bell | 2 |
+| Bracket, brace, parenthesis, or semicolon | Hi-hat | 0.5 |
+| Operator such as `+=` or `.` | Short percussion accent | 0 |
+| Line break | Rest | 0.5, or 1 on a blank line |
+| Spaces, commas, and other unmatched text | None | 0 |
+
+Piano gives these roles to grand piano samples. A name plays a right-hand note. A call plays a short two-note reply. An operator adds an accent with zero advance. The next event starts at the same step.
+
+## Why do repeated names return to the same note?
+
+Leitmotif applies a 32-bit FNV-1a hash to each name. It uses the hash to pick a degree within two octaves of the scale, then adds the code depth. The score builder takes the greater of the brace depth and indentation depth, up to six levels.
+
+| Style | Default scale | Default tempo |
+| --- | --- | ---: |
+| Ambient | A major pentatonic | 96 BPM |
+| Piano | C major | 88 BPM |
+
+Put `# Leitmotif: F minor` on the first line to switch the Ambient scale to F minor.
+
+At the same depth, a name returns to the same note within a given style. The same snippet and style therefore produce the same notes and rhythm. Random noise in percussion and reverb can change the waveform without changing the score. Different names can share a pitch because a scale has fewer notes than there are possible names.
+
+## What happens when you rename a variable?
+
+Paste this fragment and choose **Piano**.
+
+```js
+total += 3;
+total += 5;
+```
+
+Both `total` tokens play G5 (MIDI 79). Their events start at steps 0 and 2.5. After the first `total`, the `+=` and `3` share step 1. The semicolon advances half a step. The line break adds another half-step rest.
+
+Replace both instances of `total` with `count`. The repeated note moves to B4 (MIDI 71). The token events keep the same positions and step advances. The new melody can also affect the chord choice.
+
+![Piano note timeline for a variable rename in Leitmotif. Total plays G5 and count plays B4, both at score steps 0 and 2.5.](i/leitmotif-variable-rename-pitch-and-rhythm.svg)
+
+<details>
+<summary>Watch a recurring variable in Piano Roll (6-second loop)</summary>
+
+![Leitmotif’s Piano Roll outlines and connects notes for the recurring variable total. The editor highlights each active source token during playback.](i/leitmotif-recurring-variable-piano-roll.gif)
+
+The clip uses a three-line snippet. The curve links one `total` note to the next. The editor marks the token that produces each note.
+
+</details>
+
+## How does Leitmotif choose chords?
+
+The engine checks which candidate chords contain the bar’s lead and call notes. It gives the first melody note more weight. It favors the previous chord a little, then penalizes a chord that has lasted two bars. Ambient plays a pad and bass drone at the start of the bar. Piano plays bass notes and rolled chords twice per bar.
+
+## Does Leitmotif run the code?
+
+Leitmotif reads source text and never executes the snippet. The regex tokenizer uses patterns common in C-like languages and Python. It treats `#` as a comment marker, even in a JavaScript private field.
+
+Jingle Bells uses a literal Python score table. Each row gives a bass MIDI note, a melody MIDI note, and a duration in sixteenth notes. A zero melody value marks a rest. Jingle Bells supports both styles at 132 BPM. If the table fails validation, Leitmotif uses the normal token score.
+
+See the [architecture guide](architecture.md) for how the audio engine turns the score into live sound and WAV files.

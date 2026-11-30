@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set up Leitmotif locally, test the editor and Web Audio features, and regenerate the sampled Piano bank.">
+  <title>Leitmotif development | Run and test Leitmotif locally</title>
+  <script src="../../scripts/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="docs.css">
+  <script src="docs-menu.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to the guide</a>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 10v4m4-7v10m4-14v18m4-15v12m4-8v4"/>
+        </svg>
+        Leitmotif
+      </a>
+      <nav class="header-links" aria-label="Project">
+        <a class="try-link" href="../../index.html">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.9v10.2L13 8z"/></svg>
+          Try Leitmotif
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="site-width docs-layout">
+    <aside class="sidebar">
+      <nav aria-labelledby="contents-title">
+        <h2 id="contents-title">On this page</h2>
+        <a href="#local-http">Serve the app over HTTP</a>
+        <a href="#file-map">Where to make changes</a>
+        <a href="#verification">Browser checklist</a>
+        <a href="#sample-bank">Regenerate the Piano bank</a>
+      </nav>
+      <nav class="related-nav" aria-labelledby="guides-title">
+        <h2 id="guides-title">Documentation</h2>
+        <a href="overview.html">Overview</a>
+        <a href="index.html">Case study</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="sonification.html">Sonification</a>
+        <a href="development.html" aria-current="page">Development</a>
+        <a href="third-party-notices.html">Credits</a>
+      </nav>
+    </aside>
+
+    <main id="guide" class="guide" tabindex="-1">
+      <article>
+        <header class="article-header">
+          <p class="kicker">Development</p>
+          <h1>Run and test Leitmotif locally</h1>
+          <p class="lede">Open the root index.html from a complete checkout. Leitmotif runs as a static page in a modern browser, with no package installation or build step.</p>
+        </header>
+
+        <section id="local-http">
+          <h2>How do I serve Leitmotif over HTTP?</h2>
+          <p>Open <a href="../../index.html">the app</a> directly for most work. To test <strong>Share</strong>, serve the project over HTTP. If you have Python 3, run this from the repository root.</p>
+          <pre class="code-block"><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
+          <p>Open <code>http://127.0.0.1:8000/</code>. The local server keeps the page and its relative paths intact.</p>
+        </section>
+
+        <section id="file-map">
+          <h2>Where should I make changes?</h2>
+          <div class="table-frame">
+            <table aria-label="Leitmotif source file map">
+              <thead><tr><th scope="col">Change</th><th scope="col">File</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Controls, page text, or editor markup</th><td><a href="../../index.html">index.html</a></td></tr>
+                <tr><th scope="row">Layout, themes, or voice colors</th><td><a href="../../styles/code-sound.css">styles/code-sound.css</a></td></tr>
+                <tr><th scope="row">Token rules, voices, or interaction</th><td><a href="../../scripts/code-sound.js">scripts/code-sound.js</a></td></tr>
+                <tr><th scope="row">Theme choice before the first render</th><td><a href="../../scripts/theme-init.js">scripts/theme-init.js</a></td></tr>
+                <tr><th scope="row">Piano sample selection</th><td><a href="../../tools/bundle-piano-samples.mjs">tools/bundle-piano-samples.mjs</a></td></tr>
+                <tr><th scope="row">Holiday backdrop</th><td><a href="../../assets/jingle-bells-christmas.svg">assets/jingle-bells-christmas.svg</a></td></tr>
+                <tr><th scope="row">Styled docs and shared CSS</th><td><code>docs/site/</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="verification">
+          <h2>How do I verify a change?</h2>
+          <p>Use this manual checklist.</p>
+          <ol>
+            <li>Open <code>index.html</code> directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use.</li>
+            <li>Try <strong>Python · Twinkle</strong> and <strong>Jingle Bells</strong>. Check that Jingle Bells plays the written tune in both Ambient and Piano.</li>
+            <li>Paste and edit a snippet. Press <strong>Play</strong>. Check that the active token follows the score and the editor unlocks after <strong>Stop</strong>.</li>
+            <li>Try <strong>Undo</strong> after <strong>Clear</strong>. Switch between examples and use <strong>Back to my code</strong> to restore your draft.</li>
+            <li>Switch among <strong>Spectrogram</strong>, <strong>Piano Roll</strong>, and <strong>Notes</strong> during playback. Use <strong>Save WAV</strong> on a short snippet and play the file.</li>
+            <li>Check both themes and a narrow mobile viewport. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> through the controls. Use arrow keys in the style menu.</li>
+            <li>Enable reduced motion and play Jingle Bells. Check that the snow stays still.</li>
+          </ol>
+
+          <h3>What should playback look like on mobile?</h3>
+          <p>At 390 pixels wide, the controls and example buttons wrap above the editor. The active token stays visible. The Piano Roll shows the cue for a recurring note.</p>
+          <figure class="phone-figure">
+            <img src="../i/leitmotif-mobile-piano-roll-and-code-editor.png" width="780" height="1688" loading="lazy" alt="Leitmotif at 390 pixels wide. The light-theme Piano Roll shows a recurring total note above wrapped controls and a highlighted JavaScript token.">
+            <figcaption>Light-mode playback at a mobile width.</figcaption>
+          </figure>
+          <details class="media-details">
+            <summary>Watch all three visualizer views (7-second loop)</summary>
+            <figure>
+              <img src="../i/leitmotif-switch-spectrogram-piano-roll-notes.gif" width="871" height="317" loading="lazy" alt="Leitmotif switches from Spectrogram to Piano Roll to the Notes staff as the JavaScript example continues to play.">
+              <figcaption>Switch views while the same score plays.</figcaption>
+            </figure>
+          </details>
+          <p>If you hear no sound, check the output volume and press <strong>Play</strong> again. On iPhone, turn off Silent mode. If only Piano fails, check the console and confirm that <code>piano-samples.js</code> sits beside <code>code-sound.js</code>.</p>
+        </section>
+
+        <section id="sample-bank">
+          <h2>How do I regenerate the Piano sample bank?</h2>
+          <p>Use a recent Node.js release with built-in <code>fetch</code>. The generator needs internet access. Run this from the repository root.</p>
+          <pre class="code-block"><code>node tools/bundle-piano-samples.mjs</code></pre>
+          <p>The tool downloads selected MP3s and writes <code>scripts/piano-samples.js</code>. Keep the bank in Git because the browser loads it directly. Review the output, then test Piano playback and WAV export.</p>
+          <p>See the <a href="third-party-notices.html#piano-samples">third-party notices</a> for the sample credits.</p>
+        </section>
+      </article>
+      <footer class="article-footer"><a href="#guide">Back to top</a></footer>
+    </main>
+  </div>
+</body>
+</html>
