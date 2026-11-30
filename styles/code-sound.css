@@ -167,7 +167,7 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
   overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;outline:none;
 }
 .code-editor:focus-visible{outline:1px solid var(--focus-ring);outline-offset:-1px;border-color:var(--focus-ring)}
-.code-editor:empty::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+.code-editor[data-empty]::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
 .code-editor[aria-readonly="true"]{cursor:default}
 .t-ctrl{color:var(--c-ctrl);font-weight:600}
 .t-kw{color:var(--c-kw);font-weight:600}
@@ -180,6 +180,28 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .t-punct{color:var(--c-punct)}
 .t-op{color:var(--c-op)}
 .on{background:color-mix(in srgb,currentColor 22%,transparent);border-radius:3px;outline:2px solid currentColor;outline-offset:1px}
+/* Custom Highlight API: token colors and the active token. Highlights cannot change
+   font weight or style, so bold and italic apply only to the span fallback above. */
+::highlight(t-ctrl){color:var(--c-ctrl)}
+::highlight(t-kw){color:var(--c-kw)}
+::highlight(t-name){color:var(--c-name)}
+::highlight(t-call){color:var(--c-call)}
+::highlight(t-type){color:var(--c-type)}
+::highlight(t-str){color:var(--c-str)}
+::highlight(t-num){color:var(--c-num)}
+::highlight(t-com){color:var(--c-com)}
+::highlight(t-punct){color:var(--c-punct)}
+::highlight(t-op){color:var(--c-op)}
+::highlight(on-ctrl){background-color:color-mix(in srgb,var(--c-ctrl) 24%,transparent);text-decoration:underline 2px var(--c-ctrl)}
+::highlight(on-kw){background-color:color-mix(in srgb,var(--c-kw) 24%,transparent);text-decoration:underline 2px var(--c-kw)}
+::highlight(on-name){background-color:color-mix(in srgb,var(--c-name) 24%,transparent);text-decoration:underline 2px var(--c-name)}
+::highlight(on-call){background-color:color-mix(in srgb,var(--c-call) 24%,transparent);text-decoration:underline 2px var(--c-call)}
+::highlight(on-type){background-color:color-mix(in srgb,var(--c-type) 24%,transparent);text-decoration:underline 2px var(--c-type)}
+::highlight(on-str){background-color:color-mix(in srgb,var(--c-str) 24%,transparent);text-decoration:underline 2px var(--c-str)}
+::highlight(on-num){background-color:color-mix(in srgb,var(--c-num) 24%,transparent);text-decoration:underline 2px var(--c-num)}
+::highlight(on-com){background-color:color-mix(in srgb,var(--c-com) 24%,transparent);text-decoration:underline 2px var(--c-com)}
+::highlight(on-punct){background-color:color-mix(in srgb,var(--c-punct) 24%,transparent);text-decoration:underline 2px var(--c-punct)}
+::highlight(on-op){background-color:color-mix(in srgb,var(--c-op) 24%,transparent);text-decoration:underline 2px var(--c-op)}
 .legend{margin-top:clamp(46px,7vw,72px)}
 .legend>h2{font-size:clamp(1.55rem,3.2vw,2.2rem);line-height:1.18;letter-spacing:-.035em}
 .orchestra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}

@@ -1133,13 +1133,15 @@ function dismissStyleMenu(event){
 document.addEventListener("pointerdown", dismissStyleMenu);
 document.addEventListener("focusin", dismissStyleMenu);
 
-var playing = false, current = null, evPos = 0, nextTime = 0, timer = null, scoreEndAt = null, visQueue = [], roll = [], spans = [], lit = null, loopOn = false, clockTime = 0, clockIdx = 0;
+var playing = false, current = null, evPos = 0, nextTime = 0, timer = null, scoreEndAt = null, visQueue = [], roll = [], tokenTargets = [], lit = null, loopOn = false, clockTime = 0, clockIdx = 0;
 var quietSince = null, lastMotifNotes = new Map(), motifCue = null;
 var FINALE_MIN_SECONDS = 2.5, FINALE_MAX_SECONDS = 9;
 var FINALE_QUIET_SECONDS = 0.5, FINALE_QUIET_LEVEL = 0.24;
 var playBtn = document.getElementById("play"), codeEl = document.getElementById("code");
 var editorStatus = document.getElementById("editorStatus"), lastEditorText = "";
 var editCodeHint = codeEl.dataset.hint;
+var TOKEN_CLASSES = ["ctrl", "kw", "name", "call", "type", "str", "num", "com", "punct", "op"];
+var useHighlights = !!(window.CSS && CSS.highlights && window.Highlight);
 var rollEmpty = document.getElementById("rollEmpty"), rollCue = document.getElementById("rollCue");
 var themeToggle = document.getElementById("themeToggle"), root = document.documentElement;
 var clearCodeBtn = document.getElementById("clearCode"), snow = document.getElementById("snow");
@@ -1188,7 +1190,30 @@ function schedule(){
   if (evPos >= current.ev.length && scoreEndAt === null) scoreEndAt = nextTime;
 }
 
-function getCode(){ return codeEl.textContent.replace(/\u00a0/g, " "); }
+// Browsers can store typed line breaks as <br> or block elements, which
+// textContent ignores. Read the editor the way it renders instead.
+var BLOCK_ELEMENT = /^(?:DIV|P|LI)$/;
+function readEditor(root, keepTrailingBreak){
+  var text = "", segments = [];
+  function visit(node){
+    if (node.nodeType === Node.TEXT_NODE){
+      segments.push({node:node, start:text.length});
+      text += node.nodeValue;
+    } else if (node.nodeName === "BR"){
+      // A final <br> only keeps the empty last line open for the caret.
+      if (keepTrailingBreak || node !== root.lastChild) text += "\n";
+    } else if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.DOCUMENT_FRAGMENT_NODE){
+      if (BLOCK_ELEMENT.test(node.nodeName) && text && !text.endsWith("\n")) text += "\n";
+      for (var child = node.firstChild; child; child = child.nextSibling) visit(child);
+    }
+  }
+  for (var child = root.firstChild; child; child = child.nextSibling) visit(child);
+  return {text:text.replace(/\u00a0/g, " "), segments:segments};
+}
+
+function getCode(){ return readEditor(codeEl).text; }
+
+function rangeTextLength(range){ return readEditor(range.cloneContents(), true).text.length; }
 
 function showCodeLengthLimit(){
   editorStatus.textContent = "Use a snippet of " + MAX_CODE_LENGTH.toLocaleString("en-US") + " characters or fewer.";
@@ -1214,7 +1239,7 @@ function caretOffset(){
   var range = sel.getRangeAt(0).cloneRange();
   range.selectNodeContents(codeEl);
   range.setEnd(sel.anchorNode, sel.anchorOffset);
-  return range.toString().length;
+  return rangeTextLength(range);
 }
 
 function restoreCaret(offset){
@@ -1234,16 +1259,18 @@ function restoreCaret(offset){
   endSel.removeAllRanges(); endSel.addRange(end);
 }
 
+// Fallback for browsers without the CSS Custom Highlight API. Rebuilding the
+// DOM resets the browser's native undo history.
 function renderCode(toks, caret){
   var scrollTop = codeEl.scrollTop;
   codeEl.textContent = "";
-  spans = [];
+  tokenTargets = [];
   var frag = document.createDocumentFragment();
   toks.forEach(function(tk, i){
     if (tk.cls){
       var s = document.createElement("span");
       s.className = "t-" + tk.cls; s.textContent = tk.text;
-      spans[i] = s; frag.appendChild(s);
+      tokenTargets[i] = s; frag.appendChild(s);
     } else {
       frag.appendChild(document.createTextNode(tk.text));
     }
@@ -1253,12 +1280,66 @@ function renderCode(toks, caret){
   restoreCaret(caret);
 }
 
+// Find the DOM position of a text offset. For a range end, prefer the text
+// node that contains the previous character.
+function editorPoint(segments, offset, isEnd){
+  var lo = 0, hi = segments.length - 1, found = -1;
+  while (lo <= hi){
+    var mid = (lo + hi) >> 1, start = segments[mid].start;
+    if (isEnd ? start < offset : start <= offset){ found = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  if (found < 0) return null;
+  var segment = segments[found];
+  return {node:segment.node, offset:Math.min(offset - segment.start, segment.node.nodeValue.length)};
+}
+
+// Color tokens with highlight ranges so the editor DOM, caret, and undo
+// history stay untouched while the visitor types.
+function paintHighlights(toks, segments){
+  var groups = {}, offset = 0;
+  tokenTargets = [];
+  toks.forEach(function(tk, i){
+    var start = offset;
+    offset += tk.text.length;
+    if (!tk.cls) return;
+    var from = editorPoint(segments, start, false), to = editorPoint(segments, offset, true);
+    if (!from || !to) return;
+    var range = document.createRange();
+    range.setStart(from.node, from.offset);
+    range.setEnd(to.node, to.offset);
+    tokenTargets[i] = range;
+    (groups[tk.cls] = groups[tk.cls] || []).push(range);
+  });
+  TOKEN_CLASSES.forEach(function(cls){
+    var highlight = new Highlight();
+    (groups[cls] || []).forEach(function(range){ highlight.add(range); });
+    CSS.highlights.set("t-" + cls, highlight);
+  });
+}
+
+function setEditorText(text){
+  var scrollTop = codeEl.scrollTop;
+  codeEl.textContent = text;
+  codeEl.scrollTop = scrollTop;
+}
+
+function paintEditor(toks, rewrite, caret){
+  if (!useHighlights){
+    renderCode(toks, caret);
+    return;
+  }
+  clearLit();
+  if (rewrite) setEditorText(toks.map(function(tk){ return tk.text; }).join(""));
+  paintHighlights(toks, readEditor(codeEl).segments);
+}
+
 function refreshEditor(raw, requestedStyle){
-  var text = raw === undefined ? getCode() : raw;
+  var fromEditor = raw === undefined;
+  var text = fromEditor ? getCode() : raw;
   var data = build(text), caret = null;
   if (data){
-    if (raw === undefined){
-      caret = caretOffset();
+    if (fromEditor){
+      if (!useHighlights) caret = caretOffset();
       if (text) clearedCode = null;
     }
     lastEditorText = text;
@@ -1266,20 +1347,40 @@ function refreshEditor(raw, requestedStyle){
   } else {
     showCodeLengthLimit();
     data = build(lastEditorText);
+    fromEditor = false;
   }
   applyStyle(data, requestedStyle);
-  renderCode(data.toks, caret);
+  paintEditor(data.toks, !fromEditor, caret);
+  codeEl.toggleAttribute("data-empty", !lastEditorText);
   undoClearBtn.hidden = !clearedCode;
   restoreCodeBtn.hidden = !savedCode;
   return data;
 }
 
-function light(i){
-  if (lit) lit.classList.remove("on");
-  lit = spans[i] || null;
+function clearLit(){
   if (!lit) return;
-  lit.classList.add("on");
-  var top = lit.offsetTop, h = codeEl.clientHeight;
+  if (useHighlights) CSS.highlights.delete(lit);
+  else lit.classList.remove("on");
+  lit = null;
+}
+
+function light(i){
+  clearLit();
+  var target = tokenTargets[i], token = current && current.toks[i];
+  if (!target || !token) return;
+  var top;
+  if (useHighlights){
+    lit = "on-" + token.cls;
+    var highlight = new Highlight(target);
+    highlight.priority = 1;
+    CSS.highlights.set(lit, highlight);
+    top = target.getBoundingClientRect().top - codeEl.getBoundingClientRect().top - codeEl.clientTop + codeEl.scrollTop;
+  } else {
+    lit = target;
+    lit.classList.add("on");
+    top = lit.offsetTop;
+  }
+  var h = codeEl.clientHeight;
   if (top < codeEl.scrollTop + 20 || top > codeEl.scrollTop + h - 40) codeEl.scrollTop = Math.max(0, top - h / 3);
 }
 
@@ -1316,7 +1417,7 @@ function setPlayingUI(p){
   if (p) closeStyleMenu(false);
   styleControl.disabled = p;
   setChristmasBackdrop(p && current?.arrangement === "jingle");
-  if (!p){ if (lit) lit.classList.remove("on"); lit = null; }
+  if (!p) clearLit();
 }
 
 async function play(){
@@ -1356,7 +1457,8 @@ async function play(){
   current = data;
   playbackStyle = choice;
   liveEngine.begin(data, stepDur(), playbackStyle, samples);
-  renderCode(data.toks, null);
+  if (highlightFrame){ cancelAnimationFrame(highlightFrame); highlightFrame = null; }
+  paintEditor(data.toks, false, null);
   evPos = 0; nextTime = a.currentTime + 0.12; scoreEndAt = null; visQueue = []; clockTime = nextTime; clockIdx = 0;
   roll = [];
   spectrogram.reset();
@@ -1985,15 +2087,19 @@ function insertPlainCode(raw, range){
     range.selectNodeContents(codeEl);
     range.collapse(false);
   }
-  if (codeEl.textContent.length - range.toString().length + text.length > MAX_CODE_LENGTH){
+  if (getCode().length - rangeTextLength(range) + text.length > MAX_CODE_LENGTH){
     showCodeLengthLimit();
     return;
   }
-  range.deleteContents();
-  var node = document.createTextNode(text);
-  range.insertNode(node); range.setStartAfter(node); range.collapse(true);
   codeEl.focus();
   selection.removeAllRanges(); selection.addRange(range);
+  // insertText keeps the change in the browser's undo history.
+  if (!document.execCommand("insertText", false, text)){
+    range.deleteContents();
+    var node = document.createTextNode(text);
+    range.insertNode(node); range.setStartAfter(node); range.collapse(true);
+    selection.removeAllRanges(); selection.addRange(range);
+  }
   refreshEditor();
 }
 
@@ -2017,10 +2123,10 @@ codeEl.addEventListener("beforeinput", function(event){
     return;
   }
   if (composing || event.isComposing || !type.startsWith("insert")) return;
-  var length = codeEl.textContent.length + (event.data?.length ?? 1);
+  var length = getCode().length + (event.data?.length ?? 1);
   if (length <= MAX_CODE_LENGTH) return;
   var range = selectedEditorRange(window.getSelection());
-  if (length - (range ? range.toString().length : 0) > MAX_CODE_LENGTH){
+  if (length - (range ? rangeTextLength(range) : 0) > MAX_CODE_LENGTH){
     event.preventDefault();
     showCodeLengthLimit();
   }
