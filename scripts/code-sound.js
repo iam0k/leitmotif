@@ -1180,12 +1180,21 @@ function resolvedTheme(){
   return root.getAttribute("data-theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
+// Show a decorative glyph beside a button label without announcing the glyph.
+function setButtonLabel(button, icon, label, iconClass){
+  var mark = document.createElement("span");
+  mark.setAttribute("aria-hidden", "true");
+  if (iconClass) mark.className = iconClass;
+  mark.textContent = icon;
+  button.replaceChildren(mark, label);
+}
+
+// The label names the action, so the button does not also report a pressed state.
 function updateThemeToggle(){
   var dark = resolvedTheme() === "dark";
-  themeToggle.textContent = dark ? "☀ Light" : "◐ Dark";
+  setButtonLabel(themeToggle, dark ? "☀" : "◐", dark ? " Light" : " Dark");
   themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   setControlHint(themeToggle, dark ? "Use the light color scheme." : "Use the dark color scheme.");
-  themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
 }
 
 themeToggle.addEventListener("click", function(){
@@ -1436,8 +1445,7 @@ function setChristmasBackdrop(active){
 }
 
 function setPlayingUI(p){
-  playBtn.textContent = p ? "■ Stop" : "▶ Play";
-  playBtn.setAttribute("aria-pressed", p ? "true" : "false");
+  setButtonLabel(playBtn, p ? "■" : "▶", p ? "Stop" : "Play", "button-icon");
   setControlHint(playBtn, p ? "Stop playback." : "Play the code in the editor.");
   codeEl.contentEditable = p ? "false" : "plaintext-only";
   codeEl.setAttribute("aria-readonly", p ? "true" : "false");
@@ -2245,25 +2253,8 @@ document.addEventListener("focusin", function(event){
 });
 document.addEventListener("focusout", hideFocusHint);
 
-function movePageFocus(event){
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-  var controls = Array.from(document.querySelectorAll('main [tabindex="0"], .site-footer [tabindex="0"]')).filter(function(control){
-    return !control.matches(":disabled") && !control.closest("[hidden]");
-  });
-  if (!controls.length) return;
-  var active = document.activeElement, index = controls.indexOf(active);
-  if (index < 0){
-    if (active !== document.body && active !== document.documentElement) return;
-    index = event.shiftKey ? 0 : -1;
-  }
-  var direction = event.shiftKey ? -1 : 1;
-  controls[(index + direction + controls.length) % controls.length].focus();
-  event.preventDefault();
-}
-
 document.addEventListener("keydown", function(event){
   if (event.key === "Escape") hideFocusHint();
-  if (event.key === "Tab") movePageFocus(event);
 });
 window.addEventListener("scroll", positionFocusHint, {capture:true, passive:true});
 window.addEventListener("resize", positionFocusHint);
