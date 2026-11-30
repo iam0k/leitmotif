@@ -1,6 +1,4 @@
-# Leitmotif
-
-**Hear your code.**
+# Leitmotif — Hear Your Code
 
 Paste a snippet and press **Play**. Leitmotif turns your code into music in the browser. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style produces the same notes and rhythm.
 
