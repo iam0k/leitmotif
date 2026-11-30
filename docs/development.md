@@ -61,7 +61,7 @@ Use a recent Node.js release with built-in `fetch`. The generator needs internet
 node tools/bundle-piano-samples.mjs
 ```
 
-The tool downloads selected MP3 files and writes [`scripts/piano-samples.js`](../scripts/piano-samples.js). Keep the sample bank in the repository; the browser loads the script directly. After changing a sample, review the output and test both Piano playback and Piano WAV export. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample credits.
+The tool downloads selected MP3 files from a pinned Tonejs/audio commit, checks each file's SHA-256 hash, and writes [`scripts/piano-samples.js`](../scripts/piano-samples.js). To change a sample or the source commit, update the commit and hash table in the tool on purpose. Keep the sample bank in the repository; the browser loads the script directly. After changing a sample, review the output and test both Piano playback and Piano WAV export. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample credits.
 
 ## How do I update the fonts?
 
@@ -71,4 +71,4 @@ The site hosts Onest and JetBrains Mono itself. To download the current versions
 node tools/fetch-fonts.mjs
 ```
 
-The tool writes WOFF2 files and license texts to `assets/fonts/` and regenerates [`styles/fonts.css`](../styles/fonts.css). Check the pages over HTTP afterward. If a file name changes, update the `preload` links on every page.
+The tool writes WOFF2 files and license texts to `assets/fonts/` and regenerates [`styles/fonts.css`](../styles/fonts.css). It writes nothing unless every file matches the SHA-256 hash pinned in the tool. A mismatch means Google published a new font version: review it, then copy the new hashes from the error into the tool. Check the pages over HTTP afterward. If a file name changes, update the `preload` links on every page.

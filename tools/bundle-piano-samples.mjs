@@ -1,20 +1,34 @@
+import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 
 // Bundle selected MP3s as data so the demo also works from file://.
-const source = "https://raw.githubusercontent.com/Tonejs/audio/master/salamander/";
+// The source is pinned to one Tonejs/audio commit, and every file must match its
+// SHA-256 hash, so the bundle cannot change unless this table changes.
+const commit = "efd8296360f9526e379bfbe5c1698ff54d6a1d34";
+const source = `https://raw.githubusercontent.com/Tonejs/audio/${commit}/salamander/`;
 const notes = [
-  [36, "C2"], [42, "Fs2"], [48, "C3"], [54, "Fs3"],
-  [60, "C4"], [63, "Ds4"], [66, "Fs4"], [69, "A4"],
-  [72, "C5"], [75, "Ds5"], [78, "Fs5"], [81, "A5"],
-  [84, "C6"], [90, "Fs6"], [96, "C7"],
+  [36, "C2", "7029a9e84f748433bc33d067ee13d37d0b866768f09ae6c7dac8e2e98e1e53ca"],
+  [42, "Fs2", "dd34c708274eeba35da1fd99fc31ef904e390ff02f6864aefe8a13261f8a8327"],
+  [48, "C3", "bb70dd921d81b3dda561c19b5c029292ae5a6fba1947e364bf274218ce19a9d1"],
+  [54, "Fs3", "960fefd90f56608b7edf958dadfeca893cff5744ab9034d61e419401fe45ce9c"],
+  [60, "C4", "689eaa4c2fd7f29a2cc0e386eec462156d523a87d701269e5e2458e66056f4f6"],
+  [63, "Ds4", "663e8bb3e2d0fa23a30526dcd7ab0e42609c193c07025647ef46badcf81ec211"],
+  [66, "Fs4", "613652f5c96e35736ce6a46bc4ddb6ba1076d1fb16a35a4c22c14e67efdde57c"],
+  [69, "A4", "a62df24a2c84cea8d18c1fa8aca7c18c877ba2b76a00a591256fa74d3ce54ac3"],
+  [72, "C5", "2f5b0f7422063010fb379e684bfdf2daa3911dcd2251413d79fa2a53029fdc30"],
+  [75, "Ds5", "bf71096e653ab7ceca3914b9fd44d8c27fe83c162564c5db34bd06b94eb14b8c"],
+  [78, "Fs5", "ed2fdf543274ea72ddd4eb634a16356531a5f4040b2a60d34fb12a5c72cbf22f"],
+  [81, "A5", "9e5cee1fe9cf68b7193623d46a27c8956e572c1ff234ca0e11599b556050dec6"],
+  [84, "C6", "0d3232edd13ba69fd5caf4a295060ae0fd533b8a1433ae0a038644d70715c907"],
+  [90, "Fs6", "c584d2b4e96a37b12c920ed3212d149abedf25342389bfdc557b2fac847ab11c"],
+  [96, "C7", "694b512fac99ba7f7290c045d9c18e94724a7ebcc319b937baabc62125814283"],
 ];
-const samples = await Promise.all(notes.map(async ([midi, name]) => {
+const samples = await Promise.all(notes.map(async ([midi, name, expected]) => {
   const response = await fetch(source + name + ".mp3", { signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
   const data = Buffer.from(await response.arrayBuffer());
-  if (!response.headers.get("content-type")?.includes("audio/mpeg") || data.length < 1000) {
-    throw new Error(`Invalid piano sample: ${name}`);
-  }
+  const actual = createHash("sha256").update(data).digest("hex");
+  if (actual !== expected) throw new Error(`${name}.mp3: SHA-256 ${actual} does not match ${expected}`);
   return `  [${midi}, "${data.toString("base64")}"]`;
 }));
 const header = "// Salamander Grand Piano V3 by Alexander Holm. CC BY 3.0.\n"

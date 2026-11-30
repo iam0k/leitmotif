@@ -170,7 +170,7 @@
           <h2>How do I regenerate the Piano sample bank?</h2>
           <p>Use a recent Node.js release with built-in <code>fetch</code>. The generator needs internet access. Run this from the repository root.</p>
           <pre class="code-block"><code>node tools/bundle-piano-samples.mjs</code></pre>
-          <p>The tool downloads selected MP3s and writes <code>scripts/piano-samples.js</code>. Keep the bank in Git because the browser loads it directly. Review the output, then test Piano playback and WAV export.</p>
+          <p>The tool downloads selected MP3s from a pinned Tonejs/audio commit, checks each file’s SHA-256 hash, and writes <code>scripts/piano-samples.js</code>. To change a sample or the source commit, update the commit and hash table in the tool on purpose. Keep the bank in Git because the browser loads it directly. Review the output, then test Piano playback and WAV export.</p>
           <p>See the <a href="third-party-notices.html#piano-samples">third-party notices</a> for the sample credits.</p>
         </section>
 
@@ -178,7 +178,7 @@
           <h2>How do I update the fonts?</h2>
           <p>The site hosts Onest and JetBrains Mono itself. To download the current versions from Google Fonts, run this from the repository root.</p>
           <pre class="code-block"><code>node tools/fetch-fonts.mjs</code></pre>
-          <p>The tool writes WOFF2 files and license texts to <code>assets/fonts/</code> and regenerates <code>styles/fonts.css</code>. Check the pages over HTTP afterward. If a file name changes, update the <code>preload</code> links on every page.</p>
+          <p>The tool writes WOFF2 files and license texts to <code>assets/fonts/</code> and regenerates <code>styles/fonts.css</code>. It writes nothing unless every file matches the SHA-256 hash pinned in the tool. A mismatch means Google published a new font version: review it, then copy the new hashes from the error into the tool. Check the pages over HTTP afterward. If a file name changes, update the <code>preload</code> links on every page.</p>
         </section>
       </article>
       <footer class="article-footer"><a href="#guide">Back to top</a></footer>
