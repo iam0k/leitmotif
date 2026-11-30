@@ -1,6 +1,6 @@
 # Leitmotif development guide: Run and test the app locally
 
-Open [`index.html`](../index.html) from a complete checkout in a modern browser. Leitmotif runs as a static page, so no package installation or build step is required to play code or export WAV files.
+Open [`index.html`](../index.html) from a complete checkout in Chrome or Edge 111+, Firefox 136+, or Safari 16.2+. Leitmotif runs as a static page, so no package installation or build step is required to play code or export WAV files.
 
 ## How do I serve Leitmotif over HTTP?
 

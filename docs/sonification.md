@@ -9,8 +9,8 @@ One score step equals one eighth note, and a bar contains eight steps. Each even
 | Source token | Ambient sound | Advance in steps |
 | --- | --- | ---: |
 | Variable or other plain name | Synth lead | 1 |
-| Name before `(` | Electric piano | 1 |
-| Type-like name such as `Counter` | Handpan chord | 1 |
+| Name before `(`, such as `retry(` or C# `ContainsKey(` | Electric piano | 1 |
+| Other capitalized name, such as `Counter` or `new Error(` | Handpan chord | 1 |
 | Keyword such as `class` or `let` | Bass | 1 |
 | Control flow such as `if` or `return` | Kick | 1 |
 | String literal | Arpeggio | 1 |
@@ -20,6 +20,8 @@ One score step equals one eighth note, and a bar contains eight steps. Each even
 | Operator such as `+=` or `.` | Short percussion accent | 0 |
 | Line break | Rest | 0.5, or 1 on a blank line |
 | Spaces, commas, and other unmatched text | None | 0 |
+
+Some words are keywords in one language and ordinary names in another, such as `data`, `event`, `get`, `set`, `select`, `print`, and `type`. Leitmotif treats them as keywords only when another word, a string, `{`, or `;` follows. So `get;` in a C# property plays bass, while `data.status` and `print(x)` play as a name and a call.
 
 Piano gives these roles to grand piano samples. A name plays a right-hand note. A call plays a short two-note reply. An operator adds an accent with zero advance. The next event starts at the same step.
 
