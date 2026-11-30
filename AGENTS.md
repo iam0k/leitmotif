@@ -13,7 +13,46 @@ This pet project is a web page where users can paste any source-code snippet and
 
 The project should feel engaging, produce a strong portfolio piece, and support public development stories for LinkedIn and similar platforms. Visual clarity, determinism, and memorable demos matter. The same code must always produce the same music.
 
-The entry point is `index.html` at the repository root. Styles live in `styles/code-sound.css`, and browser scripts live in `scripts/`. The page runs `scripts/theme-init.js` before loading the stylesheet to apply the stored theme. The application (`scripts/code-sound.js`) defers until the page is parsed. It adds the bundled Piano sample bank (`scripts/piano-samples.js`, about 1.26 MB) as a classic script only when Piano is selected, played, or exported, so Ambient never downloads it. Keep it a script, not a `fetch()`, so Piano works when `index.html` is opened from disk. Artwork, the self-hosted Onest and JetBrains Mono fonts, the icons (`assets/icons/`, drawn from `favicon.svg`), and the 1200×630 social image (`assets/social-card.png`, rendered from `tools/social-card.html`) live in `assets/`; `styles/fonts.css` declares the fonts. The sample bundler and the font downloader (`tools/fetch-fonts.mjs`) live in `tools/`. The page uses plain HTML, CSS, and JavaScript with no build step or external JavaScript libraries, and it loads no external runtime resources. Opened from disk, Chromium blocks the local font files, so the page falls back to system fonts there.
+The site uses plain HTML, CSS, and JavaScript with no build step for the app and no external JavaScript libraries. It loads no external runtime resources, and GitHub Pages hosts it as a project site.
+
+```text
+index.html                 App entry point: markup, static Ambient legend, head metadata, JSON-LD
+scripts/
+  theme-init.js            Applies the stored theme before any stylesheet loads (app and docs)
+  code-sound.js            The app: tokenizer, score, harmony, audio engine, editor, visualizers
+  piano-samples.js         Generated Piano sample bank (about 1.26 MB), loaded on first Piano use
+  share-page.js            Footer Share button for the app and docs (Web Share, clipboard fallback)
+styles/
+  fonts.css                Generated @font-face rules for the self-hosted fonts
+  code-sound.css           App layout, themes, voice colors, and syntax highlighting
+  site-footer.css          Footer shared by the app and the docs pages
+assets/
+  fonts/                   Generated Onest and JetBrains Mono WOFF2 files and OFL licenses
+  icons/                   favicon.svg (the source), PNG icons, and the Apple touch icon
+  social-card.png          1200×630 Open Graph and X image, rendered from tools/social-card.html
+  jingle-bells-christmas.svg  Holiday backdrop artwork
+docs/
+  *.md                     Documentation sources: overview, case study, architecture,
+                           sonification, development
+  i/                       Screenshots, clips, and diagrams used by the docs and README
+  site/                    Styled docs: *.html are generated from the Markdown;
+                           docs.css and docs-menu.js (narrow-screen menu) are hand-written
+tools/
+  bundle-piano-samples.mjs Writes scripts/piano-samples.js from pinned, hash-checked MP3s
+  fetch-fonts.mjs          Writes assets/fonts/ and styles/fonts.css from hash-checked downloads
+  build-docs.mjs           Generates docs/site/*.html from the Markdown docs
+  social-card.html         Template for assets/social-card.png
+README.md                  GitHub landing page
+THIRD_PARTY_NOTICES.md     Sample and font credits; also the source of the docs Credits page
+LICENSE                    MIT license for the application code
+sitemap.xml                The seven public pages; update it when pages are added or renamed
+```
+
+- The page runs `scripts/theme-init.js` before loading the stylesheets so the stored theme applies without a flash. The application (`scripts/code-sound.js`) and `share-page.js` defer until the page is parsed.
+- The app adds `scripts/piano-samples.js` as a classic script only when Piano is selected, played, or exported, so Ambient never downloads it. Keep it a script, not a `fetch()`, so Piano works when `index.html` is opened from disk.
+- Opened from disk, Chromium blocks the local font files, so pages fall back to system fonts there; check typography over HTTP.
+- There is no `robots.txt`: a project site cannot serve one at the host root, where crawlers look. Submit `sitemap.xml` through Search Console instead, and do not add the file back.
+- Never edit generated files by hand: `scripts/piano-samples.js`, `assets/fonts/`, `styles/fonts.css`, `docs/site/*.html`, and `assets/social-card.png`. Change the tool or its source and regenerate.
 
 The page has one editable `<pre>` that serves as both the code editor and the playback view. Pasted code is normalized, syntax-highlighted, and animated in place while audio plays.
 
