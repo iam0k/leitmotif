@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Leitmotif turns source code into repeatable music with a browser-native Web Audio engine, live visualizations, and WAV export.">
+  <title>Leitmotif Case Study: Turning Source Code Into Music</title>
+  <link rel="canonical" href="https://iam0k.github.io/leitmotif/docs/site/index.html">
+  <meta property="og:site_name" content="Leitmotif">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Leitmotif Case Study: Turning Source Code Into Music">
+  <meta property="og:description" content="How Leitmotif turns source code into repeatable music with Web Audio, live visualizations, and offline WAV export.">
+  <meta property="og:url" content="https://iam0k.github.io/leitmotif/docs/site/index.html">
+  <meta property="og:image" content="https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png">
+  <meta property="og:image:width" content="1080">
+  <meta property="og:image:height" content="904">
+  <meta property="og:image:alt" content="Leitmotif playing a JavaScript snippet with a live spectrogram.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Leitmotif Case Study: Turning Source Code Into Music">
+  <meta name="twitter:description" content="How Leitmotif turns source code into repeatable music with Web Audio, live visualizations, and WAV export.">
+  <meta name="twitter:image" content="https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png">
+  <meta name="twitter:image:alt" content="Leitmotif playing a JavaScript snippet with a live spectrogram.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://iam0k.github.io/leitmotif/docs/site/index.html#article",
+        "headline": "Turning source code into music",
+        "description": "How Leitmotif turns source code into repeatable music with a browser-native Web Audio engine, live visualizations, and WAV export.",
+        "url": "https://iam0k.github.io/leitmotif/docs/site/index.html",
+        "mainEntityOfPage": "https://iam0k.github.io/leitmotif/docs/site/index.html",
+        "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
+        "inLanguage": "en",
+        "datePublished": "2026-11-30",
+        "dateModified": "2026-11-30",
+        "author": { "@type": "Person", "name": "iam0k", "url": "https://github.com/iam0k" },
+        "proficiencyLevel": "Expert",
+        "about": { "@id": "https://iam0k.github.io/leitmotif/#application" },
+        "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://iam0k.github.io/leitmotif/docs/site/index.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Leitmotif", "item": "https://iam0k.github.io/leitmotif/" },
+          { "@type": "ListItem", "position": 2, "name": "Documentation", "item": "https://iam0k.github.io/leitmotif/docs/site/overview.html" },
+          { "@type": "ListItem", "position": 3, "name": "Case Study", "item": "https://iam0k.github.io/leitmotif/docs/site/index.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <script src="../../scripts/theme-init.js"></script>
+  <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles/fonts.css">
+  <link rel="stylesheet" href="docs.css">
+  <link rel="stylesheet" href="../../styles/site-footer.css">
+  <script src="docs-menu.js" defer></script>
+  <script src="../../scripts/share-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#case-study">Skip to the case study</a>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 10v4m4-7v10m4-14v18m4-15v12m4-8v4"/>
+        </svg>
+        Leitmotif
+      </a>
+      <nav class="header-links" aria-label="Project">
+        <a class="try-link" href="../../index.html">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.9v10.2L13 8z"/></svg>
+          Try Leitmotif
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="site-width docs-layout">
+    <aside class="sidebar">
+      <nav aria-labelledby="contents-title">
+        <h2 id="contents-title">On this page</h2>
+        <a href="#challenge">The design challenge</a>
+        <a href="#demo">Try it in under a minute</a>
+        <a href="#engine">One Web Audio engine</a>
+        <a href="#next">What comes next</a>
+      </nav>
+      <nav class="related-nav" aria-labelledby="guides-title">
+        <h2 id="guides-title">Documentation</h2>
+        <a href="overview.html">Overview</a>
+        <a href="index.html" aria-current="page">Case study</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="sonification.html">Sonification</a>
+        <a href="development.html">Development</a>
+        <a href="third-party-notices.html">Credits</a>
+      </nav>
+    </aside>
+
+    <main id="case-study" tabindex="-1">
+      <article>
+        <header class="article-header">
+          <p class="kicker">Case study</p>
+          <h1>Turn source code into music.</h1>
+          <p class="lede">Leitmotif turns a code snippet into a score in your browser. Press Play to hear the music and see the tokens that shape it.</p>
+        </header>
+
+        <figure class="hero-figure">
+          <a class="hero-image" href="../i/leitmotif-javascript-live-spectrogram.png" aria-label="Open the full Leitmotif playback screenshot">
+            <img src="../i/leitmotif-javascript-live-spectrogram.png" width="1080" height="904" alt="Leitmotif’s Ambient spectrogram shows the frequency bands of a JavaScript retry example. The editor highlights the active token.">
+          </a>
+          <figcaption>Live playback of the JavaScript retry example in Ambient.</figcaption>
+        </figure>
+
+        <section id="challenge">
+          <h2>What makes code sonification hard?</h2>
+          <p>The music needs structure to sound coherent. A code edit also needs a clear effect you can hear. Leitmotif gives identifiers repeatable notes and uses the melody to choose chords. Deeper blocks move the melody higher.</p>
+          <div class="table-frame">
+            <table class="table-stack" role="table" aria-label="Code sonification design trade-offs">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Design choice</th><th scope="col" role="columnheader">Listener benefit</th><th scope="col" role="columnheader">Trade-off</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <th scope="row" role="rowheader">Regex tokenizer</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Paste a fragment and get a score right away.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>A token rule can misread syntax such as a JavaScript private field.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Pitch from identifier text</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Hear a note return when a name appears at the same depth.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>Different names can land on the same note.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Chords from the melody</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Hear harmony that follows each bar of the snippet.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>A small set of chord rules can pick an unexpected chord.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">One editor for input and playback</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Follow the notes in the code you pasted.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>The editor stays read-only during playback.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="demo">
+          <h2>What can you try in under a minute?</h2>
+          <p>Choose the <strong>JavaScript</strong> retry example and press <strong>Play</strong> in <strong>Ambient</strong>. Switch to <strong>Piano Roll</strong> and look for a name label as its note returns. Stop and try the same snippet in <strong>Piano</strong>. The two styles use different scales, instruments, and tempos.</p>
+
+          <div class="experiment">
+            <div class="experiment-copy">
+              <h3>Change one name. Hear a new note.</h3>
+              <p>Paste the snippet and select Piano. Replace <code>total</code> with <code>count</code> and play it again. The repeated note changes pitch. The rhythm stays the same.</p>
+              <a href="../../index.html">Open the code editor</a>
+            </div>
+            <pre aria-label="JavaScript snippet for the variable rename experiment"><code><span class="code-keyword">let</span> <span class="code-name">total</span> = <span class="code-number">0</span>;
+<span class="code-name">total</span> = <span class="code-name">total</span> + <span class="code-number">3</span>;
+<span class="code-name">total</span> = <span class="code-name">total</span> + <span class="code-number">5</span>;</code></pre>
+          </div>
+        </section>
+
+        <section id="engine">
+          <h2>One engine for live audio and WAV</h2>
+          <p>The live scheduler queues events just ahead of playback. An offline audio context renders the full score for export. Both paths share the Web Audio instruments and effects.</p>
+          <figure class="diagram">
+            <img src="../i/leitmotif-source-code-to-web-audio-pipeline.svg" width="940" height="394" loading="lazy" alt="A tokenizer builds a score from source code. The live scheduler drives sound and visual cues. An offline render writes the same score as a WAV file.">
+            <figcaption>Live playback and export share the same score and instrument code.</figcaption>
+          </figure>
+          <p>Leitmotif bundles 15 Piano samples in a 1.26 MB script. That lets Piano work when you open the app directly from disk. The app downloads the script only when you first choose Piano, so Ambient never loads it.</p>
+        </section>
+
+        <section id="next">
+          <h2>What comes next?</h2>
+          <p>Today, Leitmotif plays Ambient and Piano, offers three live visualizations, and exports stereo WAV in the browser. Your source stays in the current tab. The app treats it as text.</p>
+          <p>The roadmap starts with a Vite and TypeScript refactor, followed by automated score tests. Those tests will help check that future changes preserve the notes and rhythm.</p>
+          <div class="read-next">
+            <a href="architecture.html"><strong>Web Audio architecture</strong><span>Follow the score through live playback and export.</span></a>
+            <a href="sonification.html"><strong>Code sonification</strong><span>See the exact rules for pitches, chords, and rests.</span></a>
+          </div>
+        </section>
+      </article>
+      <footer class="article-footer"><a href="#case-study">Back to top</a></footer>
+    </main>
+  </div>
+  <footer class="site-footer site-width">
+    <div class="footer-row">
+      <p class="footer-credit"><strong>Leitmotif</strong> <span aria-hidden="true">·</span> An open-source project</p>
+      <div class="footer-actions">
+        <a class="footer-action" href="../../index.html" title="Try the Leitmotif demo.">Demo</a>
+        <button class="footer-action" id="sharePage" type="button" title="Share a link to this page.">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/>
+          </svg>
+          Share
+        </button>
+        <a class="footer-action" href="https://github.com/iam0k/leitmotif" target="_blank" rel="noopener noreferrer" title="View Leitmotif on GitHub (opens in a new tab).">
+          GitHub
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M13 5h6v6m0-6-9 9m0-8H5v13h13v-5"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+    <p class="share-status" id="shareStatus" role="status"></p>
+  </footer>
+</body>
+</html>
