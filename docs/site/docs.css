@@ -44,7 +44,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.65 var(--body-font); }
 a { color: var(--accent); text-underline-offset: .2em; }
-a:focus-visible, .docs-menu-button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+a:focus-visible, .docs-menu-button:focus-visible, .footer-action:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 img { display: block; max-width: 100%; height: auto; }
 p, figure { margin: 0; }
 h1, h2, h3 { margin: 0; line-height: 1.18; }

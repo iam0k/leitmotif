@@ -2156,35 +2156,6 @@ document.querySelectorAll("[data-sample]").forEach(function(b){
   });
 });
 
-var shareStatus = document.getElementById("shareStatus"), shareStatusTimer = null;
-function showShareStatus(message){
-  clearTimeout(shareStatusTimer);
-  shareStatus.textContent = message;
-  shareStatusTimer = setTimeout(function(){ shareStatus.textContent = ""; }, 4000);
-}
-
-document.getElementById("sharePage").addEventListener("click", async function(){
-  var url = new URL(window.location.href);
-  if (url.protocol !== "https:" && url.protocol !== "http:"){
-    showShareStatus("Share will be available when Leitmotif is online.");
-    return;
-  }
-  url.search = "";
-  url.hash = "";
-  if (navigator.share){
-    try { await navigator.share({title:"Leitmotif", url:url.href}); return; }
-    catch (error){ if (error.name === "AbortError") return; }
-  }
-  if (navigator.clipboard){
-    try {
-      await navigator.clipboard.writeText(url.href);
-      showShareStatus("Link copied.");
-      return;
-    } catch (error){ void error; }
-  }
-  showShareStatus("Copy the page address to share Leitmotif.");
-});
-
 var mq = window.matchMedia("(prefers-color-scheme: dark)");
 updateThemeToggle();
 readColors();
