@@ -35,7 +35,7 @@ The master applies a low cut, low-shelf boost, saturation, and compression. Two 
 
 The app reads pasted and dropped source as plain text. It keeps source content as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser's undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid. The app keeps drafts in tab memory and stores only the theme choice in local storage.
 
-The **Share** control sends the page URL without query parameters or a fragment. Google Fonts supplies the typefaces. The browser loads Piano samples from a local sample script the first time Piano is needed.
+The **Share** control sends the page URL without query parameters or a fragment. Google Fonts supplies the typefaces. The browser loads Piano samples from a local sample script the first time Piano is needed. Each page sets a Content Security Policy in a `<meta>` tag, since GitHub Pages cannot send headers. It allows scripts, styles, and images only from the site itself, plus Google Fonts stylesheets and font files.
 
 ## How does WAV export work?
 

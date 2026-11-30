@@ -48,7 +48,7 @@ Leitmotif uses plain HTML, CSS, JavaScript, and the Web Audio API. Its regular-e
 
 ## Privacy and security
 
-Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text.
+Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. A Content Security Policy limits scripts to the site itself and allows only Google Fonts from outside.
 
 ## Current limits
 
