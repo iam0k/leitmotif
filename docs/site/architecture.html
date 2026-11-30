@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -44,10 +44,11 @@
         "inLanguage": "en",
         "datePublished": "2026-11-30",
         "dateModified": "2026-11-30",
-        "author": { "@type": "Person", "name": "iam0k", "url": "https://github.com/iam0k" },
+        "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Expert",
         "about": { "@id": "https://iam0k.github.io/leitmotif/#application" },
-        "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" }
+        "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" },
+        "breadcrumb": { "@id": "https://iam0k.github.io/leitmotif/docs/site/architecture.html#breadcrumb" }
       },
       {
         "@type": "BreadcrumbList",
@@ -92,7 +93,7 @@
   <div class="site-width docs-layout">
     <aside class="sidebar">
       <nav aria-labelledby="contents-title">
-        <h2 id="contents-title">On this page</h2>
+        <p class="sidebar-title" id="contents-title">On this page</p>
         <a href="#pipeline">The code-to-audio pipeline</a>
         <a href="#sync">Live playback and visuals</a>
         <a href="#audio-graph">The Web Audio graph</a>
@@ -100,7 +101,7 @@
         <a href="#wav">WAV export</a>
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
-        <h2 id="guides-title">Documentation</h2>
+        <p class="sidebar-title" id="guides-title">Documentation</p>
         <a href="index.html">Overview</a>
         <a href="case-study.html">Case study</a>
         <a href="architecture.html" aria-current="page">Architecture</a>
@@ -115,7 +116,7 @@
         <header class="article-header">
           <p class="kicker">Architecture</p>
           <h1>From source text to Web Audio</h1>
-          <p class="lede">Leitmotif converts source text into a timed score in the browser. Live playback sends that score to the Web Audio API and the visualizer. WAV export uses the same instruments and effects in a separate offline audio context.</p>
+          <p class="lede">Leitmotif is an open-source, browser-based code sonification tool. It converts source text into a timed score in the browser. Live playback sends that score to the Web Audio API and the visualizer. WAV export uses the same instruments and effects in a separate offline audio context.</p>
         </header>
 
         <section id="pipeline">
@@ -132,12 +133,12 @@
                 <tr role="row">
                   <th scope="row" role="rowheader">Startup</th>
                   <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>index.html</code>, <code>theme-init.js</code></td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Apply the saved theme before CSS. Load the app script; the Piano sample bank loads on first Piano use.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Apply the saved theme before CSS. Load the app script; the Piano sample bank loads the first time Piano is chosen, played, or exported.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Score</th>
                   <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>tokenize()</code>, <code>build()</code></td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Turn text into tokens and score events. Keep token indexes for the visualizer.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Turn text into tokens and a score of notes and rests. Keep token indexes for the visualizer.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Live transport</th>
@@ -147,12 +148,12 @@
                 <tr role="row">
                   <th scope="row" role="rowheader">Audio engine</th>
                   <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>createAudioEngine()</code>, <code>playEvent()</code>, <code>playHarmony()</code></td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Play score events, choose chords, and add accompaniment.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Play the notes, choose chords, and add accompaniment.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Editor and visuals</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>renderCode()</code>, <code>frame()</code></td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Render source as text, highlight the active token, and draw the current view.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>refreshEditor()</code>, <code>light()</code>, <code>frame()</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Color tokens with highlight ranges, highlight the active token, and draw the current view.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Export</th>
@@ -167,25 +168,25 @@
 
         <section id="sync">
           <h2>How does live playback stay in sync?</h2>
-          <p>The scheduler checks the audio clock every 25 ms and queues audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so while the tab is hidden it queues up to 2 seconds ahead. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add gentle swing.</p>
+          <p>The scheduler checks the audio clock every 25 ms and queues audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so while the tab is hidden it queues up to 2 seconds ahead. A hidden tab draws nothing, so the scheduler skips the visual cues that have already played and ends playback once the finale reaches its time limit. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add gentle swing.</p>
           <p>Each animation frame checks the same audio clock, draws notes whose start times have arrived, and highlights the active token. The spectrogram shows eight seconds of frequency history from a Web Audio analyser.</p>
         </section>
 
         <section id="audio-graph">
           <h2>How does the Web Audio graph route sound?</h2>
-          <p>The engine sends voices to the dry mix. Some voices also feed reverb and delay. Ambient uses stereo convolution reverb and a ping-pong delay. A dry mono bus carries the lowest bass. Each kick hit briefly lowers the pad and sub-bass levels.</p>
-          <p>The master applies a low cut, low-shelf boost, saturation, and compression. Two analyser nodes read the signal after compression. They feed the compact spectrum and spectrogram. Each play session creates its own mix bus so <strong>Stop</strong> can fade out its voices.</p>
+          <p>The engine sends voices to the dry mix. Some voices also feed a stereo convolution reverb and a ping-pong delay. Ambient uses a wet reverb mix and the delay; Piano uses a lighter reverb mix and no delay. A dry mono bus carries the lowest bass. Each kick hit briefly lowers the pad and sub-bass levels. A kick that arrives while those levels are still recovering starts from the current level, so quick kicks don't make the pad pump.</p>
+          <p>The master applies a low cut, low-shelf boost, saturation, and compression. Two analyser nodes read the signal after compression. They feed the compact spectrum and spectrogram. Each play session creates its own mix bus so <strong>Stop</strong> can fade out its voices. Five seconds after playback ends, the app suspends the audio context to save power, and <strong>Play</strong> resumes it.</p>
         </section>
 
         <section id="privacy">
           <h2>What stays in the browser?</h2>
           <p>The app reads pasted and dropped source as plain text. It keeps source content as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser's undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid. The app keeps drafts in tab memory and stores only the theme choice in local storage.</p>
-          <p>The <strong>Share</strong> control sends the page URL without query parameters or a fragment. The site hosts its Onest and JetBrains Mono fonts itself, so the page makes no requests to other servers. The browser loads Piano samples from a local sample script the first time Piano is needed. Each page sets a Content Security Policy in a <code>&lt;meta&gt;</code> tag, since GitHub Pages cannot send headers. It allows scripts, styles, fonts, and images only from the site itself.</p>
+          <p>The <strong>Share</strong> control sends the page URL without query parameters or a fragment. The site hosts its Onest and JetBrains Mono fonts itself, so the page makes no requests to other servers. The browser loads Piano samples from a local sample script the first time Piano is needed. Each page sets a Content Security Policy in a <code>&lt;meta&gt;</code> tag, since GitHub Pages cannot send headers. It allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request.</p>
         </section>
 
         <section id="wav">
           <h2>How does WAV export work?</h2>
-          <p>An <code>OfflineAudioContext</code> renders the score and sixteenth-note accompaniment. The output includes the effects tail. The export accepts scores up to five minutes and rejects scores that reach the event cap before the end.</p>
+          <p>An <code>OfflineAudioContext</code> renders the score and sixteenth-note accompaniment. The output includes the effects tail. The export accepts scores up to five minutes and rejects scores that reach the event cap before the end. The app decodes the Piano samples once at 44.1 kHz, the export rate, so a WAV comes out the same whether or not you played the snippet first.</p>
           <div class="read-next">
             <a href="sonification.html"><strong>Code sonification</strong><span>See how the app assigns pitches and rests.</span></a>
             <a href="development.html"><strong>Development guide</strong><span>Run the app and verify playback or export.</span></a>
@@ -197,7 +198,7 @@
   </div>
   <footer class="site-footer site-width">
     <div class="footer-row">
-      <p class="footer-credit"><strong>Leitmotif</strong> <span aria-hidden="true">·</span> An open-source project</p>
+      <p class="footer-credit"><strong>Leitmotif</strong> is an open-source code sonification tool that turns source code into music in your browser.</p>
       <div class="footer-actions">
         <a class="footer-action" href="../../index.html" title="Try the Leitmotif demo.">Demo</a>
         <button class="footer-action" id="sharePage" type="button" title="Share a link to this page.">

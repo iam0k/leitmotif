@@ -100,7 +100,7 @@ code { font: .87em var(--code-font); }
 
 .docs-layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: clamp(2.25rem, 5.3vw, 5rem); padding-block: 3.85rem 2rem; }
 .sidebar { position: sticky; top: 2rem; align-self: start; padding: .5rem 1.3rem .8rem 0; border-right: 1px solid var(--border); }
-.sidebar h2 { margin-bottom: .65rem; font-size: .875rem; font-weight: 700; }
+.sidebar .sidebar-title { margin-bottom: .65rem; font-size: .875rem; font-weight: 700; line-height: 1.18; }
 .sidebar a { display: block; width: fit-content; padding-block: .23rem; color: var(--muted); font-size: .875rem; line-height: 1.45; text-decoration: none; }
 .sidebar a:hover { color: var(--accent); text-decoration: underline; }
 .sidebar a[aria-current="page"] { color: var(--accent); font-weight: 700; }
@@ -162,14 +162,14 @@ pre code { font: inherit; }
   .docs-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2.3rem; }
   .sidebar { position: static; display: flex; flex-wrap: wrap; gap: 1rem 2rem; border-right: 0; border-bottom: 1px solid var(--border); padding: 0 0 1.1rem; }
   .sidebar nav { display: flex; flex-wrap: wrap; gap: .25rem .9rem; align-items: baseline; }
-  .sidebar h2 { margin: 0; }
+  .sidebar .sidebar-title { margin: 0; }
   .related-nav { margin-top: 0; }
   .docs-menu-ready .header-links { margin-inline-start: auto; }
   .docs-menu-trigger { display: inline-flex; }
   .docs-menu-ready .docs-layout > .sidebar { display: none; }
   .docs-menu .sidebar { display: grid; gap: 1.3rem; border: 0; padding: 1.25rem 0 0; }
   .docs-menu .sidebar nav { display: grid; gap: .15rem; }
-  .docs-menu .sidebar h2 { margin-bottom: .35rem; }
+  .docs-menu .sidebar .sidebar-title { margin-bottom: .35rem; }
   .docs-menu .sidebar a {
     display: flex;
     align-items: center;
@@ -187,7 +187,7 @@ pre code { font: inherit; }
   .header-inner { min-height: 3.85rem; }
   .docs-menu-ready .header-inner { gap: .5rem; }
   .docs-menu-ready .try-link { min-height: 2.75rem; padding-inline: .55rem; font-size: .8125rem; white-space: nowrap; }
-  .sidebar h2 { flex-basis: 100%; }
+  .sidebar .sidebar-title { flex-basis: 100%; }
   .sidebar .related-nav { order: -1; }
   .docs-layout { gap: 1.6rem; padding-top: 1.4rem; }
   h1 { font-size: clamp(2.5rem, 10.5vw, 3.55rem); }

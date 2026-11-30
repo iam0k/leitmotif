@@ -50,7 +50,7 @@ h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.05;letter-spacing:-0.02em;ma
 canvas{display:block;width:100%;height:100%}
 .roll-empty{position:absolute;inset:36px 0 0;display:grid;place-items:center;margin:0;color:var(--muted);font-size:.95rem;pointer-events:none}
 .roll-empty[hidden]{display:none}
-#roll[data-view="spectrogram"] + .roll-empty{color:#e5d7ee;opacity:.76}
+#roll[data-view="spectrogram"] + .roll-empty{color:#B0A5B9}
 .roll-cue{position:absolute;top:44px;left:12px;max-width:calc(100% - 24px);margin:0;padding:5px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;color:var(--ink);background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-radius:999px;font:500 .8rem/1.5 system-ui,sans-serif}
 #roll[data-view="spectrogram"] ~ .roll-cue{color:#f5ebfa;background:rgb(13 8 22 / .88);border-color:rgb(229 215 238 / .23)}
 .roll-cue[data-state="finale"]{top:calc(50% + 18px);left:50%;transform:translate(-50%,-50%);padding:8px 14px}
@@ -72,6 +72,9 @@ canvas{display:block;width:100%;height:100%}
   cursor:pointer;
 }
 .play{background:var(--ink);color:var(--surface);border:0;min-width:150px}
+.play[aria-disabled="true"]{cursor:progress}
+.skip-link{position:absolute;z-index:10;top:8px;left:8px;padding:.6rem 1rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;transform:translateY(-200%)}
+.skip-link:focus{transform:none}
 .save-wav{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
 .save-wav svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .save-wav:hover{background:var(--hover)}
@@ -169,17 +172,18 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .code-editor:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;border-color:var(--focus-ring)}
 .code-editor[data-empty]::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
 .code-editor[aria-readonly="true"]{cursor:default}
-.t-ctrl{color:var(--c-ctrl);font-weight:600}
-.t-kw{color:var(--c-kw);font-weight:600}
-.t-name{color:var(--c-name)}
-.t-call{color:var(--c-call)}
-.t-type{color:var(--c-type);font-weight:600}
-.t-str{color:var(--c-str)}
-.t-num{color:var(--c-num)}
-.t-com{color:var(--c-com);font-style:italic}
-.t-punct{color:var(--c-punct)}
-.t-op{color:var(--c-op)}
-.on{background:color-mix(in srgb,currentColor 22%,transparent);border-radius:3px;outline:2px solid currentColor;outline-offset:1px}
+.t-ctrl{--tok:var(--c-ctrl);color:var(--tok);font-weight:600}
+.t-kw{--tok:var(--c-kw);color:var(--tok);font-weight:600}
+.t-name{--tok:var(--c-name);color:var(--tok)}
+.t-call{--tok:var(--c-call);color:var(--tok)}
+.t-type{--tok:var(--c-type);color:var(--tok);font-weight:600}
+.t-str{--tok:var(--c-str);color:var(--tok)}
+.t-num{--tok:var(--c-num);color:var(--tok)}
+.t-com{--tok:var(--c-com);color:var(--tok);font-style:italic}
+.t-punct{--tok:var(--c-punct);color:var(--tok)}
+.t-op{--tok:var(--c-op);color:var(--tok)}
+/* The active token switches to the body text color so it keeps 4.5:1 contrast on its tint. */
+.on{color:var(--ink);background:color-mix(in srgb,var(--tok) 22%,transparent);border-radius:3px;outline:2px solid var(--tok);outline-offset:1px}
 /* Custom Highlight API: token colors and the active token. Highlights cannot change
    font weight or style, so bold and italic apply only to the span fallback above. */
 ::highlight(t-ctrl){color:var(--c-ctrl)}
@@ -192,16 +196,16 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 ::highlight(t-com){color:var(--c-com)}
 ::highlight(t-punct){color:var(--c-punct)}
 ::highlight(t-op){color:var(--c-op)}
-::highlight(on-ctrl){background-color:color-mix(in srgb,var(--c-ctrl) 24%,transparent);text-decoration:underline 2px var(--c-ctrl)}
-::highlight(on-kw){background-color:color-mix(in srgb,var(--c-kw) 24%,transparent);text-decoration:underline 2px var(--c-kw)}
-::highlight(on-name){background-color:color-mix(in srgb,var(--c-name) 24%,transparent);text-decoration:underline 2px var(--c-name)}
-::highlight(on-call){background-color:color-mix(in srgb,var(--c-call) 24%,transparent);text-decoration:underline 2px var(--c-call)}
-::highlight(on-type){background-color:color-mix(in srgb,var(--c-type) 24%,transparent);text-decoration:underline 2px var(--c-type)}
-::highlight(on-str){background-color:color-mix(in srgb,var(--c-str) 24%,transparent);text-decoration:underline 2px var(--c-str)}
-::highlight(on-num){background-color:color-mix(in srgb,var(--c-num) 24%,transparent);text-decoration:underline 2px var(--c-num)}
-::highlight(on-com){background-color:color-mix(in srgb,var(--c-com) 24%,transparent);text-decoration:underline 2px var(--c-com)}
-::highlight(on-punct){background-color:color-mix(in srgb,var(--c-punct) 24%,transparent);text-decoration:underline 2px var(--c-punct)}
-::highlight(on-op){background-color:color-mix(in srgb,var(--c-op) 24%,transparent);text-decoration:underline 2px var(--c-op)}
+::highlight(on-ctrl){color:var(--ink);background-color:color-mix(in srgb,var(--c-ctrl) 24%,transparent);text-decoration:underline 2px var(--c-ctrl)}
+::highlight(on-kw){color:var(--ink);background-color:color-mix(in srgb,var(--c-kw) 24%,transparent);text-decoration:underline 2px var(--c-kw)}
+::highlight(on-name){color:var(--ink);background-color:color-mix(in srgb,var(--c-name) 24%,transparent);text-decoration:underline 2px var(--c-name)}
+::highlight(on-call){color:var(--ink);background-color:color-mix(in srgb,var(--c-call) 24%,transparent);text-decoration:underline 2px var(--c-call)}
+::highlight(on-type){color:var(--ink);background-color:color-mix(in srgb,var(--c-type) 24%,transparent);text-decoration:underline 2px var(--c-type)}
+::highlight(on-str){color:var(--ink);background-color:color-mix(in srgb,var(--c-str) 24%,transparent);text-decoration:underline 2px var(--c-str)}
+::highlight(on-num){color:var(--ink);background-color:color-mix(in srgb,var(--c-num) 24%,transparent);text-decoration:underline 2px var(--c-num)}
+::highlight(on-com){color:var(--ink);background-color:color-mix(in srgb,var(--c-com) 24%,transparent);text-decoration:underline 2px var(--c-com)}
+::highlight(on-punct){color:var(--ink);background-color:color-mix(in srgb,var(--c-punct) 24%,transparent);text-decoration:underline 2px var(--c-punct)}
+::highlight(on-op){color:var(--ink);background-color:color-mix(in srgb,var(--c-op) 24%,transparent);text-decoration:underline 2px var(--c-op)}
 .legend{margin-top:clamp(46px,7vw,72px)}
 .legend>h2{font-size:clamp(1.55rem,3.2vw,2.2rem);line-height:1.18;letter-spacing:-.035em}
 .orchestra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}

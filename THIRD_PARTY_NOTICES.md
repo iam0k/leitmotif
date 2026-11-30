@@ -5,6 +5,9 @@ title: Third-Party Notices and Credits | Leitmotif
 description: Find the credits and license details for the Salamander Grand Piano V3 samples and the Onest and JetBrains Mono fonts used by Leitmotif.
 og-description: Credits and license details for the piano samples and fonts used by Leitmotif.
 twitter-description: Credits and license details for the piano samples and fonts used by Leitmotif.
+published: 2026-11-30
+modified: 2026-11-30
+schema: WebPage
 -->
 
 # Leitmotif third-party notices

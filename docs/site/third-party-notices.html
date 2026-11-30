@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -34,19 +34,19 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "TechArticle",
-        "@id": "https://iam0k.github.io/leitmotif/docs/site/third-party-notices.html#article",
-        "headline": "Third-party notices",
+        "@type": "WebPage",
+        "@id": "https://iam0k.github.io/leitmotif/docs/site/third-party-notices.html#webpage",
+        "name": "Third-party notices",
         "description": "Find the credits and license details for the Salamander Grand Piano V3 samples and the Onest and JetBrains Mono fonts used by Leitmotif.",
         "url": "https://iam0k.github.io/leitmotif/docs/site/third-party-notices.html",
-        "mainEntityOfPage": "https://iam0k.github.io/leitmotif/docs/site/third-party-notices.html",
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
         "inLanguage": "en",
         "datePublished": "2026-11-30",
         "dateModified": "2026-11-30",
-        "author": { "@type": "Person", "name": "iam0k", "url": "https://github.com/iam0k" },
+        "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "about": { "@id": "https://iam0k.github.io/leitmotif/#application" },
-        "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" }
+        "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" },
+        "breadcrumb": { "@id": "https://iam0k.github.io/leitmotif/docs/site/third-party-notices.html#breadcrumb" }
       },
       {
         "@type": "BreadcrumbList",
@@ -91,12 +91,12 @@
   <div class="site-width docs-layout">
     <aside class="sidebar">
       <nav aria-labelledby="contents-title">
-        <h2 id="contents-title">On this page</h2>
+        <p class="sidebar-title" id="contents-title">On this page</p>
         <a href="#piano-samples">Piano samples</a>
         <a href="#fonts">Fonts</a>
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
-        <h2 id="guides-title">Documentation</h2>
+        <p class="sidebar-title" id="guides-title">Documentation</p>
         <a href="index.html">Overview</a>
         <a href="case-study.html">Case study</a>
         <a href="architecture.html">Architecture</a>
@@ -111,7 +111,7 @@
         <header class="article-header">
           <p class="kicker">Credits</p>
           <h1>Third-party notices</h1>
-          <p class="lede">The Leitmotif application code is available under the <a href="../../LICENSE">MIT License</a>. The bundled piano samples and typefaces have their own licenses, listed below.</p>
+          <p class="lede">The Leitmotif application code is available under the <a href="https://github.com/iam0k/leitmotif/blob/main/LICENSE">MIT License</a>. The bundled piano samples and typefaces have their own licenses, listed below.</p>
         </header>
 
         <section id="piano-samples">
@@ -129,7 +129,7 @@
   </div>
   <footer class="site-footer site-width">
     <div class="footer-row">
-      <p class="footer-credit"><strong>Leitmotif</strong> <span aria-hidden="true">·</span> An open-source project</p>
+      <p class="footer-credit"><strong>Leitmotif</strong> is an open-source code sonification tool that turns source code into music in your browser.</p>
       <div class="footer-actions">
         <a class="footer-action" href="../../index.html" title="Try the Leitmotif demo.">Demo</a>
         <button class="footer-action" id="sharePage" type="button" title="Share a link to this page.">
