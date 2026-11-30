@@ -13,7 +13,7 @@ This pet project is a web page where users can paste any source-code snippet and
 
 The project should feel engaging, produce a strong portfolio piece, and support public development stories for LinkedIn and similar platforms. Visual clarity, determinism, and memorable demos matter. The same code must always produce the same music.
 
-The entry point is `index.html` at the repository root. Styles live in `styles/code-sound.css`, and browser scripts live in `scripts/`. The page runs `scripts/theme-init.js` before loading the stylesheet to apply the stored theme. The bundled Piano sample bank (`scripts/piano-samples.js`) and application (`scripts/code-sound.js`) defer until the page is parsed, with the sample bank loaded first. Artwork lives in `assets/`, and the sample bundler lives in `tools/`. The page uses plain HTML, CSS, and JavaScript with no build step or external JavaScript libraries. Google Fonts is the only external runtime resource.
+The entry point is `index.html` at the repository root. Styles live in `styles/code-sound.css`, and browser scripts live in `scripts/`. The page runs `scripts/theme-init.js` before loading the stylesheet to apply the stored theme. The application (`scripts/code-sound.js`) defers until the page is parsed. It adds the bundled Piano sample bank (`scripts/piano-samples.js`, about 1.26 MB) as a classic script only when Piano is selected, played, or exported, so Ambient never downloads it. Keep it a script, not a `fetch()`, so Piano works when `index.html` is opened from disk. Artwork lives in `assets/`, and the sample bundler lives in `tools/`. The page uses plain HTML, CSS, and JavaScript with no build step or external JavaScript libraries. Google Fonts is the only external runtime resource.
 
 The page has one editable `<pre>` that serves as both the code editor and the playback view. Pasted code is normalized, syntax-highlighted, and animated in place while audio plays.
 
@@ -117,7 +117,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - Ambient is the default. It uses A major pentatonic at 96 BPM, a triangle-wave lead, spacious effects, and a deep mono bass drone.
 - A first line of `# Leitmotif: F minor` changes the Ambient scale to F minor.
 - The Jingle Bells example uses `# Leitmotif: Jingle Bells` and a literal Python `score` tuple. Each row supplies a bass MIDI note, a melody MIDI note (0 for a rest), and a duration in sixteenth notes. The engine reads the table without executing Python, and the orchestra legend follows the arrangement while the table is valid. The example defaults to Ambient and also plays the written tune in Piano. Both styles start at 132 BPM and add soft sleigh bells on the offbeats in live playback and WAV export.
-- Piano uses C major at 88 BPM and recordings of Alexander Holm's Salamander Grand Piano V3. The browser decodes the bundled MP3 bank on first use. Live playback and offline WAV export share the same samples and voice mapping.
+- Piano uses C major at 88 BPM and recordings of Alexander Holm's Salamander Grand Piano V3. The browser downloads and decodes the bundled MP3 bank on first use. Live playback and offline WAV export share the same samples and voice mapping.
 - The style selector sits beside Play and Save WAV. The tempo follows the selected style or the written arrangement's default. The selection is locked while a melody is playing.
 
 ## Conventions

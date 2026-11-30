@@ -10,7 +10,7 @@ The live audio engine supplies spectrogram data. The scheduler sends token and n
 
 | Stage | Code | Role |
 | --- | --- | --- |
-| Startup | `index.html`, `theme-init.js` | Apply the saved theme before CSS. Load the Piano sample bank before the app script. |
+| Startup | `index.html`, `theme-init.js` | Apply the saved theme before CSS. Load the app script; the Piano sample bank loads on first Piano use. |
 | Score | `tokenize()`, `build()` | Turn text into tokens and score events. Keep token indexes for the visualizer. |
 | Live transport | `play()`, `schedule()`, `stop()` | Start audio, queue events, and stop playback. |
 | Audio engine | `createAudioEngine()`, `playEvent()`, `playHarmony()` | Play score events, choose chords, and add accompaniment. |
@@ -35,7 +35,7 @@ The master applies a low cut, low-shelf boost, saturation, and compression. Two 
 
 The app reads pasted and dropped source as plain text. It keeps source content as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser's undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid. The app keeps drafts in tab memory and stores only the theme choice in local storage.
 
-The **Share** control sends the page URL without query parameters or a fragment. Google Fonts supplies the typefaces. The browser loads Piano samples from the local sample script.
+The **Share** control sends the page URL without query parameters or a fragment. Google Fonts supplies the typefaces. The browser loads Piano samples from a local sample script the first time Piano is needed.
 
 ## How does WAV export work?
 

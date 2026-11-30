@@ -465,16 +465,43 @@ function swingStep(step, style){
   return step + style.swing * (1 - Math.abs(1 - eighth));
 }
 
-var pianoBankPromise = null;
+// The 1.26 MB sample bank loads only when Piano is first needed. A classic
+// script, unlike fetch(), also works when index.html is opened from disk.
+var PIANO_SAMPLES_URL = new URL("piano-samples.js", document.currentScript.src).href;
+var pianoScriptPromise = null, pianoBankPromise = null;
+function loadPianoScript(){
+  if (window.LEITMOTIF_PIANO) return Promise.resolve(window.LEITMOTIF_PIANO);
+  if (!pianoScriptPromise){
+    pianoScriptPromise = new Promise(function(resolve, reject){
+      var script = document.createElement("script");
+      script.src = PIANO_SAMPLES_URL;
+      script.onload = function(){
+        var source = window.LEITMOTIF_PIANO;
+        if (source && source.length) resolve(source);
+        else reject(new Error("Piano sample bank unavailable"));
+      };
+      script.onerror = function(){
+        script.remove();
+        reject(new Error("Could not load " + PIANO_SAMPLES_URL));
+      };
+      document.head.appendChild(script);
+    }).catch(function(error){
+      pianoScriptPromise = null;
+      throw error;
+    });
+  }
+  return pianoScriptPromise;
+}
+
 function loadPiano(a){
   if (!pianoBankPromise){
-    var source = window.LEITMOTIF_PIANO;
-    if (!source || !source.length) return Promise.reject(new Error("Piano sample bank unavailable"));
-    pianoBankPromise = Promise.all(source.map(async function(entry){
-      var binary = atob(entry[1]);
-      var bytes = Uint8Array.from(binary, function(char){ return char.charCodeAt(0); });
-      return {midi:entry[0], buffer:await a.decodeAudioData(bytes.buffer)};
-    })).catch(function(error){
+    pianoBankPromise = loadPianoScript().then(function(source){
+      return Promise.all(source.map(async function(entry){
+        var binary = atob(entry[1]);
+        var bytes = Uint8Array.from(binary, function(char){ return char.charCodeAt(0); });
+        return {midi:entry[0], buffer:await a.decodeAudioData(bytes.buffer)};
+      }));
+    }).catch(function(error){
       pianoBankPromise = null;
       throw error;
     });
@@ -1070,6 +1097,8 @@ function applyStyle(score, requestedStyle = styleName){
   styleControl.setAttribute("aria-label", "Music style: " + styleLabel.textContent);
   styleControl.disabled = playing || playBtn.disabled;
   var style = selectedStyle();
+  // Start downloading the samples as soon as Piano is chosen. Play reports failures.
+  if (style.name === "piano") loadPianoScript().catch(function(){});
   setScoreTempo(style, score);
   renderOrchestra(style, score);
   if (styleName !== previousStyle) applyVisualization(styleName === "piano" ? "piano-roll" : "spectrogram");
