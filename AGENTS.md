@@ -105,7 +105,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - Clear offers one-step Undo. Loading an example saves the visitor's current draft and style in memory for Back to my code. Switching between built-in examples keeps the draft. Editing an example makes that version the current draft.
 - Paste formatting normalizes line endings, converts tabs to four spaces, trims trailing whitespace, and removes common leading indentation without rewriting syntax.
 - Paste and drop read only `text/plain`. Render source with text nodes and keep insertion ranges inside the editor. The editor limits source to 64,000 UTF-16 code units and restores the last valid text if a native edit exceeds the limit.
-- Tab and Shift+Tab cycle through visible, enabled page controls in document order, including the editor. The music style menu uses arrow keys, and Tab closes it and continues from the style button. Modified browser shortcuts keep their default behavior. Keyboard focus shows a dismissible hint and a translucent outline. The editor hint hides after 2.5 seconds.
+- Tab and Shift+Tab use the browser's native focus order, which follows the document order and includes the editor. Do not intercept Tab or add positive `tabindex` values. The music style menu uses arrow keys, and Tab closes it and continues from the style button. Keyboard focus shows a dismissible hint and a translucent outline with at least 3:1 contrast. The editor hint hides after 2.5 seconds.
 - During playback, the editor becomes read-only. `visQueue` is processed in `requestAnimationFrame` to highlight the active token (an `on-*` highlight, or the `.on` span class in the fallback) and add notes to the canvas piano roll at 110 px/s.
 - The visualizer toolbar offers Spectrogram, Piano Roll, and Notes and displays the active view's name beside the controls. Ambient defaults to Spectrogram and Piano defaults to Piano Roll. Notes shows recent pitches on a live treble and bass staff. The spectrogram keeps eight seconds of logarithmically spaced frequency history during playback and uses a violet-to-yellow intensity scale in decibels. All three views can be switched mid-playback.
 - When a named token (variable, call, or type) recurs, the piano roll briefly shows the name and outlines the new note. A curve links it to the previous note when that note is still visible. Type chords use their top voice.
@@ -129,6 +129,9 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - Music and rhythm must be deterministic. Randomness is allowed only for percussion noise and the reverb impulse response.
 - Keep the current version free of external JavaScript libraries; use the Web Audio API directly.
 - Maintain visible focus states and a responsive layout down to mobile widths.
+- Keep text, including syntax colors, at 4.5:1 contrast or more against its background in both themes. Do not lower text contrast with `opacity`.
+- A button whose visible label changes (Play/Stop, the theme toggle) must not also use `aria-pressed`. Wrap decorative glyphs such as ▶, ■, ◐, and ☀ in `aria-hidden` spans. The visualizer canvas has `role="img"` and a label that names the current view; the compact spectrum is decorative and hidden from assistive technology.
+- The site header (brand and theme toggle) sits before `<main>` so it forms the page banner.
 
 ## Known limitations and technical debt
 
