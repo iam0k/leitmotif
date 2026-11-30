@@ -25,7 +25,7 @@ To hear the effect of a single edit, try the variable rename in the [README quic
 
 The browser uses one Web Audio engine for live playback and WAV export, keeping instrument and effect changes consistent across both modes. A lookahead scheduler handles live events, while an offline audio context renders the full score for export.
 
-Leitmotif bundles 15 Piano samples in an approximately 1.26 MB script. This makes Piano available when you open `index.html` directly, but includes the sample data in the initial page load even if you use only Ambient. The browser decodes the samples when you first use Piano.
+Leitmotif bundles 15 Piano samples in an approximately 1.26 MB script. This makes Piano available when you open `index.html` directly. The app adds the script only when you first choose Piano, so Ambient never downloads it, and the browser decodes the samples before the first Piano note.
 
 ## What can Leitmotif do today?
 

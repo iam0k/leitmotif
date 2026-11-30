@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://iam0k.github.io/leitmotif/sitemap.xml

@@ -128,7 +128,7 @@
                 <tr role="row">
                   <th scope="row" role="rowheader">Startup</th>
                   <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>index.html</code>, <code>theme-init.js</code></td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Apply the saved theme before CSS. Load the Piano sample bank before the app script.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Apply the saved theme before CSS. Load the app script; the Piano sample bank loads on first Piano use.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Score</th>
@@ -175,8 +175,8 @@
 
         <section id="privacy">
           <h2>What stays in the browser?</h2>
-          <p>The app reads pasted and dropped source as plain text. It creates text nodes for the source and spans for token colors. The editor locks during playback so token indexes remain valid.</p>
-          <p>Drafts stay in tab memory. The theme choice goes into local storage. <strong>Share</strong> sends the page URL without its query or fragment. Google Fonts supplies the typefaces. The browser loads the Piano samples from a local script.</p>
+          <p>The app reads pasted and dropped source as plain text. It keeps the source as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser’s undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid.</p>
+          <p>Drafts stay in tab memory. The theme choice goes into local storage. <strong>Share</strong> sends the page URL without its query or fragment. Google Fonts supplies the typefaces. The browser loads the Piano samples from a local script the first time Piano is needed.</p>
         </section>
 
         <section id="wav">
