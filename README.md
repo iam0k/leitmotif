@@ -63,13 +63,14 @@ scripts/      Theme startup, playback engine, editor, and bundled Piano samples
 assets/       Artwork and self-hosted fonts
 tools/        Development utilities: the Piano sample bundler and font downloader
 docs/         Case study, architecture, sonification, and development guides
-docs/site/    Standalone HTML guides linked from the app footer
+docs/site/    Styled HTML guides generated from docs/*.md by tools/build-docs.mjs
 ```
 
 ## Documentation
 
-Open **Documentation** in the app footer for the styled guides. The Markdown editions below render directly on GitHub.
+Open **Documentation** in the app footer for the styled guides. They are generated from the Markdown files below, which render directly on GitHub.
 
+- [Leitmotif overview](docs/overview.md) gets you from a first snippet to the main features.
 - [Leitmotif case study](docs/case-study.md) explains the design choices behind code sonification.
 - [Web Audio architecture](docs/architecture.md) traces source text through playback, the visualizer, and WAV export.
 - [Code sonification guide](docs/sonification.md) shows how tokens become notes, chords, and rhythms.
