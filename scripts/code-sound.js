@@ -250,6 +250,14 @@ var BAR = 8; // steps (eighth notes) per bar
 var SCHEDULE_AHEAD_SECONDS = 0.15, HIDDEN_SCHEDULE_AHEAD_SECONDS = 2;
 var FINALE_MIN_SECONDS = 2.5, FINALE_MAX_SECONDS = 9;
 var FINALE_QUIET_SECONDS = 0.5, FINALE_QUIET_LEVEL = 0.24;
+// The kick ducks the pad and bass drone, which recover over this many seconds.
+var DUCK_SECONDS = 0.34;
+// Suspend the idle audio graph once the reverb tail has died away.
+var AUDIO_IDLE_SUSPEND_MS = 5000;
+// Operators play no sound of their own after this many land on one beat.
+var MAX_STACKED_OPERATORS = 4;
+// Recolor very long snippets after a short pause in typing instead of every frame.
+var LARGE_SNIPPET_LENGTH = 20_000, LARGE_SNIPPET_REFRESH_MS = 150;
 var WAV_SAMPLE_RATE = 44100, WAV_MAX_SCORE_SECONDS = 5 * 60;
 var SPECTROGRAM_SECONDS = 8, SPECTROGRAM_ROWS = 192, SPECTROGRAM_COLUMNS_PER_SECOND = 60;
 var SPECTROGRAM_COLUMNS = SPECTROGRAM_SECONDS * SPECTROGRAM_COLUMNS_PER_SECOND;
@@ -273,7 +281,9 @@ var TOKEN_CLASSES = ["ctrl", "kw", "name", "call", "type", "str", "num", "com", 
 
 var RULES = [
   ["comment", /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|#[^\n]*/y],
-  ["string", /"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|[@$]{0,2}"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\[\s\S])*`?/y],
+  // C# verbatim strings (@"…", $@"…") have no backslash escapes, double "" for a
+  // quote, and can span lines.
+  ["string", /\$*"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|(?:@\$?|\$@)"(?:[^"]|"")*"?|\$?"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\[\s\S])*`?/y],
   ["newline", /\n/y],
   ["space", /[ \t\r]+/y],
   ["number", /0[xX][\da-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[a-zA-Z]*/y],
@@ -341,6 +351,7 @@ function build(raw){
   var toks = tokenize(src), unit = indentUnit(src);
   var ev = [], bars = [], brace = 0, indent = 0, lineStart = true, blank = true;
   var names = new Set(), maxDepth = 0, steps = 0, notes = 0, truncated = false;
+  var operatorStep = -1, stackedOperators = 0;
   function push(e){
     if (ev.length >= MAX_EVENTS){ truncated = true; return; }
     e.pos = steps;
@@ -383,6 +394,9 @@ function build(raw){
     }
     else if (t === "op"){
       tk.cls = "op";
+      // Operators take no time, so a long run of them would all sound at one instant.
+      if (steps !== operatorStep){ operatorStep = steps; stackedOperators = 0; }
+      if (++stackedOperators > MAX_STACKED_OPERATORS) return;
       var perc = x.indexOf("=") >= 0 ? "rim" : (/^[+\-*\/%]+$/.test(x) ? "shaker" : (x === "." || x === "?." ? "tick" : "rim2"));
       push({kind:"perc", perc:perc, delta:0, tok:i, depth:depth});
     }
@@ -404,7 +418,7 @@ function buildWrittenScore(src, score){
   var end = closing.exec(src);
   if (!end) return null;
   var body = src.slice(offset, end.index);
-  var events = [], token = 0, tokenOffset = 0, steps = 0, lastBass = null, truncated = false;
+  var events = [], token = 0, tokenOffset = 0, steps = 0, lastBass = null, truncated = false, missingComma = false;
   function numberTokenAt(at){
     while (tokenOffset < at && token < score.toks.length) tokenOffset += score.toks[token++].text.length;
     return tokenOffset === at && score.toks[token]?.type === "number" ? token : -1;
@@ -413,8 +427,10 @@ function buildWrittenScore(src, score){
     var start = offset;
     offset += line.length + 1;
     if (/^\s*(?:#.*)?$/.test(line)) continue;
-    var row = /^\s*\((\d{1,2}),\s*(\d{1,3}),\s*(\d{1,3})\),\s*(?:#.*)?$/.exec(line);
-    if (!row) return null;
+    // Python allows the comma after the last row only.
+    var row = /^\s*\((\d{1,2}),\s*(\d{1,3}),\s*(\d{1,3})\)(,?)\s*(?:#.*)?$/.exec(line);
+    if (!row || missingComma) return null;
+    missingComma = !row[4];
     var bass = Number(row[1]), midi = Number(row[2]), ticks = Number(row[3]);
     if (bass < 24 || bass > 59 || midi > 127 || ticks < 1) return null;
     if (events.length === MAX_EVENTS){ truncated = true; break; }
@@ -535,13 +551,16 @@ function loadPianoScript(){
   return pianoScriptPromise;
 }
 
-function loadPiano(a){
+// Decode once at the WAV sample rate, so an exported file doesn't depend on
+// whether live playback or export loaded the samples first.
+function loadPiano(){
   if (!pianoBankPromise){
     pianoBankPromise = loadPianoScript().then(function(source){
+      var decoder = new OfflineAudioContext(1, 1, WAV_SAMPLE_RATE);
       return Promise.all(source.map(async function(entry){
         var binary = atob(entry[1]);
         var bytes = Uint8Array.from(binary, function(char){ return char.charCodeAt(0); });
-        return {midi:entry[0], buffer:await a.decodeAudioData(bytes.buffer)};
+        return {midi:entry[0], buffer:await decoder.decodeAudioData(bytes.buffer)};
       }));
     }).catch(function(error){
       pianoBankPromise = null;
@@ -662,10 +681,15 @@ function createAudioEngine(a, monitor){
 
   var graph = createGraph();
 
+  // The first call sets the echo time outright; later tempo changes glide to it.
+  var delaySet = false;
   function setDelayTime(sd){
     var tsec = Math.min(1.9, sd * 1.5), now = a.currentTime;
-    graph.dL.delayTime.setTargetAtTime(tsec, now, 0.05);
-    graph.dR.delayTime.setTargetAtTime(Math.min(1.95, tsec * 1.025), now, 0.05);
+    [[graph.dL, tsec], [graph.dR, Math.min(1.95, tsec * 1.025)]].forEach(function(line){
+      if (delaySet) line[0].delayTime.setTargetAtTime(line[1], now, 0.05);
+      else line[0].delayTime.setValueAtTime(line[1], now);
+    });
+    delaySet = true;
   }
 
   function makeBus(){
@@ -676,6 +700,7 @@ function createAudioEngine(a, monitor){
     b.dry.connect(graph.master); b.wet.connect(graph.revIn); b.dly.connect(graph.dlyIn);
     b.pad.connect(b.dry); b.pad.connect(b.padWet); b.padWet.connect(b.wet);
     b.low.connect(graph.master);
+    b.duckAt = -Infinity;
     return b;
   }
 
@@ -711,13 +736,22 @@ function createAudioEngine(a, monitor){
     s.connect(dest); s.start(t, Math.random() * 0.5); s.stop(end + 0.03);
     return s;
   }
+  // When a kick lands while the previous duck is still recovering, end that
+  // recovery where it stands at the new kick. Otherwise its ramp would finish
+  // within milliseconds and cut the new duck short.
   function duck(t, amount){
     if (!bus) return;
-    var g = bus.pad.gain;
-    g.setValueAtTime(1 - amount, t);
-    g.linearRampToValueAtTime(1, t + 0.34);
-    bus.low.gain.setValueAtTime(0.58, t);
-    bus.low.gain.linearRampToValueAtTime(0.9, t + 0.34);
+    var since = t - bus.duckAt;
+    [[bus.pad.gain, 1 - amount, 1], [bus.low.gain, 0.58, 0.9]].forEach(function(level){
+      var param = level[0], low = level[1], high = level[2];
+      if (since < DUCK_SECONDS - 0.001){
+        param.linearRampToValueAtTime(low + (high - low) * since / DUCK_SECONDS, t);
+        param.cancelScheduledValues(t + 0.0005);
+      }
+      param.setValueAtTime(low, t);
+      param.linearRampToValueAtTime(high, t + DUCK_SECONDS);
+    });
+    bus.duckAt = t;
   }
 
   /* ---------- instruments ---------- */
@@ -911,7 +945,11 @@ function createAudioEngine(a, monitor){
     var top = e.h === undefined ? 0 : inRange(deg2midi(melDeg(e)), 60, 83);
     switch (e.kind){
       case "lead": return pianoNotes("name", [top], t, sd * 1.25, 0.43);
-      case "call": return pianoNotes("call", [top, top + (style.scale.includes((top + 7) % 12) ? 7 : 5)], t, sd, 0.34, 0.028);
+      case "call": {
+        // Answer a fifth up when the fifth is in the scale, otherwise a fourth.
+        var fifth = ((top + 7 - style.root) % 12 + 12) % 12;
+        return pianoNotes("call", [top, top + (style.scale.includes(fifth) ? 7 : 5)], t, sd, 0.34, 0.028);
+      }
       case "type": {
         var lower = inRange(deg2midi(tones[0]), top - 12, top - 1);
         var third = inRange(deg2midi(tones[1]), top - 12, top - 1);
@@ -1099,7 +1137,7 @@ var themeToggle = document.getElementById("themeToggle"), root = document.docume
 var clearCodeBtn = document.getElementById("clearCode"), snow = document.getElementById("snow");
 var christmasBackdrop = document.getElementById("christmasBackdrop");
 var saveWavBtn = document.getElementById("saveWav"), transportStatus = document.getElementById("transportStatus");
-var transportStatusTimer = null;
+var transportStatusTimer = null, pianoLoading = false, idleSuspendTimer = null;
 var canvas = document.getElementById("roll"), g2d = canvas.getContext("2d"), cssW = 0, cssH = 0, colors = {};
 var visualizationButtons = document.querySelectorAll("[data-visualization]"), visualization = "spectrogram";
 var visualizationLabel = document.getElementById("visualizationLabel");
@@ -1109,7 +1147,7 @@ var spectrumCanvas = document.getElementById("spectrum"), spectrum2d = spectrumC
 var spectrumBars = new Float32Array(24);
 var spectrogram = null;
 var spectrogramPalette = createSpectrogramPalette();
-var highlightFrame = null, composing = false, draggingInEditor = false;
+var highlightFrame = null, largeRefreshTimer = null, composing = false, draggingInEditor = false;
 var undoClearBtn = document.getElementById("undoClear"), restoreCodeBtn = document.getElementById("restoreCode");
 var exampleCode = null, savedCode = null, clearedCode = null;
 var focusHint = document.getElementById("focusHint");
@@ -1166,7 +1204,7 @@ function applyStyle(score, requestedStyle = styleName){
     if (chosen) styleLabel.textContent = option.querySelector(".style-option-label").textContent;
   });
   styleControl.setAttribute("aria-label", "Music style: " + styleLabel.textContent);
-  styleControl.disabled = playing || playBtn.disabled;
+  styleControl.disabled = playing || pianoLoading;
   var style = selectedStyle();
   // Start downloading the samples as soon as Piano is chosen. Play reports failures.
   if (style.name === "piano") loadPianoScript().catch(function(){});
@@ -1284,6 +1322,22 @@ function schedule(){
   }
   visQueue.sort(function(x, y){ return x.t - y.t; });
   if (evPos >= current.ev.length && scoreEndAt === null) scoreEndAt = nextTime;
+  if (document.hidden) skipHiddenFrames(a.currentTime);
+}
+
+// Hidden tabs don't run animation frames, so frame() can neither drain the
+// visual queue nor end playback. Skip the cues that have already sounded,
+// and stop once the finale has had its full time to ring.
+function skipHiddenFrames(now){
+  var last = null;
+  while (visQueue.length && visQueue[0].t <= now){
+    var q = visQueue.shift();
+    if (q.tok !== null) last = q.tok;
+    if (q.motif) lastMotifNotes.set(q.motif, q.notes[0]);
+  }
+  if (last !== null) light(last);
+  motifCue = null;
+  if (scoreEndAt !== null && now - scoreEndAt >= FINALE_MAX_SECONDS) stop();
 }
 
 // Browsers can store typed line breaks as <br> or block elements, which
@@ -1453,6 +1507,11 @@ function refreshEditor(raw, requestedStyle){
   return data;
 }
 
+function cancelEditorRefresh(){
+  if (highlightFrame){ cancelAnimationFrame(highlightFrame); highlightFrame = null; }
+  if (largeRefreshTimer){ clearTimeout(largeRefreshTimer); largeRefreshTimer = null; }
+}
+
 function clearLit(){
   if (!lit) return;
   if (useHighlights) CSS.highlights.delete(lit);
@@ -1531,7 +1590,11 @@ function setTransportStatus(message, duration = 0){
 async function play(){
   var raw = getCode(), data = build(raw), samples = null;
   if (!data){ showCodeLengthLimit(); return; }
-  if (!data.notes){ codeEl.focus(); return; }
+  if (!data.notes){
+    setTransportStatus("Add a little code before playing.", 5000);
+    codeEl.focus();
+    return;
+  }
   var choice = applyStyle(data);
   if (!liveEngine){
     a = new AudioContext();
@@ -1539,24 +1602,30 @@ async function play(){
     spectrumData = new Uint8Array(liveEngine.analyser.frequencyBinCount);
     spectrogram = createSpectrogram(liveEngine.spectrogramAnalyser, a.sampleRate);
   }
+  clearTimeout(idleSuspendTimer);
   var resumed = a.state === "running" ? Promise.resolve() : a.resume();
   if (choice.name === "piano"){
-    playBtn.disabled = true;
+    // Keep the button enabled so it keeps keyboard focus; clicks wait for the samples.
+    pianoLoading = true;
+    playBtn.setAttribute("aria-disabled", "true");
     playBtn.textContent = "Loading piano…";
     setControlHint(playBtn, "Getting the piano sounds ready.");
+    setTransportStatus("Loading the piano sounds…");
     closeStyleMenu(false);
     styleControl.disabled = true;
     try {
-      var ready = await Promise.all([loadPiano(a), resumed]);
+      var ready = await Promise.all([loadPiano(), resumed]);
       samples = ready[0];
     } catch (error){
       console.error("Could not load piano audio", error);
       setTransportStatus("The piano couldn’t get ready. Try again in a moment.");
       return;
     } finally {
-      playBtn.disabled = false;
+      pianoLoading = false;
+      playBtn.removeAttribute("aria-disabled");
       setPlayingUI(false);
     }
+    setTransportStatus("");
     if (raw !== getCode() || choice !== selectedStyle()) return;
   } else {
     resumed.catch(function(error){ console.error("Could not resume audio", error); });
@@ -1564,7 +1633,7 @@ async function play(){
   current = data;
   playbackStyle = choice;
   liveEngine.begin(data, stepDur(), playbackStyle, samples);
-  if (highlightFrame){ cancelAnimationFrame(highlightFrame); highlightFrame = null; }
+  cancelEditorRefresh();
   paintEditor(data.toks, false, null);
   evPos = 0; nextTime = a.currentTime + 0.12; scoreEndAt = null; visQueue = []; clockTime = nextTime; clockIdx = 0;
   roll = [];
@@ -1590,9 +1659,19 @@ function stop(){
   motifCue = null;
   rollCue.hidden = true;
   setPlayingUI(false);
+  idleSuspendTimer = setTimeout(suspendIdleAudio, AUDIO_IDLE_SUSPEND_MS);
 }
 
-playBtn.addEventListener("click", function(){ playing ? stop() : play(); });
+// An idle running context keeps the reverb, echo, and analysers busy, which
+// costs battery. play() resumes it.
+function suspendIdleAudio(){
+  if (!playing && !pianoLoading && a.state === "running") a.suspend().catch(function(){});
+}
+
+playBtn.addEventListener("click", function(){
+  if (pianoLoading) return;
+  playing ? stop() : play();
+});
 // Fill the longer buffer as soon as the tab is hidden.
 document.addEventListener("visibilitychange", function(){ if (document.hidden) schedule(); });
 
@@ -1601,7 +1680,7 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) s
 async function renderScore(score, sd, duration, style){
   var audio = new OfflineAudioContext(2, Math.ceil((duration + FINALE_MAX_SECONDS) * WAV_SAMPLE_RATE), WAV_SAMPLE_RATE);
   var engine = createAudioEngine(audio, false);
-  var samples = style.name === "piano" ? await loadPiano(audio) : null;
+  var samples = style.name === "piano" ? await loadPiano() : null;
   engine.begin(score, sd, style, samples);
   score.ev.forEach(function(event){
     if (event.kind !== "rest") engine.playEvent(event, swingStep(event.pos, style) * sd, sd);
@@ -2047,7 +2126,9 @@ function draw(){
 function drawSpectrum(){
   var count = spectrumBars.length, gap = 2, barW = Math.max(2, (spectrumW - gap * (count - 1)) / count), maxLevel = 0;
   spectrum2d.clearRect(0, 0, spectrumW, spectrumH);
-  if (liveEngine) liveEngine.analyser.getByteFrequencyData(spectrumData);
+  // A suspended context would keep returning its last spectrum.
+  if (liveEngine && a.state === "running") liveEngine.analyser.getByteFrequencyData(spectrumData);
+  else if (spectrumData) spectrumData.fill(0);
   var gradient = spectrum2d.createLinearGradient(0, 0, spectrumW, 0);
   gradient.addColorStop(0, colors.muted || "#888");
   gradient.addColorStop(0.5, colors.ink || "#444");
@@ -2193,8 +2274,12 @@ codeEl.addEventListener("beforeinput", function(event){
 });
 codeEl.addEventListener("input", function(){
   if (composing || playing) return;
-  if (highlightFrame) cancelAnimationFrame(highlightFrame);
-  highlightFrame = requestAnimationFrame(function(){ highlightFrame = null; refreshEditor(); });
+  cancelEditorRefresh();
+  if (lastEditorText.length > LARGE_SNIPPET_LENGTH){
+    largeRefreshTimer = setTimeout(function(){ largeRefreshTimer = null; refreshEditor(); }, LARGE_SNIPPET_REFRESH_MS);
+  } else {
+    highlightFrame = requestAnimationFrame(function(){ highlightFrame = null; refreshEditor(); });
+  }
 });
 codeEl.addEventListener("paste", function(event){
   event.preventDefault();
@@ -2225,10 +2310,13 @@ clearCodeBtn.addEventListener("click", function(){
   if (!text) return;
   clearedCode = {text:text, style:styleName};
   refreshEditor("");
+  editorStatus.textContent = "Code cleared. Choose Undo to bring it back.";
   codeEl.focus();
 });
 undoClearBtn.addEventListener("click", function(){
-  if (clearedCode) restoreEditor(clearedCode);
+  if (!clearedCode) return;
+  restoreEditor(clearedCode);
+  editorStatus.textContent = "Your code is back.";
 });
 restoreCodeBtn.addEventListener("click", function(){
   if (!savedCode) return;

@@ -5,11 +5,13 @@ description: Follow Leitmotif’s code sonification pipeline from tokens and a t
 og-description: Follow Leitmotif’s pipeline from source-code tokens to a timed score, live Web Audio, visualizations, and offline WAV export.
 twitter-description: Follow the pipeline from source-code tokens to a timed score, live Web Audio, visualizations, and WAV export.
 proficiency: Expert
+published: 2026-11-30
+modified: 2026-11-30
 -->
 
 # Leitmotif architecture: From source text to Web Audio
 
-Leitmotif converts source text into a timed score in the browser. Live playback sends that score to the Web Audio API and the visualizer. WAV export uses the same instruments and effects in a separate offline audio context.
+Leitmotif is an open-source, browser-based code sonification tool. It converts source text into a timed score in the browser. Live playback sends that score to the Web Audio API and the visualizer. WAV export uses the same instruments and effects in a separate offline audio context.
 
 <!-- section: pipeline | The code-to-audio pipeline -->
 ## How does data move through the app?
@@ -21,11 +23,11 @@ The live audio engine supplies spectrogram data. The scheduler sends token and n
 <!-- table: Code-to-audio pipeline stages; stack -->
 | Stage | Code | Role |
 | --- | --- | --- |
-| Startup | `index.html`, `theme-init.js` | Apply the saved theme before CSS. Load the app script; the Piano sample bank loads on first Piano use. |
-| Score | `tokenize()`, `build()` | Turn text into tokens and score events. Keep token indexes for the visualizer. |
+| Startup | `index.html`, `theme-init.js` | Apply the saved theme before CSS. Load the app script; the Piano sample bank loads the first time Piano is chosen, played, or exported. |
+| Score | `tokenize()`, `build()` | Turn text into tokens and a score of notes and rests. Keep token indexes for the visualizer. |
 | Live transport | `play()`, `schedule()`, `stop()` | Start audio, queue events, and stop playback. |
-| Audio engine | `createAudioEngine()`, `playEvent()`, `playHarmony()` | Play score events, choose chords, and add accompaniment. |
-| Editor and visuals | `renderCode()`, `frame()` | Render source as text, highlight the active token, and draw the current view. |
+| Audio engine | `createAudioEngine()`, `playEvent()`, `playHarmony()` | Play the notes, choose chords, and add accompaniment. |
+| Editor and visuals | `refreshEditor()`, `light()`, `frame()` | Color tokens with highlight ranges, highlight the active token, and draw the current view. |
 | Export | `renderScore()`, `encodeWav()` | Render the score and effects tail. Encode 44.1 kHz, 16-bit stereo PCM. |
 
 The [browser app script](../scripts/code-sound.js) hosts the score, audio engine, and user interface code. The [sonification guide](sonification.md) explains the event format and pitch rules.
@@ -33,28 +35,28 @@ The [browser app script](../scripts/code-sound.js) hosts the score, audio engine
 <!-- section: sync | Live playback and visuals -->
 ## How does live playback stay in sync?
 
-The scheduler checks the audio clock every 25 ms and queues audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so while the tab is hidden it queues up to 2 seconds ahead. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add gentle swing.
+The scheduler checks the audio clock every 25 ms and queues audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so while the tab is hidden it queues up to 2 seconds ahead. A hidden tab draws nothing, so the scheduler skips the visual cues that have already played and ends playback once the finale reaches its time limit. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add gentle swing.
 
 Each animation frame checks the same audio clock, draws notes whose start times have arrived, and highlights the active token. The spectrogram shows eight seconds of frequency history from a Web Audio analyser.
 
 <!-- section: audio-graph | The Web Audio graph -->
 ## How does the Web Audio graph route sound?
 
-The engine sends voices to the dry mix. Some voices also feed reverb and delay. Ambient uses stereo convolution reverb and a ping-pong delay. A dry mono bus carries the lowest bass. Each kick hit briefly lowers the pad and sub-bass levels.
+The engine sends voices to the dry mix. Some voices also feed a stereo convolution reverb and a ping-pong delay. Ambient uses a wet reverb mix and the delay; Piano uses a lighter reverb mix and no delay. A dry mono bus carries the lowest bass. Each kick hit briefly lowers the pad and sub-bass levels. A kick that arrives while those levels are still recovering starts from the current level, so quick kicks don't make the pad pump.
 
-The master applies a low cut, low-shelf boost, saturation, and compression. Two analyser nodes read the signal after compression. They feed the compact spectrum and spectrogram. Each play session creates its own mix bus so **Stop** can fade out its voices.
+The master applies a low cut, low-shelf boost, saturation, and compression. Two analyser nodes read the signal after compression. They feed the compact spectrum and spectrogram. Each play session creates its own mix bus so **Stop** can fade out its voices. Five seconds after playback ends, the app suspends the audio context to save power, and **Play** resumes it.
 
 <!-- section: privacy | Data in the browser -->
 ## What stays in the browser?
 
 The app reads pasted and dropped source as plain text. It keeps source content as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser's undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid. The app keeps drafts in tab memory and stores only the theme choice in local storage.
 
-The **Share** control sends the page URL without query parameters or a fragment. The site hosts its Onest and JetBrains Mono fonts itself, so the page makes no requests to other servers. The browser loads Piano samples from a local sample script the first time Piano is needed. Each page sets a Content Security Policy in a `<meta>` tag, since GitHub Pages cannot send headers. It allows scripts, styles, fonts, and images only from the site itself.
+The **Share** control sends the page URL without query parameters or a fragment. The site hosts its Onest and JetBrains Mono fonts itself, so the page makes no requests to other servers. The browser loads Piano samples from a local sample script the first time Piano is needed. Each page sets a Content Security Policy in a `<meta>` tag, since GitHub Pages cannot send headers. It allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request.
 
 <!-- section: wav | WAV export -->
 ## How does WAV export work?
 
-An `OfflineAudioContext` renders the score and sixteenth-note accompaniment. The output includes the effects tail. The export accepts scores up to five minutes and rejects scores that reach the event cap before the end.
+An `OfflineAudioContext` renders the score and sixteenth-note accompaniment. The output includes the effects tail. The export accepts scores up to five minutes and rejects scores that reach the event cap before the end. The app decodes the Piano samples once at 44.1 kHz, the export rate, so a WAV comes out the same whether or not you played the snippet first.
 
 <!-- read-next -->
 - [Code sonification](sonification.md): See how the app assigns pitches and rests.

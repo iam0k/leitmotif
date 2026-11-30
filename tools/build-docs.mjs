@@ -1,16 +1,20 @@
-import { readFileSync, writeFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Generate the styled documentation in docs/site/ from the Markdown sources.
-// The Markdown is the source of truth; never edit docs/site/*.html by hand.
-//   node tools/build-docs.mjs          write the pages
-//   node tools/build-docs.mjs --check  fail if a committed page is out of date
+// Generate the styled documentation in docs/site/ and sitemap.xml from the
+// Markdown sources. The Markdown is the source of truth; never edit
+// docs/site/*.html or sitemap.xml by hand.
+//   node tools/build-docs.mjs          write the pages and the sitemap
+//   node tools/build-docs.mjs --check  fail if a committed file is out of date
 //
 // Markdown conventions (HTML comments, so GitHub hides them):
-//   <!-- docs-page ... -->            page settings: kicker, title, description,
-//                                     og-description, twitter-description,
-//                                     proficiency, and an optional h1 override
+//   <!-- docs-page ... -->            page settings, one "key: value" per line:
+//                                     kicker, title, description, og-description,
+//                                     twitter-description, published and modified
+//                                     (YYYY-MM-DD; update "modified" with the content),
+//                                     and optional proficiency, h1 (visible heading),
+//                                     and schema (WebPage for pages that aren't articles)
 //   <!-- section: id | Label -->      anchor id and sidebar label for the next ## heading
 //   <!-- table: Label[; stack] -->    accessible name for the next table; "stack"
 //                                     turns rows into cards on narrow screens
@@ -18,12 +22,13 @@ import { fileURLToPath } from "node:url";
 //   <!-- experiment --> ... <!-- /experiment -->  copy beside a code sample
 // An image alone in a paragraph becomes a figure, and its title becomes the
 // caption. An image before the first section is the hero image. A raw <img>
-// line becomes a narrow phone-sized figure.
+// line becomes a narrow phone-sized figure. An animated GIF with a sibling
+// <name>-still.png shows that still frame to visitors who prefer reduced motion.
+// Links to other docs pages and #anchors are checked; a broken one fails the build.
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://iam0k.github.io/leitmotif/";
 const REPO = "https://github.com/iam0k/leitmotif";
-const DATE = "2026-11-30";
 const OUT_DIR = "docs/site";
 const PAGES = [
   { src: "docs/overview.md", out: "index.html", nav: "Overview" },
@@ -45,15 +50,19 @@ const githubSlug = (heading) => plain(heading).trim().toLowerCase().replace(/[^\
 function parse(page){
   const text = readFileSync(resolve(root, page.src), "utf8").replace(/\r\n/g, "\n");
   const meta = {};
-  const body = text.replace(/^<!-- docs-page\n([\s\S]*?)-->\n/, (_, block) => {
+  const body = text.replace(/^<!-- docs-page\n([\s\S]*?)-->\n/, (match, block) => {
     for (const line of block.split("\n")) {
       const m = line.match(/^([a-z0-9-]+):\s*(.*)$/);
       if (m) meta[m[1]] = m[2];
     }
-    return "";
+    // Keep the line count so error messages point at the right Markdown line.
+    return "\n".repeat(match.split("\n").length - 1);
   });
-  for (const key of ["kicker", "title", "description", "og-description", "twitter-description"]) {
+  for (const key of ["kicker", "title", "description", "og-description", "twitter-description", "published", "modified"]) {
     if (!meta[key]) throw new Error(`${page.src}: missing "${key}" in the docs-page comment`);
+  }
+  for (const key of ["published", "modified"]) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(meta[key])) throw new Error(`${page.src}: "${key}" must be YYYY-MM-DD`);
   }
   const blocks = parseBlocks(body.split("\n"), page.src);
   const h1 = blocks.findIndex((b) => b.type === "h1");
@@ -71,13 +80,42 @@ function parse(page){
       sections.push(current);
     } else (current ? current.blocks : intro).push(block);
   }
-  // The visible h1 drops the "Leitmotif guide:" prefix GitHub readers need.
+  // The visible h1 drops the "Leitmotif overview:" style prefix that names the
+  // product for readers on GitHub.
   const h1Text = meta.h1 || (title.includes(": ") ? title.slice(title.indexOf(": ") + 2) : title);
+  // Map GitHub's heading slugs to the ids on the generated page. Sections use
+  // their own ids; ### headings keep their slugs.
   const anchors = new Map(sections.map((s) => [s.slug, s.id]));
+  const ids = new Set(sections.map((s) => s.id));
+  for (const id of ids) if (!anchors.has(id)) anchors.set(id, id);
+  const walk = (list) => list.forEach((block) => {
+    if (block.type === "h3") {
+      let id = githubSlug(block.text);
+      for (let n = 1; ids.has(id); n++) id = `${githubSlug(block.text)}-${n}`;
+      block.id = id;
+      ids.add(id);
+      anchors.set(id, id);
+    }
+    if (block.blocks) walk(block.blocks);
+  });
+  walk(intro);
+  sections.forEach((s) => walk(s.blocks));
   return { ...page, meta, h1: h1Text[0].toUpperCase() + h1Text.slice(1), lede, intro, sections, anchors };
 }
 
-function parseBlocks(lines, src){
+// GitHub-flavored table rows: split on unescaped pipes, and \| is a literal pipe.
+function tableCells(row){
+  const cells = [""];
+  const text = row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
+  for (let k = 0; k < text.length; k++) {
+    if (text[k] === "\\" && text[k + 1] === "|") { cells[cells.length - 1] += "|"; k++; }
+    else if (text[k] === "|") cells.push("");
+    else cells[cells.length - 1] += text[k];
+  }
+  return cells.map((c) => c.trim());
+}
+
+function parseBlocks(lines, src, base = 0){
   const blocks = [];
   let pending = {};
   let i = 0;
@@ -91,33 +129,38 @@ function parseBlocks(lines, src){
     if (line === "<!-- read-next -->") { pending.readNext = true; i++; continue; }
     if (line === "<!-- experiment -->") {
       const end = lines.indexOf("<!-- /experiment -->", i);
-      if (end < 0) throw new Error(`${src}: unclosed experiment block`);
-      blocks.push({ type: "experiment", blocks: parseBlocks(lines.slice(i + 1, end), src) });
+      if (end < 0) throw new Error(`${src}:${base + i + 1}: unclosed experiment block`);
+      blocks.push({ type: "experiment", blocks: parseBlocks(lines.slice(i + 1, end), src, base + i + 1) });
       i = end + 1; continue;
     }
-    if (line.startsWith("<!--")) { while (!lines[i].includes("-->")) i++; i++; continue; }
+    if (line.startsWith("<!--")) {
+      const end = lines.findIndex((l, k) => k >= i && l.includes("-->"));
+      if (end < 0) throw new Error(`${src}:${base + i + 1}: unclosed HTML comment`);
+      i = end + 1; continue;
+    }
     if ((m = line.match(/^(#{1,3}) (.*)$/))) {
       blocks.push({ type: "h" + m[1].length, text: m[2], section: pending.section });
       pending = {}; i++; continue;
     }
-    if ((m = line.match(/^```(\w*)$/))) {
-      const end = lines.indexOf("```", i + 1);
+    if ((m = line.match(/^```\s*([^\s`]*)/))) {
+      // The info string's first word is the language, as on GitHub.
+      const end = lines.findIndex((l, k) => k > i && /^```\s*$/.test(l));
+      if (end < 0) throw new Error(`${src}:${base + i + 1}: unclosed code fence`);
       blocks.push({ type: "code", lang: m[1], text: lines.slice(i + 1, end).join("\n") });
       i = end + 1; continue;
     }
     if (line.startsWith("|")) {
       const rows = [];
       while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
-      const cells = (row) => row.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
-      if (!pending.table) throw new Error(`${src}: table without a <!-- table: Label --> comment`);
-      blocks.push({ type: "table", head: cells(rows[0]), rows: rows.slice(2).map(cells), ...pending.table });
+      if (!pending.table) throw new Error(`${src}:${base + i - rows.length + 1}: table without a <!-- table: Label --> comment`);
+      blocks.push({ type: "table", head: tableCells(rows[0]), rows: rows.slice(2).map(tableCells), ...pending.table });
       pending = {}; continue;
     }
     if (line.startsWith("<details")) {
       const end = lines.indexOf("</details>", i);
       const summary = lines[i + 1].match(/^<summary>(.*)<\/summary>$/);
-      if (end < 0 || !summary) throw new Error(`${src}: expected <details>, <summary>…</summary>, …, </details>`);
-      blocks.push({ type: "details", summary: summary[1], blocks: parseBlocks(lines.slice(i + 2, end), src) });
+      if (end < 0 || !summary) throw new Error(`${src}:${base + i + 1}: expected <details>, <summary>…</summary>, …, </details>`);
+      blocks.push({ type: "details", summary: summary[1], blocks: parseBlocks(lines.slice(i + 2, end), src, base + i + 2) });
       i = end + 1; continue;
     }
     if (line.startsWith("<img ")) {
@@ -145,18 +188,26 @@ function parseBlocks(lines, src){
 }
 
 /* ---------- links and images ---------- */
+function anchorId(hash, target, page){
+  const id = target.anchors.get(hash);
+  if (!id) throw new Error(`${page.src}: link to a missing heading #${hash} in ${target.src}`);
+  return id;
+}
+
 function linkTarget(href, page, pages){
   if (/^[a-z]+:/i.test(href)) return href;
   const [path, hash] = href.split("#");
-  if (!path) return "#" + (page.anchors.get(hash) || hash);
+  if (!path) return "#" + anchorId(hash, page, page);
   const repoPath = posix.normalize(posix.join(posix.dirname(page.src), path));
   const target = pages.find((p) => p.src === repoPath);
-  if (target) return (target.out === page.out ? "" : target.out) + (hash ? "#" + (target.anchors.get(hash) || hash) : "");
+  if (target) return (target.out === page.out ? "" : target.out) + (hash ? "#" + anchorId(hash, target, page) : "");
   if (repoPath === "README.md") return REPO + (hash ? "#" + hash : "");
   let isDir = path.endsWith("/") || path === ".";
   try { isDir ||= statSync(resolve(root, repoPath)).isDirectory(); } catch { throw new Error(`${page.src}: broken link ${href}`); }
   // GitHub Pages lists no directories, so link those to the repository.
   if (isDir) return `${REPO}/tree/main/${repoPath.replace(/\/$/, "")}`;
+  // GitHub Pages serves a file without an extension, such as LICENSE, as a download.
+  if (!posix.extname(repoPath)) return `${REPO}/blob/main/${repoPath}` + (hash ? "#" + hash : "");
   return relative(resolve(root, OUT_DIR), resolve(root, repoPath)).split("\\").join("/") + (hash ? "#" + hash : "");
 }
 
@@ -174,8 +225,11 @@ function imageSize(file){
 function inline(text, page, pages){
   const codes = [];
   let out = text.replace(/`([^`]+)`/g, (_, code) => `\u0000${codes.push(`<code>${esc(code)}</code>`) - 1}\u0000`);
+  // The text is escaped before links are found, so unescape each href before
+  // escaping it once for the attribute.
+  const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   out = esc(out)
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${attr(linkTarget(href, page, pages))}">${label}</a>`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${attr(linkTarget(unesc(href), page, pages))}">${label}</a>`)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*\s][^*]*?)\*/g, "<em>$1</em>");
   return out.replace(/\u0000(\d+)\u0000/g, (_, n) => codes[n]);
@@ -195,7 +249,12 @@ function figure(block, page, pages, kind, pad){
   const img = `<img src="${src}" width="${width}" height="${height}"${kind === "hero" ? "" : ' loading="lazy"'} alt="${attr(block.alt)}">`;
   const cls = kind === "hero" ? ' class="hero-figure"' : kind === "phone" ? ' class="phone-figure"' : file.endsWith(".svg") ? ' class="diagram"' : "";
   const lines = [`<figure${cls}>`];
+  const still = file.endsWith(".gif") ? file.replace(/\.gif$/, "-still.png") : null;
   if (kind === "hero") lines.push(`  <a class="hero-image" href="${src}">`, `    ${img}`, "  </a>");
+  else if (still && existsSync(resolve(root, still))) {
+    const stillSrc = attr(linkTarget(block.src.replace(/\.gif$/, "-still.png"), page, pages));
+    lines.push("  <picture>", `    <source srcset="${stillSrc}" media="(prefers-reduced-motion: reduce)">`, `    ${img}`, "  </picture>");
+  }
   else lines.push(`  ${img}`);
   if (block.caption) lines.push(`  <figcaption>${inline(block.caption, page, pages)}</figcaption>`);
   lines.push("</figure>");
@@ -228,7 +287,7 @@ function render(blocks, page, pages, pad){
   return blocks.map((block) => {
     switch (block.type) {
       case "p": return `${pad}<p>${inline(block.text, page, pages)}</p>`;
-      case "h3": return `${pad}<h3>${inline(block.text, page, pages)}</h3>`;
+      case "h3": return `${pad}<h3 id="${block.id}">${inline(block.text, page, pages)}</h3>`;
       case "ul": case "ol": return [`${pad}<${block.type}>`, ...block.items.map((t) => `${pad}  <li>${inline(t, page, pages)}</li>`), `${pad}</${block.type}>`].join("\n");
       case "code": return `${pad}<pre class="code-block"><code>${highlight(block.text, block.lang)}</code></pre>`;
       case "image": return figure(block, page, pages, "figure", pad);
@@ -277,12 +336,20 @@ function pageHtml(page, pages){
     `{ "@type": "ListItem", "position": 2, "name": "Documentation", "item": "${SITE}${OUT_DIR}/" }`];
   if (page.out !== "index.html") breadcrumb.push(`{ "@type": "ListItem", "position": 3, "name": "${page.nav}", "item": "${url}" }`);
   const json = (s) => JSON.stringify(s);
+  // Articles get TechArticle; reference pages such as the credits are plain WebPages.
+  const mainNode = m.schema === "WebPage" ? `{
+        "@type": "WebPage",
+        "@id": "${url}#webpage",
+        "name": ${json(page.h1)},` : `{
+        "@type": "TechArticle",
+        "@id": "${url}#article",
+        "headline": ${json(page.h1)},`;
   return `<!doctype html>
 <!-- Generated by tools/build-docs.mjs from ${page.src}. Edit the Markdown, not this file. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -312,20 +379,17 @@ function pageHtml(page, pages){
   {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "TechArticle",
-        "@id": "${url}#article",
-        "headline": ${json(page.h1)},
+      ${mainNode}
         "description": ${json(m.description)},
-        "url": "${url}",
-        "mainEntityOfPage": "${url}",
+        "url": "${url}",${m.schema === "WebPage" ? "" : `\n        "mainEntityOfPage": "${url}",`}
         "image": "${SITE}docs/i/leitmotif-javascript-live-spectrogram.png",
         "inLanguage": "en",
-        "datePublished": "${m.published || DATE}",
-        "dateModified": "${m.modified || DATE}",
-        "author": { "@type": "Person", "name": "iam0k", "url": "https://github.com/iam0k" },${m.proficiency ? `\n        "proficiencyLevel": ${json(m.proficiency)},` : ""}
+        "datePublished": "${m.published}",
+        "dateModified": "${m.modified}",
+        "author": { "@type": "Person", "@id": "${SITE}#author", "name": "iam0k", "url": "https://github.com/iam0k" },${m.proficiency ? `\n        "proficiencyLevel": ${json(m.proficiency)},` : ""}
         "about": { "@id": "${SITE}#application" },
-        "isPartOf": { "@id": "${SITE}#website" }
+        "isPartOf": { "@id": "${SITE}#website" },
+        "breadcrumb": { "@id": "${url}#breadcrumb" }
       },
       {
         "@type": "BreadcrumbList",
@@ -368,11 +432,11 @@ function pageHtml(page, pages){
   <div class="site-width docs-layout">
     <aside class="sidebar">
       <nav aria-labelledby="contents-title">
-        <h2 id="contents-title">On this page</h2>
+        <p class="sidebar-title" id="contents-title">On this page</p>
 ${page.sections.map((s) => `        <a href="#${s.id}">${esc(s.label)}</a>`).join("\n")}
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
-        <h2 id="guides-title">Documentation</h2>
+        <p class="sidebar-title" id="guides-title">Documentation</p>
 ${pages.map((p) => `        <a href="${p.out}"${p === page ? ' aria-current="page"' : ""}>${p.nav}</a>`).join("\n")}
       </nav>
     </aside>
@@ -386,7 +450,7 @@ ${article}
   </div>
   <footer class="site-footer site-width">
     <div class="footer-row">
-      <p class="footer-credit"><strong>Leitmotif</strong> <span aria-hidden="true">·</span> An open-source project</p>
+      <p class="footer-credit"><strong>Leitmotif</strong> is an open-source code sonification tool that turns source code into music in your browser.</p>
       <div class="footer-actions">
         <a class="footer-action" href="../../index.html" title="Try the Leitmotif demo.">Demo</a>
         <button class="footer-action" id="sharePage" type="button" title="Share a link to this page.">
@@ -411,16 +475,33 @@ ${article}
 }
 
 /* ---------- main ---------- */
+// The app page has no Markdown source, so its sitemap entry carries no date.
+function sitemapXml(pages){
+  const entry = (loc, lastmod) => ["  <url>", `    <loc>${loc}</loc>`, ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []), "  </url>"];
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entry(SITE),
+    ...pages.flatMap((p) => entry(SITE + OUT_DIR + "/" + (p.out === "index.html" ? "" : p.out), p.meta.modified)),
+    "</urlset>",
+    "",
+  ].join("\n");
+}
+
 const check = process.argv.includes("--check");
 const pages = PAGES.map(parse);
+const outputs = [
+  ...pages.map((page) => [`${OUT_DIR}/${page.out}`, pageHtml(page, pages)]),
+  ["sitemap.xml", sitemapXml(pages)],
+];
 const stale = [];
-for (const page of pages) {
-  const file = resolve(root, OUT_DIR, page.out), html = pageHtml(page, pages);
+for (const [name, content] of outputs) {
+  const file = resolve(root, name);
   let current = null;
   try { current = readFileSync(file, "utf8").replace(/\r\n/g, "\n"); } catch {}
-  if (current === html) continue;
-  if (check) stale.push(`${OUT_DIR}/${page.out}`);
-  else { writeFileSync(file, html); console.log(`wrote ${OUT_DIR}/${page.out}`); }
+  if (current === content) continue;
+  if (check) stale.push(name);
+  else { writeFileSync(file, content); console.log(`wrote ${name}`); }
 }
 if (stale.length) {
   console.error("Out of date; run node tools/build-docs.mjs:\n  " + stale.join("\n  "));

@@ -5,11 +5,13 @@ description: See how Leitmotif maps code tokens to instruments, repeats notes wi
 og-description: See how Leitmotif maps code tokens to instruments, gives repeated identifiers stable notes, and chooses chords from the melody.
 twitter-description: Learn how code tokens become instruments, repeated identifiers become stable notes, and melodies shape chords.
 proficiency: Expert
+published: 2026-11-30
+modified: 2026-11-30
 -->
 
 # Code sonification in Leitmotif: How tokens become music
 
-Code sonification turns source text into sound. Leitmotif reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.
+Code sonification turns source text into sound. Leitmotif, an open-source code sonification tool for the browser, reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.
 
 <!-- section: token-map | Token-to-sound map -->
 ## What sound does each token make?
@@ -28,13 +30,13 @@ One score step equals one eighth note, and a bar contains eight steps. Each even
 | Number | Marimba | 0.5 |
 | Comment | Bell | 2 |
 | Bracket, brace, parenthesis, or semicolon | Hi-hat | 0.5 |
-| Operator such as `+=` or `.` | Short percussion accent | 0 |
+| Operator such as `+=` or `.` | Short percussion accent, up to four on one step | 0 |
 | Line break | Rest | 0.5, or 1 on a blank line |
 | Spaces, commas, and other unmatched text | None | 0 |
 
 Some words are keywords in one language and ordinary names in another, such as `data`, `event`, `get`, `set`, `select`, `print`, and `type`. Leitmotif treats them as keywords only when another word, a string, `{`, or `;` follows. So `get;` in a C# property plays bass, while `data.status` and `print(x)` play as a name and a call.
 
-Piano gives these roles to grand piano samples. A name plays a right-hand note. A call plays a short two-note reply. An operator adds an accent with zero advance. The next event starts at the same step.
+Piano gives these roles to grand piano samples. A name plays a right-hand note. A call plays a short two-note reply. An operator adds an accent with zero advance. The next event starts at the same step. Operators that pile up on one step stop adding sound after the fourth, so a long run of symbols can't overload the mix.
 
 <!-- section: pitch | Repeatable pitches -->
 ## Why do repeated names return to the same note?
@@ -79,14 +81,17 @@ The clip uses a three-line snippet. The curve links one `total` note to the next
 <!-- section: chords | Chord choice -->
 ## How does Leitmotif choose chords?
 
-The engine checks which candidate chords contain the bar’s lead and call notes. It gives the first melody note more weight. It favors the previous chord a little, then penalizes a chord that has lasted two bars. Ambient plays a pad and bass drone at the start of the bar. Piano plays bass notes and rolled chords twice per bar.
+The engine checks which candidate chords contain the notes that the bar’s names and function calls play. It gives the first melody note more weight. It favors the previous chord a little, then penalizes a chord that has lasted two bars. Ambient plays a pad and bass drone at the start of the bar. Piano plays bass notes and rolled chords twice per bar.
 
-<!-- section: source | Source text and written scores -->
+<!-- section: source | Source text -->
 ## Does Leitmotif run the code?
 
-Leitmotif reads source text and never executes the snippet. The regex tokenizer uses patterns common in C-like languages and Python. It treats `#` as a comment marker, even in a JavaScript private field.
+Leitmotif reads source text and never executes the snippet. The regex tokenizer uses patterns common in C-like languages and Python. It treats `#` as a comment marker, even in a JavaScript private field. C# verbatim strings such as `@"C:\temp\"` follow C# rules: a backslash is literal, and `""` stands for a quote.
 
-Jingle Bells uses a literal Python score table. Each row gives a bass MIDI note, a melody MIDI note, and a duration in sixteenth notes. A zero melody value marks a rest. Jingle Bells supports both styles at 132 BPM. If the table fails validation, Leitmotif uses the normal token score.
+<!-- section: written-scores | Written scores -->
+## How does a written score play?
+
+Jingle Bells uses a literal Python score table. Each row gives a bass MIDI note, a melody MIDI note, and a duration in sixteenth notes. A zero melody value marks a rest. Jingle Bells supports both styles at 132 BPM. Every row except the last needs a trailing comma, as in Python. If the table fails validation, Leitmotif uses the normal token score.
 
 <!-- read-next -->
 - [Web Audio architecture](architecture.md): Follow the score through playback and export.

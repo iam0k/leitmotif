@@ -1,6 +1,6 @@
 # Leitmotif — Hear Your Code
 
-Paste a snippet and press **Play**. Leitmotif turns your code into music in the browser. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style produces the same notes and rhythm.
+Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style produces the same notes and rhythm.
 
 **Live demo coming soon.**
 
@@ -34,7 +34,7 @@ total = total + 5;
 
 Leitmotif uses plain HTML, CSS, JavaScript, and the Web Audio API. Its regular-expression tokenizer turns source text into a score that the browser can play or render offline.
 
-- **Repeatable motifs.** A 32-bit FNV-1a hash gives each identifier a repeatable pitch at a given scale and nesting depth. Braces and indentation determine depth, while blank lines add rests.
+- **Repeatable motifs.** A 32-bit FNV-1a hash gives each identifier a repeatable pitch at a given scale and nesting depth. Braces and indentation determine depth. Every line break adds a short rest, and a blank line adds a longer one.
 - **Harmony shaped by the melody.** Each bar’s melody helps select a chord. Ambient uses that harmony for a synth pad and bass drone, while Piano uses bass notes and rolled chords played on a sampled grand piano.
 - **Audio and visuals in sync.** A lookahead scheduler queues sound on the Web Audio clock. The editor highlights the tokens as they play, and the piano roll marks recurring names so you can see where a motif returns.
 - **One playback engine for listening and export.** Live playback and offline WAV rendering share the instruments and effects. **Save WAV** renders the score and its effects tail as 44.1 kHz, 16-bit stereo audio.
@@ -44,15 +44,15 @@ Leitmotif uses plain HTML, CSS, JavaScript, and the Web Audio API. Its regular-e
 - Switch between **Spectrogram**, **Piano Roll**, and **Notes** during playback. **Meet the little code orchestra** shows which instruments are used in the current arrangement.
 - Paste or type in the same editor that highlights the code during playback. **Undo** restores cleared code, and **Back to my code** restores your draft after you try a built-in example.
 - Use **Tab** and **Shift+Tab** to move through controls and the editor, and arrow keys to navigate the style menu. Controls have accessible names and visible keyboard focus.
-- Choose a light or dark theme or follow your system preference. The holiday snowfall stays still when reduced motion is enabled.
+- Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snowfall stays still when reduced motion is enabled.
 
 ## Privacy and security
 
-Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this.
+Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this: it allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request.
 
 ## Current limits
 
-The tokenizer is designed around common C-like and Python syntax and uses heuristics to classify tokens. The editor accepts up to 64,000 UTF-16 code units, and playback is capped at 4,000 score events; longer snippets play their beginning and show a notice. WAV export requires a complete score of five minutes or less.
+The tokenizer is designed around common C-like and Python syntax and uses heuristics to classify tokens. The editor accepts up to 64,000 UTF-16 code units, and playback is capped at 4,000 notes and rests; a longer score plays its beginning and shows a notice. WAV export requires a complete score of five minutes or less.
 
 ## Project structure
 
@@ -61,8 +61,9 @@ index.html    Browser entry point
 styles/       Page styles and themes
 scripts/      Theme startup, playback engine, editor, and bundled Piano samples
 assets/       Artwork and self-hosted fonts
-tools/        Development utilities: the Piano sample bundler and font downloader
-docs/         Case study, architecture, sonification, and development guides
+tools/        Development utilities: the Piano sample bundler, font downloader,
+              docs generator, and social-card template
+docs/         Overview, case study, architecture, sonification, and development guides
 docs/site/    Styled HTML guides generated from docs/*.md by tools/build-docs.mjs
 ```
 

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -12,12 +12,12 @@
   <link rel="icon" href="../../assets/icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
   <meta name="description" content="Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, and export a stereo WAV.">
-  <title>Code Sonification Guide: Hear Your Code | Leitmotif</title>
+  <title>Get Started: Hear Your Code as Music | Leitmotif</title>
   <link rel="canonical" href="https://iam0k.github.io/leitmotif/docs/site/">
   <meta property="og:site_name" content="Leitmotif">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Code Sonification Guide: Hear Your Code | Leitmotif">
+  <meta property="og:title" content="Get Started: Hear Your Code as Music | Leitmotif">
   <meta property="og:description" content="Get started with Leitmotif, a browser tool that turns source code into music with live visualizations and WAV export.">
   <meta property="og:url" content="https://iam0k.github.io/leitmotif/docs/site/">
   <meta property="og:image" content="https://iam0k.github.io/leitmotif/assets/social-card.png">
@@ -25,7 +25,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Leitmotif: Hear your code. A live spectrogram of a JavaScript snippet playing as music.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Code Sonification Guide: Hear Your Code | Leitmotif">
+  <meta name="twitter:title" content="Get Started: Hear Your Code as Music | Leitmotif">
   <meta name="twitter:description" content="Get started with Leitmotif and turn source code into music with live visualizations and WAV export.">
   <meta name="twitter:image" content="https://iam0k.github.io/leitmotif/assets/social-card.png">
   <meta name="twitter:image:alt" content="Leitmotif: Hear your code. A live spectrogram of a JavaScript snippet playing as music.">
@@ -44,10 +44,11 @@
         "inLanguage": "en",
         "datePublished": "2026-11-30",
         "dateModified": "2026-11-30",
-        "author": { "@type": "Person", "name": "iam0k", "url": "https://github.com/iam0k" },
+        "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Beginner",
         "about": { "@id": "https://iam0k.github.io/leitmotif/#application" },
-        "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" }
+        "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" },
+        "breadcrumb": { "@id": "https://iam0k.github.io/leitmotif/docs/site/#breadcrumb" }
       },
       {
         "@type": "BreadcrumbList",
@@ -62,6 +63,7 @@
   </script>
   <script src="../../scripts/theme-init.js"></script>
   <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../styles/fonts.css">
   <link rel="stylesheet" href="docs.css">
   <link rel="stylesheet" href="../../styles/site-footer.css">
@@ -90,7 +92,7 @@
   <div class="site-width docs-layout">
     <aside class="sidebar">
       <nav aria-labelledby="contents-title">
-        <h2 id="contents-title">On this page</h2>
+        <p class="sidebar-title" id="contents-title">On this page</p>
         <a href="#quick-start">Quick start</a>
         <a href="#examples">Examples to try</a>
         <a href="#sound">How code becomes music</a>
@@ -99,7 +101,7 @@
         <a href="#license-and-credits">License and credits</a>
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
-        <h2 id="guides-title">Documentation</h2>
+        <p class="sidebar-title" id="guides-title">Documentation</p>
         <a href="index.html" aria-current="page">Overview</a>
         <a href="case-study.html">Case study</a>
         <a href="architecture.html">Architecture</a>
@@ -114,7 +116,7 @@
         <header class="article-header">
           <p class="kicker">Overview</p>
           <h1>Hear your code with Leitmotif</h1>
-          <p class="lede">Paste a code snippet and press <strong>Play</strong>. Repeated names bring back notes, control flow adds rhythm, and deeper blocks raise the melody.</p>
+          <p class="lede">Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a code snippet and press <strong>Play</strong>. Repeated names bring back notes, control flow adds rhythm, and deeper blocks raise the melody.</p>
         </header>
 
         <section id="quick-start">
@@ -124,7 +126,7 @@
             <li>Choose the <strong>JavaScript</strong> retry example or paste your own code.</li>
             <li>Choose <strong>Ambient</strong> for layered synths or <strong>Piano</strong> for a sampled grand piano. Press <strong>Play</strong>.</li>
           </ol>
-          <p>Switch to <strong>Piano Roll</strong> to see recurring names return as notes. You can open the app directly from a complete checkout. On iPhone, turn off Silent mode if you hear no sound.</p>
+          <p>Switch to <strong>Piano Roll</strong> to see recurring names return as notes. You can also open <code>index.html</code> straight from a downloaded copy of the repository. On iPhone, turn off Silent mode if you hear no sound.</p>
           <p>Try the <a href="case-study.html#demo">variable rename experiment</a> to hear how one edit changes the pitch.</p>
         </section>
 
@@ -139,7 +141,7 @@
 
         <section id="sound">
           <h2>How does Leitmotif turn code into music?</h2>
-          <p>A regular-expression tokenizer turns source text into score events. A 32-bit FNV-1a hash gives each identifier a repeatable pitch at a given scale and depth. The melody helps select a chord for each bar. The same snippet and style produce the same notes and rhythm.</p>
+          <p>A regular-expression tokenizer turns source text into a score of notes and rests. A 32-bit FNV-1a hash gives each identifier a repeatable pitch at a given scale and depth. The melody helps select a chord for each bar. The same snippet and style produce the same notes and rhythm.</p>
           <p>Live playback and offline export use the same Web Audio instruments and effects. <strong>Save WAV</strong> writes a 44.1 kHz, 16-bit stereo file with the effects tail.</p>
           <div class="read-next">
             <a href="sonification.html"><strong>Code sonification</strong><span>See how tokens become pitches, chords, and rests.</span></a>
@@ -151,18 +153,18 @@
           <h2>What can I do during playback?</h2>
           <p>Switch among <strong>Spectrogram</strong>, <strong>Piano Roll</strong>, and <strong>Notes</strong>. The editor highlights active tokens. <strong>Meet the little code orchestra</strong> shows the instruments for the current arrangement.</p>
           <p><strong>Undo</strong> restores cleared code. <strong>Back to my code</strong> restores your draft after you try an example. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> to move through the controls. Use arrow keys in the style menu.</p>
-          <p>Leitmotif follows your system theme until you choose light or dark. The holiday snow stays still when you enable reduced motion.</p>
+          <p>Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snow stays still when you enable reduced motion.</p>
         </section>
 
         <section id="privacy-and-limits">
-          <h2>What happens to my code?</h2>
+          <h2>What happens to my code, and what are the limits?</h2>
           <p>Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The <strong>Share</strong> control sends the page address when you open the app over HTTP or HTTPS.</p>
-          <p>The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. Longer snippets play their first 4,000 score events and show a notice. WAV export requires a complete score of five minutes or less.</p>
+          <p>The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. A snippet with more than 4,000 notes and rests plays only the first 4,000 and shows a notice. WAV export requires a complete score of five minutes or less.</p>
         </section>
 
         <section id="license-and-credits">
           <h2>License and credits</h2>
-          <p>The Leitmotif application code is available under the <a href="../../LICENSE">MIT License</a>. Piano uses samples from Alexander Holm's <em>Salamander Grand Piano V3</em> under CC BY 3.0. See the <a href="third-party-notices.html">third-party notices</a> for sample and font credits.</p>
+          <p>The Leitmotif application code is available under the <a href="https://github.com/iam0k/leitmotif/blob/main/LICENSE">MIT License</a>. Piano uses samples from Alexander Holm's <em>Salamander Grand Piano V3</em> under CC BY 3.0. See the <a href="third-party-notices.html">third-party notices</a> for sample and font credits.</p>
         </section>
       </article>
       <footer class="article-footer"><a href="#guide">Back to top</a></footer>
@@ -170,7 +172,7 @@
   </div>
   <footer class="site-footer site-width">
     <div class="footer-row">
-      <p class="footer-credit"><strong>Leitmotif</strong> <span aria-hidden="true">·</span> An open-source project</p>
+      <p class="footer-credit"><strong>Leitmotif</strong> is an open-source code sonification tool that turns source code into music in your browser.</p>
       <div class="footer-actions">
         <a class="footer-action" href="../../index.html" title="Try the Leitmotif demo.">Demo</a>
         <button class="footer-action" id="sharePage" type="button" title="Share a link to this page.">

@@ -1,15 +1,17 @@
 <!-- docs-page
 kicker: Development
-title: Run and Test Leitmotif Locally | Development Guide
+title: Run and Test Leitmotif Locally | Leitmotif
 description: Set up Leitmotif locally, test the editor and Web Audio features, and regenerate the sampled Piano bank.
 og-description: Set up Leitmotif locally, test its editor and Web Audio features, and regenerate the sampled piano bank.
 twitter-description: Set up Leitmotif locally, test its editor and Web Audio features, and regenerate the sampled piano bank.
 proficiency: Expert
+published: 2026-11-30
+modified: 2026-11-30
 -->
 
 # Leitmotif development guide: Run and test the app locally
 
-Open [`index.html`](../index.html) from a complete checkout in Chrome or Edge 111+, Firefox 136+, or Safari 16.2+. Leitmotif runs as a static page, so no package installation or build step is required to play code or export WAV files.
+Leitmotif is an open-source, browser-based code sonification tool. Open [`index.html`](../index.html) from a cloned or downloaded copy of the repository in Chrome or Edge 111+, Firefox 136+, or Safari 16.2+. Leitmotif runs as a static page, so no package installation or build step is required to play code or export WAV files.
 
 <!-- section: local-http | Serve the app over HTTP -->
 ## How do I serve Leitmotif over HTTP?
@@ -36,20 +38,21 @@ Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative 
 | Self-hosted fonts | [tools/fetch-fonts.mjs](../tools/fetch-fonts.mjs), [styles/fonts.css](../styles/fonts.css) |
 | Holiday backdrop | [assets/jingle-bells-christmas.svg](../assets/jingle-bells-christmas.svg) |
 | Icons and social image | [assets/icons/](../assets/icons/), [tools/social-card.html](../tools/social-card.html) |
-| Documentation | Markdown in [docs/](.) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md); [tools/build-docs.mjs](../tools/build-docs.mjs) generates `docs/site/` |
+| Documentation | Markdown in [docs/](.) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md); [tools/build-docs.mjs](../tools/build-docs.mjs) generates `docs/site/` and `sitemap.xml` |
 
 <!-- section: verification | Browser checklist -->
 ## How do I verify a change?
 
 Use this manual checklist. The project has no automated test suite yet.
 
-1. Open `index.html` directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use.
+1. Open `index.html` directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use and that **Play** keeps keyboard focus while it loads.
 2. Try **Python · Twinkle** and **Jingle Bells**. Check that Jingle Bells plays the written tune in both Ambient and Piano.
 3. Paste a snippet, edit it, then press **Play**. Check that the active token follows the score and the editor unlocks after **Stop**.
 4. Try **Undo** after **Clear**. Switch between two examples and use **Back to my code** to restore your draft.
 5. Switch among **Spectrogram**, **Piano Roll**, and **Notes** during playback. Use **Save WAV** on a short snippet and play the file.
 6. Check both themes and a narrow mobile viewport. Use **Tab** and **Shift+Tab** through the controls and arrow keys in the style menu.
 7. Enable reduced motion, then play Jingle Bells. Check that the snow stays still.
+8. If you changed the docs, run `node tools/build-docs.mjs --check`.
 
 ### What should playback look like on mobile?
 
@@ -71,7 +74,7 @@ If you hear no sound, check the output volume and press **Play** again. On iPhon
 <!-- section: sample-bank | Regenerate the Piano bank -->
 ## How do I regenerate the Piano sample bank?
 
-Use a recent Node.js release with built-in `fetch`. The generator needs internet access. Run the command from the repository root.
+Use Node.js 18 or later, which has built-in `fetch`. The generator needs internet access. Run the command from the repository root.
 
 ```sh
 node tools/bundle-piano-samples.mjs
@@ -99,4 +102,4 @@ The Markdown files are the source of truth: [`docs/*.md`](.) and [`THIRD_PARTY_N
 node tools/build-docs.mjs
 ```
 
-Run `node tools/build-docs.mjs --check` to confirm the committed pages match the Markdown; it changes nothing and fails if a page is out of date. A comment block at the top of each Markdown file sets the page's kicker, title, and descriptions. Comments before headings, tables, and lists set section anchors, table labels, the case-study experiment, and the read-next links. GitHub hides these comments.
+Run `node tools/build-docs.mjs --check` to confirm the committed pages and `sitemap.xml` match the Markdown; it changes nothing and fails if a file is out of date. The build also fails on a broken link, a link to a missing heading, or an unclosed code fence. A comment block at the top of each Markdown file sets the page's kicker, title, descriptions, and dates; update `modified` when you change a page's content. Comments before headings, tables, and lists set section anchors, table labels, the case-study experiment, and the read-next links. GitHub hides these comments. For an animated GIF, add a still frame named `<name>-still.png` beside it; visitors who prefer reduced motion see the still frame instead.
