@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Set up Leitmotif locally, test the editor and Web Audio features, and regenerate the sampled Piano bank.">
   <title>Run and Test Leitmotif Locally | Development Guide</title>
@@ -55,9 +55,9 @@
   }
   </script>
   <script src="../../scripts/theme-init.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles/fonts.css">
   <link rel="stylesheet" href="docs.css">
   <link rel="stylesheet" href="../../styles/site-footer.css">
   <script src="docs-menu.js" defer></script>
@@ -90,6 +90,7 @@
         <a href="#file-map">Where to make changes</a>
         <a href="#verification">Browser checklist</a>
         <a href="#sample-bank">Regenerate the Piano bank</a>
+        <a href="#fonts">Update the fonts</a>
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
         <h2 id="guides-title">Documentation</h2>
@@ -114,7 +115,7 @@
           <h2>How do I serve Leitmotif over HTTP?</h2>
           <p>Open <a href="../../index.html">the app</a> directly for most work. To test <strong>Share</strong>, serve the project over HTTP. If you have Python 3, run this from the repository root.</p>
           <pre class="code-block"><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
-          <p>Open <code>http://127.0.0.1:8000/</code>. The local server keeps the page and its relative paths intact.</p>
+          <p>Open <code>http://127.0.0.1:8000/</code>. The local server keeps the page and its relative paths intact. Opened from disk, Chromium browsers block the local font files and show system fonts instead, so check typography over HTTP.</p>
         </section>
 
         <section id="file-map">
@@ -128,6 +129,7 @@
                 <tr><th scope="row">Token rules, voices, or interaction</th><td><a href="../../scripts/code-sound.js">scripts/code-sound.js</a></td></tr>
                 <tr><th scope="row">Theme choice before the first render</th><td><a href="../../scripts/theme-init.js">scripts/theme-init.js</a></td></tr>
                 <tr><th scope="row">Piano sample selection</th><td><a href="../../tools/bundle-piano-samples.mjs">tools/bundle-piano-samples.mjs</a></td></tr>
+                <tr><th scope="row">Self-hosted fonts</th><td><a href="../../tools/fetch-fonts.mjs">tools/fetch-fonts.mjs</a>, <a href="../../styles/fonts.css">styles/fonts.css</a></td></tr>
                 <tr><th scope="row">Holiday backdrop</th><td><a href="../../assets/jingle-bells-christmas.svg">assets/jingle-bells-christmas.svg</a></td></tr>
                 <tr><th scope="row">Styled docs and shared CSS</th><td><code>docs/site/</code></td></tr>
               </tbody>
@@ -170,6 +172,13 @@
           <pre class="code-block"><code>node tools/bundle-piano-samples.mjs</code></pre>
           <p>The tool downloads selected MP3s and writes <code>scripts/piano-samples.js</code>. Keep the bank in Git because the browser loads it directly. Review the output, then test Piano playback and WAV export.</p>
           <p>See the <a href="third-party-notices.html#piano-samples">third-party notices</a> for the sample credits.</p>
+        </section>
+
+        <section id="fonts">
+          <h2>How do I update the fonts?</h2>
+          <p>The site hosts Onest and JetBrains Mono itself. To download the current versions from Google Fonts, run this from the repository root.</p>
+          <pre class="code-block"><code>node tools/fetch-fonts.mjs</code></pre>
+          <p>The tool writes WOFF2 files and license texts to <code>assets/fonts/</code> and regenerates <code>styles/fonts.css</code>. Check the pages over HTTP afterward. If a file name changes, update the <code>preload</code> links on every page.</p>
         </section>
       </article>
       <footer class="article-footer"><a href="#guide">Back to top</a></footer>

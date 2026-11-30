@@ -48,7 +48,7 @@ Leitmotif uses plain HTML, CSS, JavaScript, and the Web Audio API. Its regular-e
 
 ## Privacy and security
 
-Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. A Content Security Policy limits scripts to the site itself and allows only Google Fonts from outside.
+Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this.
 
 ## Current limits
 
@@ -60,8 +60,8 @@ The tokenizer is designed around common C-like and Python syntax and uses heuris
 index.html    Browser entry point
 styles/       Page styles and themes
 scripts/      Theme startup, playback engine, editor, and bundled Piano samples
-assets/       Artwork used by the app
-tools/        Development utilities, including the Piano sample bundler
+assets/       Artwork and self-hosted fonts
+tools/        Development utilities: the Piano sample bundler and font downloader
 docs/         Case study, architecture, sonification, and development guides
 docs/site/    Standalone HTML guides linked from the app footer
 ```

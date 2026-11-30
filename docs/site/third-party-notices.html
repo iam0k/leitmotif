@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find the credits and license details for the Salamander Grand Piano V3 samples and the Onest and JetBrains Mono fonts used by Leitmotif.">
   <title>Third-Party Notices and Credits | Leitmotif</title>
@@ -54,9 +54,8 @@
   }
   </script>
   <script src="../../scripts/theme-init.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles/fonts.css">
   <link rel="stylesheet" href="docs.css">
   <link rel="stylesheet" href="../../styles/site-footer.css">
   <script src="docs-menu.js" defer></script>
@@ -86,7 +85,7 @@
       <nav aria-labelledby="contents-title">
         <h2 id="contents-title">On this page</h2>
         <a href="#piano-samples">Piano samples</a>
-        <a href="#google-fonts">Google Fonts</a>
+        <a href="#fonts">Fonts</a>
         <a href="#application-license">Application code</a>
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
@@ -105,7 +104,7 @@
         <header class="article-header">
           <p class="kicker">Credits</p>
           <h1>Third-party notices</h1>
-          <p class="lede">Leitmotif bundles piano samples and loads two typefaces from Google Fonts. These credits cover the samples and fonts.</p>
+          <p class="lede">Leitmotif bundles piano samples and two typefaces. These credits cover the samples and fonts.</p>
         </header>
 
         <section id="piano-samples">
@@ -119,12 +118,12 @@
           </ul>
         </section>
 
-        <section id="google-fonts">
+        <section id="fonts">
           <h2>Onest and JetBrains Mono</h2>
-          <p>The browser requests both typefaces from Google Fonts. Both families use the SIL Open Font License 1.1.</p>
+          <p>Leitmotif hosts both variable fonts itself, as WOFF2 files downloaded from Google Fonts, so your browser never contacts Google. Both families use the SIL Open Font License 1.1, and the license texts ship next to the fonts.</p>
           <ul>
-            <li><a href="https://github.com/google/fonts/blob/main/ofl/onest/OFL.txt">Onest license</a></li>
-            <li><a href="https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt">JetBrains Mono license</a></li>
+            <li><a href="../../assets/fonts/onest-OFL.txt">Onest license</a></li>
+            <li><a href="../../assets/fonts/jetbrains-mono-OFL.txt">JetBrains Mono license</a></li>
           </ul>
         </section>
 

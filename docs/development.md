@@ -10,7 +10,7 @@ For most work, open the file directly. To test **Share**, serve the project over
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative paths intact.
+Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative paths intact. Opened from disk, Chromium browsers block the local font files and show system fonts instead, so check typography over HTTP.
 
 ## Where should I make changes?
 
@@ -21,6 +21,7 @@ Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative 
 | Token rules, score data, voices, or interaction | [scripts/code-sound.js](../scripts/code-sound.js) |
 | Theme choice before the first render | [scripts/theme-init.js](../scripts/theme-init.js) |
 | Piano sample selection | [tools/bundle-piano-samples.mjs](../tools/bundle-piano-samples.mjs) |
+| Self-hosted fonts | [tools/fetch-fonts.mjs](../tools/fetch-fonts.mjs), [styles/fonts.css](../styles/fonts.css) |
 | Holiday backdrop | [assets/jingle-bells-christmas.svg](../assets/jingle-bells-christmas.svg) |
 
 ## How do I verify a change?
@@ -61,3 +62,13 @@ node tools/bundle-piano-samples.mjs
 ```
 
 The tool downloads selected MP3 files and writes [`scripts/piano-samples.js`](../scripts/piano-samples.js). Keep the sample bank in the repository; the browser loads the script directly. After changing a sample, review the output and test both Piano playback and Piano WAV export. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample credits.
+
+## How do I update the fonts?
+
+The site hosts Onest and JetBrains Mono itself. To download the current versions from Google Fonts, run this from the repository root:
+
+```sh
+node tools/fetch-fonts.mjs
+```
+
+The tool writes WOFF2 files and license texts to `assets/fonts/` and regenerates [`styles/fonts.css`](../styles/fonts.css). Check the pages over HTTP afterward. If a file name changes, update the `preload` links on every page.
