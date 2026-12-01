@@ -61,4 +61,4 @@ The tokenizer uses patterns common in C-like languages and Python. The editor ac
 <!-- section: license-and-credits | License and credits -->
 ## License and credits
 
-The Leitmotif application code is available under the [MIT License](../LICENSE). Piano uses samples from Alexander Holm's *Salamander Grand Piano V3* under CC BY 3.0. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample and font credits.
+The Leitmotif application code is available under the [MIT License](../LICENSE), and this documentation is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Piano uses samples from Alexander Holm's *Salamander Grand Piano V3* under CC BY 3.0. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample and font credits.

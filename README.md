@@ -40,6 +40,6 @@ Open **Documentation** in the app footer for the styled guides. They are generat
 
 ## License and credits
 
-The Leitmotif application code is available under the [MIT License](LICENSE).
+The Leitmotif application code is available under the [MIT License](LICENSE). This README and the documentation text and images in `docs/` are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the docs site's own code, `docs/site/docs.css` and `docs/site/docs-menu.js`, stays under MIT.
 
 Piano uses samples from Alexander Holm’s *Salamander Grand Piano V3* under CC BY 3.0. See the [third-party notices](THIRD_PARTY_NOTICES.md) for sample and font credits.
