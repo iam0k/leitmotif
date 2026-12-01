@@ -18,7 +18,9 @@ Leitmotif is an open-source code sonification tool that runs in the browser. Thi
 <!-- section: challenge | The design challenge -->
 ## What makes code sonification hard?
 
-The music needs enough structure to sound coherent and enough detail for a listener to hear the effect of a code edit. Leitmotif gives identifiers repeatable notes and uses those notes to choose chords. Braces and indentation move deeper blocks into a higher register.
+The music needs enough structure to sound coherent and enough detail for a listener to hear the effect of a code edit. The same code must always produce the same music, or a listener can't tell an edit from chance. Leitmotif gives identifiers repeatable notes and uses those notes to choose chords. Braces and indentation move deeper blocks into a higher register.
+
+The tool also had practical goals: open in a modern browser without setup, load quickly, keep pasted code private, export what it plays, and work with a keyboard and a screen reader.
 
 <!-- table: Code sonification design trade-offs; stack -->
 | Design choice | Listener benefit | Trade-off |
@@ -58,18 +60,19 @@ Leitmotif bundles 15 Piano samples in an approximately 1.26 MB script. This make
 <!-- section: results | Results -->
 ## What does Leitmotif deliver?
 
-Leitmotif meets the goals set in the design challenge. Its music repeats exactly, responds to a single edit, and runs in any supported browser without sending code anywhere.
+Leitmotif meets each goal from the design challenge. The table pairs every goal with the result that shows it.
 
 <!-- table: Leitmotif results; stack -->
 | Goal | Result |
 | --- | --- |
+| Coherent music | Every note in a code score comes from the style’s scale, and each bar’s chord follows the notes its melody plays. |
 | Repeatable music | The same snippet in the same style plays the same notes and rhythm every time. |
 | An edit you can hear | Renaming `total` to `count` moves the repeated note from G5 to B4. Both notes still start at steps 0 and 2.5. |
-| Private by design | The page makes no requests to other servers. Code is never executed, uploaded, or saved. |
-| Light first load | About 150 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano. |
 | No setup | No installation or build step. `index.html` also opens straight from a downloaded copy. |
+| Fast first load | About 150 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano. |
+| Private by design | The page makes no requests to other servers. Code is never executed, uploaded, or saved. |
 | Audio export | **Save WAV** writes 44.1 kHz, 16-bit stereo audio for scores up to five minutes long. |
-| Accessible playback | All controls work from the keyboard. Screen readers announce status messages, and the snow animation stays still for visitors who prefer reduced motion. |
+| Keyboard and screen reader support | All controls work from the keyboard. Screen readers announce status messages, and the snow animation stays still for visitors who prefer reduced motion. |
 
 These results describe the product itself. Leitmotif collects no usage data, so they don't measure its audience.
 
