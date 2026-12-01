@@ -79,7 +79,7 @@ These results describe the product itself. Leitmotif collects no usage data, so 
 <!-- section: next | What comes next -->
 ## What comes next?
 
-The project roadmap begins with a Vite and TypeScript refactor followed by automated score tests. Those changes would make it easier to verify that future work preserves the sound.
+Automated tests already guard the sound. Every built-in example has a stored snapshot of its notes, chords, and full Web Audio output, and any change to them fails the build unless it is intended. Next on the roadmap is a Vite and TypeScript refactor, which must pass those tests without changing a single snapshot.
 
 <!-- read-next -->
 - [Web Audio architecture](architecture.md): Follow the score through live playback and export.

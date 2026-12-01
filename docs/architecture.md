@@ -30,7 +30,7 @@ The live audio engine supplies spectrogram data. The scheduler sends token and n
 | Editor and visuals | `refreshEditor()`, `light()`, `frame()` | Color tokens with highlight ranges, highlight the active token, and draw the current view. |
 | Export | `renderScore()`, `encodeWav()` | Render the score and effects tail. Encode 44.1 kHz, 16-bit stereo PCM. |
 
-The [browser app script](../scripts/code-sound.js) hosts the score, audio engine, and user interface code. The [sonification guide](sonification.md) explains the event format and pitch rules.
+The [core script](../scripts/core.js) hosts the tokenizer, score builder, harmony, and audio engine. It touches no page elements, so the [automated tests](development.md#how-do-i-run-the-tests) run it in Node. The [page script](../scripts/code-sound.js) hosts the editor, transport, visualizers, and WAV export. The [sonification guide](sonification.md) explains the event format and pitch rules.
 
 <!-- section: sync | Live playback and visuals -->
 ## How does live playback stay in sync?

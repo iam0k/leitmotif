@@ -1,5 +1,7 @@
 # Leitmotif — Hear Your Code
 
+[![Checks](https://github.com/iam0k/leitmotif/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/iam0k/leitmotif/actions/workflows/checks.yml)
+
 Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style always plays the same notes and rhythm.
 
 **[Try Leitmotif in your browser](https://iam0k.github.io/leitmotif/)** · [Read the documentation](https://iam0k.github.io/leitmotif/docs/site/)
@@ -17,6 +19,8 @@ Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-i
 ## How it works
 
 A regular-expression tokenizer turns source text into a score. Each identifier gets a repeatable note, the melody picks the chords, and a Web Audio engine plays the score live or renders it to a stereo WAV file. The app is plain HTML, CSS, and JavaScript with no libraries.
+
+Run `node --test` with Node.js 22 to check the engine. Golden-master tests replay every built-in example through a recording `AudioContext` stub and compare its notes, chords, and audio calls with stored snapshots, so a refactor can't change the sound unnoticed. The [development guide](docs/development.md#how-do-i-run-the-tests) explains the suite.
 
 ## Privacy and security
 
