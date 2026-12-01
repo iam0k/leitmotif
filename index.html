@@ -126,13 +126,13 @@
 
   <div class="roll-wrap">
     <div class="visualizer-toolbar" role="group" aria-label="Music visualization">
-      <span class="visualizer-label" id="visualizationLabel" aria-hidden="true">Spectrogram</span>
-      <button class="visualizer-toggle" data-visualization="spectrogram" type="button" aria-label="Spectrogram" aria-pressed="true" aria-controls="roll" title="See how sound frequencies change over time.">
+      <span class="visualizer-label" id="visualizationLabel" aria-hidden="true">Piano Roll</span>
+      <button class="visualizer-toggle" data-visualization="spectrogram" type="button" aria-label="Spectrogram" aria-pressed="false" aria-controls="roll" title="See how sound frequencies change over time.">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M4 8h2m3 2h3m3-4h5M4 14h5m3 1h3m3-3h2M4 18h9m3-1h4"/>
         </svg>
       </button>
-      <button class="visualizer-toggle" data-visualization="piano-roll" type="button" aria-label="Piano Roll" aria-pressed="false" aria-controls="roll" title="See the pitch and duration of each note.">
+      <button class="visualizer-toggle" data-visualization="piano-roll" type="button" aria-label="Piano Roll" aria-pressed="true" aria-controls="roll" title="See the pitch and duration of each note.">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M4 6h9M10 12h10M4 18h12"/>
         </svg>
@@ -144,7 +144,7 @@
         </svg>
       </button>
     </div>
-    <canvas id="roll" data-view="spectrogram" role="img" aria-label="Live spectrogram"></canvas>
+    <canvas id="roll" data-view="piano-roll" role="img" aria-label="Piano Roll"></canvas>
     <p class="roll-empty" id="rollEmpty">Your code’s little melody will appear here.</p>
     <p class="roll-cue" id="rollCue" aria-hidden="true" hidden></p>
   </div>
@@ -192,7 +192,7 @@
         <h2>What are you working on?</h2>
         <div class="samples">
           <span class="samples-label">Not sure where to start? Try one:</span>
-          <button class="chip" type="button" data-sample="cs" title="Load a click counter written in C#.">C#</button>
+          <button class="chip" type="button" data-sample="cs" title="Load a short counter written in C#.">C#</button>
           <button class="chip" type="button" data-sample="js" title="Load a retry example written in JavaScript.">JavaScript</button>
           <button class="chip" type="button" data-sample="twinkle" data-style="piano" title="Load Twinkle, Twinkle, Little Star for Piano.">Python · Twinkle</button>
           <button class="chip" type="button" data-sample="jingle" data-style="ambient" title="Load Jingle Bells with sleigh bells and falling snow.">Jingle Bells</button>
@@ -262,6 +262,12 @@
       </button>
       <a class="footer-action" href="https://github.com/iam0k/leitmotif" target="_blank" rel="noopener noreferrer" title="View Leitmotif on GitHub (opens in a new tab).">
         GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M13 5h6v6m0-6-9 9m0-8H5v13h13v-5"/>
+        </svg>
+      </a>
+      <a class="footer-action" href="https://www.linkedin.com/in/bogdan-kharchenko-8b64b9122" target="_blank" rel="noopener noreferrer" title="Bogdan Kharchenko on LinkedIn (opens in a new tab).">
+        LinkedIn
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M13 5h6v6m0-6-9 9m0-8H5v13h13v-5"/>
         </svg>

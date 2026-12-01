@@ -20,14 +20,14 @@ Leitmotif is a free, open-source web app that turns source code into music. Past
 2. Choose the **JavaScript** retry example or paste your own code.
 3. Choose **Ambient** for layered synths or **Piano** for a sampled grand piano. Press **Play**.
 
-Switch to **Piano Roll** to see recurring names return as notes. You can also open `index.html` straight from a downloaded copy of the repository. On iPhone, turn off Silent mode if you hear no sound.
+Watch the **Piano Roll** to see recurring names return as notes. You can also open `index.html` straight from a downloaded copy of the repository. On iPhone, turn off Silent mode if you hear no sound.
 
 Try the [variable rename experiment](case-study.md#what-can-you-try-in-under-a-minute) to hear how one edit changes the pitch.
 
 <!-- section: examples | Examples to try -->
 ## Which examples can I try?
 
-- **C#** and **JavaScript** turn a click counter and a retry routine into music.
+- **C#** opens first: a short counter whose `count` note keeps coming back. **JavaScript** turns a retry routine into music.
 - **Python · Twinkle** opens in Piano. Run the snippet separately in Python 3 to print an ABC score for *Twinkle, Twinkle, Little Star*.
 - **Jingle Bells** uses a written score and adds sleigh bells and a snowy backdrop. Run the snippet separately in Python 3 to print the score as CSV.
 
@@ -45,7 +45,7 @@ Leitmotif reads your code as text and turns each piece into a note, a beat, or a
 <!-- section: editor | Editor and playback -->
 ## What can I do during playback?
 
-Switch among **Spectrogram**, **Piano Roll**, and **Notes**. The editor highlights active tokens. **Meet the little code orchestra** shows the instruments for the current arrangement.
+The visualizer opens on **Piano Roll**. Switch among **Spectrogram**, **Piano Roll**, and **Notes** at any time. The editor highlights active tokens. **Meet the little code orchestra** shows the instruments for the current arrangement.
 
 **Undo** restores cleared code. **Back to my code** restores your draft after you try an example. Use **Tab** and **Shift+Tab** to move through the controls. Use arrow keys in the style menu. The [accessibility statement](accessibility.md) covers keyboard, screen reader, and reduced-motion support.
 
