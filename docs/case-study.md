@@ -55,6 +55,24 @@ The browser uses one Web Audio engine for live playback and WAV export, keeping 
 
 Leitmotif bundles 15 Piano samples in an approximately 1.26 MB script. This makes Piano available when you open `index.html` directly. The app adds the script the first time you choose, play, or export in Piano, so Ambient never downloads it. The browser decodes the samples once, before the first Piano note.
 
+<!-- section: results | Results -->
+## What does Leitmotif deliver?
+
+Leitmotif meets the goals set in the design challenge. Its music repeats exactly, responds to a single edit, and runs in any supported browser without sending code anywhere.
+
+<!-- table: Leitmotif results; stack -->
+| Goal | Result |
+| --- | --- |
+| Repeatable music | The same snippet in the same style plays the same notes and rhythm every time. |
+| An edit you can hear | Renaming `total` to `count` moves the repeated note from G5 to B4. Both notes still start at steps 0 and 2.5. |
+| Private by design | The page makes no requests to other servers. Code is never executed, uploaded, or saved. |
+| Light first load | About 150 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano. |
+| No setup | No installation or build step. `index.html` also opens straight from a downloaded copy. |
+| Audio export | **Save WAV** writes 44.1 kHz, 16-bit stereo audio for scores up to five minutes long. |
+| Accessible playback | All controls work from the keyboard. Screen readers announce status messages, and the snow animation stays still for visitors who prefer reduced motion. |
+
+These results describe the product itself. Leitmotif collects no usage data, so they don't measure its audience.
+
 <!-- section: next | What comes next -->
 ## What comes next?
 

@@ -97,6 +97,7 @@
         <a href="#challenge">The design challenge</a>
         <a href="#demo">Try it in under a minute</a>
         <a href="#engine">One Web Audio engine</a>
+        <a href="#results">Results</a>
         <a href="#next">What comes next</a>
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
@@ -179,6 +180,47 @@
             <figcaption>Live playback and export share the same score and instrument code.</figcaption>
           </figure>
           <p>Leitmotif bundles 15 Piano samples in an approximately 1.26 MB script. This makes Piano available when you open <code>index.html</code> directly. The app adds the script the first time you choose, play, or export in Piano, so Ambient never downloads it. The browser decodes the samples once, before the first Piano note.</p>
+        </section>
+
+        <section id="results">
+          <h2>What does Leitmotif deliver?</h2>
+          <p>Leitmotif meets the goals set in the design challenge. Its music repeats exactly, responds to a single edit, and runs in any supported browser without sending code anywhere.</p>
+          <div class="table-frame">
+            <table class="table-stack" role="table" aria-label="Leitmotif results">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Goal</th><th scope="col" role="columnheader">Result</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <th scope="row" role="rowheader">Repeatable music</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>The same snippet in the same style plays the same notes and rhythm every time.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">An edit you can hear</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>Renaming <code>total</code> to <code>count</code> moves the repeated note from G5 to B4. Both notes still start at steps 0 and 2.5.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Private by design</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>The page makes no requests to other servers. Code is never executed, uploaded, or saved.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Light first load</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>About 150 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">No setup</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>No installation or build step. <code>index.html</code> also opens straight from a downloaded copy.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Audio export</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span><strong>Save WAV</strong> writes 44.1 kHz, 16-bit stereo audio for scores up to five minutes long.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Accessible playback</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>All controls work from the keyboard. Screen readers announce status messages, and the snow animation stays still for visitors who prefer reduced motion.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>These results describe the product itself. Leitmotif collects no usage data, so they don't measure its audience.</p>
         </section>
 
         <section id="next">
