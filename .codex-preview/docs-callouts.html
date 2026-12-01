@@ -1,0 +1,84 @@
+<div id="leitmotif-callout-preview" class="viz-dotted-background">
+  <div class="docs-preview" aria-label="Leitmotif documentation callouts">
+    <div class="docs-callout docs-callout--note" role="note">
+      <span class="docs-callout-mark" aria-hidden="true">&#9834;</span>
+      <div class="docs-callout-copy">
+        <strong class="docs-callout-label">Note</strong>
+        <p>The same snippet in the same style always plays the same notes and rhythm.</p>
+      </div>
+    </div>
+    <div class="docs-callout docs-callout--tip" role="note">
+      <span class="docs-callout-mark" aria-hidden="true">&#9835;</span>
+      <div class="docs-callout-copy">
+        <strong class="docs-callout-label">Tip</strong>
+        <p>On iPhone, turn off Silent mode if you hear no sound.</p>
+      </div>
+    </div>
+    <div class="docs-callout docs-callout--important" role="note">
+      <span class="docs-callout-mark" aria-hidden="true">&#402;</span>
+      <div class="docs-callout-copy">
+        <strong class="docs-callout-label">Important</strong>
+        <p>WAV export requires a complete score of five minutes or less.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #leitmotif-callout-preview {
+    color-scheme: light dark;
+    padding: clamp(.5rem, 3vw, 1.4rem);
+  }
+
+  #leitmotif-callout-preview .docs-preview {
+    --page: light-dark(#f7f7f9, #121215);
+    --surface: light-dark(#fff, #1b1b20);
+    --ink: light-dark(#1d1d24, #f1eff5);
+    --border: light-dark(#dcdce3, #37343f);
+    --accent: light-dark(#553b88, #cdb5ff);
+    --tip-ink: light-dark(#176b5c, #6fd8bd);
+    --important-ink: light-dark(#99500a, #f2b566);
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 50rem;
+    margin-inline: auto;
+    padding: clamp(.75rem, 4vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: .9rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 1rem/1.65 "Onest", system-ui, sans-serif;
+  }
+
+  #leitmotif-callout-preview .docs-callout {
+    --callout-ink: var(--accent);
+    --callout-staff: color-mix(in srgb, var(--callout-ink) 26%, transparent);
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: .75rem;
+    align-items: start;
+    max-inline-size: 69ch;
+    padding: .85rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--callout-ink) 25%, var(--border));
+    border-inline-start: 3px solid var(--callout-ink);
+    border-radius: .7rem;
+    background: color-mix(in srgb, var(--callout-ink) 7%, var(--surface));
+  }
+
+  #leitmotif-callout-preview .docs-callout--tip { --callout-ink: var(--tip-ink); }
+  #leitmotif-callout-preview .docs-callout--important { --callout-ink: var(--important-ink); }
+
+  #leitmotif-callout-preview .docs-callout-mark {
+    display: grid;
+    place-items: center;
+    block-size: 1.65rem;
+    background: repeating-linear-gradient(var(--callout-staff) 0 1px, transparent 1px 4px) center / 100% 17px no-repeat;
+    color: var(--callout-ink);
+    font: 1.55rem/1 Georgia, serif;
+  }
+
+  #leitmotif-callout-preview .docs-callout--important .docs-callout-mark { font-weight: 700; }
+  #leitmotif-callout-preview .docs-callout-copy { overflow-wrap: anywhere; }
+  #leitmotif-callout-preview .docs-callout-label { display: block; margin-bottom: .2rem; color: var(--callout-ink); font-weight: 700; }
+  #leitmotif-callout-preview .docs-callout p { margin: 0; }
+</style>

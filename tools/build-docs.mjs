@@ -20,6 +20,8 @@ import { fileURLToPath } from "node:url";
 //                                     turns rows into cards on narrow screens
 //   <!-- read-next -->                render the next list as link cards
 //   <!-- experiment --> ... <!-- /experiment -->  copy beside a code sample
+// GitHub-style alerts start with > [!NOTE], > [!TIP], or > [!IMPORTANT].
+// Prefix the body lines with >, including blank lines between paragraphs.
 // An image alone in a paragraph becomes a figure, and its title becomes the
 // caption. An image before the first section is the hero image. A raw <img>
 // line becomes a narrow phone-sized figure. An animated GIF with a sibling
@@ -44,6 +46,13 @@ const PAGES = [
   { src: "THIRD_PARTY_NOTICES.md", out: "third-party-notices.html", nav: "Credits" },
 ];
 const JS_KEYWORDS = new Set("async await break case catch class const continue default do else export for function if import let new return switch throw try var while".split(" "));
+
+const CALLOUT_START = /^> \[!(NOTE|TIP|IMPORTANT)\]\s*$/;
+const CALLOUTS = {
+  NOTE: { kind: "note", label: "Note", mark: "♪" },
+  TIP: { kind: "tip", label: "Tip", mark: "♫" },
+  IMPORTANT: { kind: "important", label: "Important", mark: "ƒ" },
+};
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const attr = (s) => esc(s).replace(/"/g, "&quot;");
@@ -124,7 +133,7 @@ function parseBlocks(lines, src, base = 0){
   const blocks = [];
   let pending = {};
   let i = 0;
-  const isBlockStart = (line) => /^(#{1,3} |```|\||<!--|<details|<\/details|<img |\s*([-*]|\d+\.) )/.test(line);
+  const isBlockStart = (line) => CALLOUT_START.test(line) || /^(#{1,3} |```|\||<!--|<details|<\/details|<img |\s*([-*]|\d+\.) )/.test(line);
   while (i < lines.length) {
     const line = lines[i];
     let m;
@@ -146,6 +155,17 @@ function parseBlocks(lines, src, base = 0){
     if ((m = line.match(/^(#{1,3}) (.*)$/))) {
       blocks.push({ type: "h" + m[1].length, text: m[2], section: pending.section });
       pending = {}; i++; continue;
+    }
+    if ((m = line.match(CALLOUT_START))) {
+      const start = ++i;
+      const body = [];
+      while (i < lines.length && /^>(?:\s|$)/.test(lines[i]) && !CALLOUT_START.test(lines[i])) {
+        body.push(lines[i++].replace(/^> ?/, ""));
+      }
+      const content = parseBlocks(body, src, base + start);
+      if (!content.length) throw new Error(`${src}:${base + start}: empty callout`);
+      blocks.push({ type: "callout", ...CALLOUTS[m[1]], blocks: content });
+      continue;
     }
     if ((m = line.match(/^```\s*([^\s`]*)/))) {
       // The info string's first word is the language, as on GitHub.
@@ -298,6 +318,15 @@ function render(blocks, page, pages, pad){
       case "image": return figure(block, page, pages, "figure", pad);
       case "rawImage": return figure(block, page, pages, "phone", pad);
       case "table": return table(block, page, pages, pad);
+      case "callout": return [
+        `${pad}<div class="docs-callout docs-callout--${block.kind}" role="note">`,
+        `${pad}  <span class="docs-callout-mark" aria-hidden="true">${block.mark}</span>`,
+        `${pad}  <div class="docs-callout-copy">`,
+        `${pad}    <strong class="docs-callout-label">${block.label}</strong>`,
+        render(block.blocks, page, pages, pad + "    "),
+        `${pad}  </div>`,
+        `${pad}</div>`,
+      ].join("\n");
       case "details": return [`${pad}<details class="media-details">`, `${pad}  <summary>${inline(block.summary, page, pages)}</summary>`, render(block.blocks, page, pages, pad + "  "), `${pad}</details>`].join("\n");
       case "readNext": return [`${pad}<div class="read-next">`, ...block.items.map((item) => {
         const m = item.match(/^\[([^\]]+)\]\(([^)]+)\):\s*(.+)$/);

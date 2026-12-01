@@ -20,9 +20,12 @@ Leitmotif is a free, open-source web app that turns source code into music. Past
 2. Choose the **JavaScript** retry example or paste your own code.
 3. Choose **Ambient** for layered synths or **Piano** for a sampled grand piano. Press **Play**.
 
-Watch the **Piano Roll** to see recurring names return as notes. You can also open `index.html` straight from a downloaded copy of the repository. On iPhone, turn off Silent mode if you hear no sound.
+Watch the **Piano Roll** to see recurring names return as notes. You can also open `index.html` straight from a downloaded copy of the repository.
 
 Try the [variable rename experiment](case-study.md#what-can-you-try-in-under-a-minute) to hear how one edit changes the pitch.
+
+> [!TIP]
+> On iPhone, turn off Silent mode if you hear no sound.
 
 <!-- section: examples | Examples to try -->
 ## Which examples can I try?
@@ -56,7 +59,10 @@ Leitmotif follows your system theme until you choose light or dark, and then kee
 
 Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The **Share** control sends the page address when you open the app over HTTP or HTTPS. See [Security and privacy](security.md) for details.
 
-The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. A snippet with more than 4,000 notes and rests plays only the first 4,000 and shows a notice. WAV export requires a complete score of five minutes or less.
+The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. A snippet with more than 4,000 notes and rests plays only the first 4,000 and shows a notice.
+
+> [!IMPORTANT]
+> WAV export requires a complete score of five minutes or less.
 
 <!-- section: license-and-credits | License and credits -->
 ## License and credits

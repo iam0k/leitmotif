@@ -7,6 +7,8 @@
   --border: #dcdce3;
   --accent: #553b88;
   --accent-surface: #f1edf8;
+  --tip-ink: #176b5c;
+  --important-ink: #99500a;
   --control: #23212a;
   --control-ink: #fff;
   --body-font: "Onest", system-ui, sans-serif;
@@ -23,6 +25,8 @@
     --border: #37343f;
     --accent: #cdb5ff;
     --accent-surface: #252032;
+    --tip-ink: #6fd8bd;
+    --important-ink: #f2b566;
     --control: #f1eff5;
     --control-ink: #24212d;
   }
@@ -37,6 +41,8 @@
   --border: #37343f;
   --accent: #cdb5ff;
   --accent-surface: #252032;
+  --tip-ink: #6fd8bd;
+  --important-ink: #f2b566;
   --control: #f1eff5;
   --control-ink: #24212d;
 }
@@ -124,6 +130,36 @@ section p + p { margin-top: .9rem; }
 section :is(ol, ul) { max-width: 71ch; margin-block: .8rem 1.1rem; padding-inline-start: 1.65rem; }
 section li + li { margin-top: .4rem; }
 section :is(table, figure, pre, details) + p, .table-frame + p { margin-top: 1rem; }
+
+.docs-callout {
+  --callout-ink: var(--accent);
+  --callout-staff: color-mix(in srgb, var(--callout-ink) 26%, transparent);
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: .75rem;
+  align-items: start;
+  max-inline-size: 69ch;
+  margin-block: 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--callout-ink) 25%, var(--border));
+  border-inline-start: 3px solid var(--callout-ink);
+  border-radius: .7rem;
+  background: color-mix(in srgb, var(--callout-ink) 7%, var(--surface));
+}
+.docs-callout--tip { --callout-ink: var(--tip-ink); }
+.docs-callout--important { --callout-ink: var(--important-ink); }
+.docs-callout-mark {
+  display: grid;
+  place-items: center;
+  block-size: 1.65rem;
+  background: repeating-linear-gradient(var(--callout-staff) 0 1px, transparent 1px 4px) center / 100% 17px no-repeat;
+  color: var(--callout-ink);
+  font: 1.55rem/1 Georgia, serif;
+}
+.docs-callout--important .docs-callout-mark { font-weight: 700; }
+.docs-callout-copy { overflow-wrap: anywhere; }
+.docs-callout-label { display: block; margin-bottom: .2rem; color: var(--callout-ink); font-weight: 700; }
+
 .table-frame { margin-top: 1.25rem; overflow: hidden; border: 1px solid var(--border); border-radius: .7rem; background: var(--surface); }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
 th, td { padding: .8rem .95rem; vertical-align: top; overflow-wrap: anywhere; }

@@ -33,7 +33,8 @@ Leitmotif protects the code you paste and the device you paste it on. It guards 
 - **It never runs.** Leitmotif tokenizes the text to build a score. Even the Jingle Bells example, a Python score table, is read as data without running Python.
 - **It isn't shared.** **Share** sends only the page address, with any query string or fragment removed.
 
-The only value Leitmotif stores is your theme choice, under the `leitmotif-theme` key in local storage. There are no cookies, analytics, or tracking scripts.
+> [!NOTE]
+> The only value Leitmotif stores is your theme choice, under the `leitmotif-theme` key in local storage. There are no cookies, analytics, or tracking scripts.
 
 <!-- section: csp | Content Security Policy -->
 ## How does the Content Security Policy work?
