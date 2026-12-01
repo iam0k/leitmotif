@@ -2,7 +2,7 @@
 
 Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style always plays the same notes and rhythm.
 
-**Live demo coming soon.**
+**[Try Leitmotif in your browser](https://iam0k.github.io/leitmotif/)** · [Read the documentation](https://iam0k.github.io/leitmotif/docs/site/)
 
 ![Leitmotif in dark mode, with an Ambient spectrogram above the highlighted JavaScript example.](docs/i/leitmotif-javascript-live-spectrogram.png)
 

@@ -13,7 +13,7 @@ This pet project is a web page where users can paste any source-code snippet and
 
 The project should feel engaging, produce a strong portfolio piece, and support public development stories for LinkedIn and similar platforms. Visual clarity, determinism, and memorable demos matter. The same code must always produce the same music.
 
-The site uses plain HTML, CSS, and JavaScript with no build step for the app and no external JavaScript libraries. It loads no external runtime resources and is built for GitHub Pages as a project site (not published yet).
+The site uses plain HTML, CSS, and JavaScript with no build step for the app and no external JavaScript libraries. It loads no external runtime resources and is published on GitHub Pages as a project site at https://iam0k.github.io/leitmotif/, served from the root of `main`.
 
 ```text
 index.html                 App entry point: markup, static Ambient legend, head metadata, JSON-LD
