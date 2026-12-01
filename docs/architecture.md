@@ -37,7 +37,7 @@ The [core script](../scripts/core.js) hosts the tokenizer, score builder, harmon
 
 The scheduler checks the audio clock every 25 ms and queues audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so while the tab is hidden it queues up to 2 seconds ahead. A hidden tab draws nothing, so the scheduler skips the visual cues that have already played and ends playback once the finale reaches its time limit. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add gentle swing.
 
-Each animation frame checks the same audio clock, draws notes whose start times have arrived, and highlights the active token. The spectrogram shows eight seconds of frequency history from a Web Audio analyser.
+Each animation frame checks the same audio clock, draws notes whose start times have arrived, and highlights the active token. When the window is too short to show the visualizer and the code together, **Play** scrolls the visualizer to the top, and the editor keeps the active token in the part of the code that is on screen. The spectrogram shows eight seconds of frequency history from a Web Audio analyser.
 
 <!-- section: audio-graph | The Web Audio graph -->
 ## How does the Web Audio graph route sound?
