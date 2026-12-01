@@ -11,7 +11,7 @@ modified: 2026-12-01
 
 # Leitmotif development guide: Run and test the app locally
 
-Leitmotif runs as a static page. Open [`index.html`](../index.html) from a cloned or downloaded copy of the repository in a [supported browser](overview.md#how-do-i-play-my-first-snippet). You don't need to install packages or run a build step to play code or export WAV files.
+Leitmotif is an open-source code sonification app built as a static web page. Open [`index.html`](../index.html) from a cloned or downloaded copy of the repository in a [supported browser](overview.md#how-do-i-play-my-first-snippet). You don't need to install packages or run a build step to play code or export WAV files.
 
 <!-- section: local-http | Serve the app over HTTP -->
 ## How do I serve Leitmotif over HTTP?

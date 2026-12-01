@@ -11,7 +11,7 @@ modified: 2026-12-01
 
 # Leitmotif overview: Hear your code with Leitmotif
 
-Paste a code snippet into Leitmotif and press **Play** to hear it as music. Repeated names bring back notes, control flow adds rhythm, and deeper blocks raise the melody.
+Leitmotif is a free, open-source web app that turns source code into music. Paste a code snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper blocks raise the melody.
 
 <!-- section: quick-start | Quick start -->
 ## How do I play my first snippet?

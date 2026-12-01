@@ -11,7 +11,7 @@ modified: 2026-12-01
 
 # Leitmotif architecture: From source text to Web Audio
 
-Leitmotif converts source text into a timed score in the browser. Live playback sends that score to the Web Audio API and the visualizer. WAV export uses the same instruments and effects in a separate offline audio context.
+Leitmotif, an open-source tool for code sonification, runs entirely in the browser. It converts source text into a timed score. Live playback sends that score to the Web Audio API and the visualizer. WAV export uses the same instruments and effects in a separate offline audio context.
 
 <!-- section: pipeline | The code-to-audio pipeline -->
 ## How does data move through the app?

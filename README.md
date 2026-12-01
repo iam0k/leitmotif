@@ -1,6 +1,6 @@
 # Leitmotif — Hear Your Code
 
-Leitmotif turns source code into music in your browser. Paste a snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style always plays the same notes and rhythm.
+Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style always plays the same notes and rhythm.
 
 **Live demo coming soon.**
 
@@ -18,7 +18,13 @@ Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-i
 
 A regular-expression tokenizer turns source text into a score. Each identifier gets a repeatable note, the melody picks the chords, and a Web Audio engine plays the score live or renders it to a stereo WAV file. The app is plain HTML, CSS, and JavaScript with no libraries.
 
-Your code stays in the browser tab. Leitmotif reads it as text and never executes, uploads, or saves it, and the page loads nothing from other servers.
+## Privacy and security
+
+Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this: it allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request.
+
+## Accessibility
+
+Use **Tab** and **Shift+Tab** to move through the controls and the editor, and arrow keys to navigate the style menu. Controls have accessible names and visible keyboard focus, and status messages such as Piano loading and WAV export progress are announced to screen readers. Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snowfall stays still when reduced motion is enabled.
 
 ## Documentation
 

@@ -11,7 +11,7 @@ modified: 2026-12-01
 
 # Leitmotif case study: Turn source code into music
 
-This case study explains the design choices behind Leitmotif: how music derived from code can stay coherent, repeat exactly, and still respond to a single edit.
+Leitmotif is an open-source code sonification tool that runs in the browser. This case study explains the design choices behind it: how music derived from code can stay coherent, repeat exactly, and still respond to a single edit.
 
 ![Leitmotif in dark mode. The Ambient spectrogram shows the frequency bands of a JavaScript retry example while the editor highlights the active token.](i/leitmotif-javascript-live-spectrogram.png "Live playback of the JavaScript retry example in Ambient.")
 

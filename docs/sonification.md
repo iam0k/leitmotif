@@ -11,7 +11,7 @@ modified: 2026-12-01
 
 # Code sonification in Leitmotif: How tokens become music
 
-Leitmotif reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.
+Code sonification turns source text into sound. Leitmotif, an open-source web app for code sonification, reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.
 
 <!-- section: token-map | Token-to-sound map -->
 ## What sound does each token make?
