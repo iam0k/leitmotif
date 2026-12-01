@@ -43,7 +43,7 @@
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
         "inLanguage": "en",
         "datePublished": "2026-11-30",
-        "dateModified": "2026-11-30",
+        "dateModified": "2026-12-01",
         "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Expert",
         "about": { "@id": "https://iam0k.github.io/leitmotif/#application" },
@@ -117,7 +117,7 @@
         <header class="article-header">
           <p class="kicker">Sonification</p>
           <h1>How tokens become music</h1>
-          <p class="lede">Code sonification turns source text into sound. Leitmotif, an open-source code sonification tool for the browser, reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.</p>
+          <p class="lede">Leitmotif reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.</p>
         </header>
 
         <section id="token-map">
@@ -164,11 +164,11 @@
 
         <section id="rename">
           <h2>What happens when you rename a variable?</h2>
-          <p>Paste this fragment and choose <strong>Piano</strong>.</p>
+          <p>The <a href="case-study.html#demo">rename experiment</a> plays this fragment in <strong>Piano</strong>:</p>
           <pre class="code-block"><code><span class="code-name">total</span> += <span class="code-number">3</span>;
 <span class="code-name">total</span> += <span class="code-number">5</span>;</code></pre>
           <p>Both <code>total</code> tokens play G5 (MIDI 79). Their events start at steps 0 and 2.5. After the first <code>total</code>, the <code>+=</code> and <code>3</code> share step 1. The semicolon advances half a step. The line break adds another half-step rest.</p>
-          <p>Replace both instances of <code>total</code> with <code>count</code>. The repeated note moves to B4 (MIDI 71). The token events keep the same positions and step advances. The new melody can also affect the chord choice.</p>
+          <p>After you rename <code>total</code> to <code>count</code>, the repeated note moves to B4 (MIDI 71). The token events keep the same positions and step advances. The new melody can also affect the chord choice.</p>
           <figure class="diagram">
             <img src="../i/leitmotif-variable-rename-pitch-and-rhythm.svg" width="940" height="321" loading="lazy" alt="Piano note timeline for a variable rename in Leitmotif. Total plays G5 and count plays B4, both at score steps 0 and 2.5.">
             <figcaption>The rename changes the pitch while the two note starts stay in place.</figcaption>

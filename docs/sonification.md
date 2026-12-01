@@ -6,12 +6,12 @@ og-description: See how Leitmotif maps code tokens to instruments, gives repeate
 twitter-description: Learn how code tokens become instruments, repeated identifiers become stable notes, and melodies shape chords.
 proficiency: Expert
 published: 2026-11-30
-modified: 2026-11-30
+modified: 2026-12-01
 -->
 
 # Code sonification in Leitmotif: How tokens become music
 
-Code sonification turns source text into sound. Leitmotif, an open-source code sonification tool for the browser, reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.
+Leitmotif reads a snippet as tokens and gives each token type a musical role. Identifiers supply notes, control flow adds accents, and line breaks add rests.
 
 <!-- section: token-map | Token-to-sound map -->
 ## What sound does each token make?
@@ -56,7 +56,7 @@ At the same depth, a name returns to the same note within a given style. The sam
 <!-- section: rename | The variable rename -->
 ## What happens when you rename a variable?
 
-Paste this fragment and choose **Piano**.
+The [rename experiment](case-study.md#what-can-you-try-in-under-a-minute) plays this fragment in **Piano**:
 
 ```js
 total += 3;
@@ -65,7 +65,7 @@ total += 5;
 
 Both `total` tokens play G5 (MIDI 79). Their events start at steps 0 and 2.5. After the first `total`, the `+=` and `3` share step 1. The semicolon advances half a step. The line break adds another half-step rest.
 
-Replace both instances of `total` with `count`. The repeated note moves to B4 (MIDI 71). The token events keep the same positions and step advances. The new melody can also affect the chord choice.
+After you rename `total` to `count`, the repeated note moves to B4 (MIDI 71). The token events keep the same positions and step advances. The new melody can also affect the chord choice.
 
 ![Piano note timeline for a variable rename in Leitmotif. Total plays G5 and count plays B4, both at score steps 0 and 2.5.](i/leitmotif-variable-rename-pitch-and-rhythm.svg "The rename changes the pitch while the two note starts stay in place.")
 

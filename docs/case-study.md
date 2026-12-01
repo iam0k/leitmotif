@@ -6,12 +6,12 @@ og-description: How Leitmotif turns source code into repeatable music with Web A
 twitter-description: How Leitmotif turns source code into repeatable music with Web Audio, live visualizations, and WAV export.
 proficiency: Beginner
 published: 2026-11-30
-modified: 2026-11-30
+modified: 2026-12-01
 -->
 
 # Leitmotif case study: Turn source code into music
 
-Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a snippet, choose a sound style, and press **Play**. You hear a score based on the code and see the active tokens in the editor.
+This case study explains the design choices behind Leitmotif: how music derived from code can stay coherent, repeat exactly, and still respond to a single edit.
 
 ![Leitmotif in dark mode. The Ambient spectrogram shows the frequency bands of a JavaScript retry example while the editor highlights the active token.](i/leitmotif-javascript-live-spectrogram.png "Live playback of the JavaScript retry example in Ambient.")
 
@@ -41,9 +41,8 @@ Paste the snippet and select **Piano**. Replace `total` with `count` and play it
 [Open the code editor](../index.html)
 
 ```js
-let total = 0;
-total = total + 3;
-total = total + 5;
+total += 3;
+total += 5;
 ```
 <!-- /experiment -->
 
@@ -56,10 +55,8 @@ The browser uses one Web Audio engine for live playback and WAV export, keeping 
 
 Leitmotif bundles 15 Piano samples in an approximately 1.26 MB script. This makes Piano available when you open `index.html` directly. The app adds the script the first time you choose, play, or export in Piano, so Ambient never downloads it. The browser decodes the samples once, before the first Piano note.
 
-<!-- section: next | Today and next -->
-## What can Leitmotif do today?
-
-Leitmotif plays source snippets in Ambient and Piano. It offers a spectrogram, a piano roll, and a live musical staff. It exports stereo WAV files from the browser. The app keeps pasted source in the current tab and does not execute it.
+<!-- section: next | What comes next -->
+## What comes next?
 
 The project roadmap begins with a Vite and TypeScript refactor followed by automated score tests. Those changes would make it easier to verify that future work preserves the sound.
 

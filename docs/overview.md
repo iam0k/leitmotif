@@ -6,12 +6,12 @@ og-description: Get started with Leitmotif, a browser tool that turns source cod
 twitter-description: Get started with Leitmotif and turn source code into music with live visualizations and WAV export.
 proficiency: Beginner
 published: 2026-11-30
-modified: 2026-11-30
+modified: 2026-12-01
 -->
 
 # Leitmotif overview: Hear your code with Leitmotif
 
-Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a code snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper blocks raise the melody.
+Paste a code snippet into Leitmotif and press **Play** to hear it as music. Repeated names bring back notes, control flow adds rhythm, and deeper blocks raise the melody.
 
 <!-- section: quick-start | Quick start -->
 ## How do I play my first snippet?
@@ -29,14 +29,14 @@ Try the [variable rename experiment](case-study.md#what-can-you-try-in-under-a-m
 
 - **C#** and **JavaScript** turn a click counter and a retry routine into music.
 - **Python · Twinkle** opens in Piano. Run the snippet separately in Python 3 to print an ABC score for *Twinkle, Twinkle, Little Star*.
-- **Jingle Bells** uses a written score and adds sleigh bells and a snowy backdrop.
+- **Jingle Bells** uses a written score and adds sleigh bells and a snowy backdrop. Run the snippet separately in Python 3 to print the score as CSV.
 
 <!-- section: sound | How code becomes music -->
 ## How does Leitmotif turn code into music?
 
-A regular-expression tokenizer turns source text into a score of notes and rests. A 32-bit FNV-1a hash gives each identifier a repeatable pitch at a given scale and depth. The melody helps select a chord for each bar. The same snippet and style produce the same notes and rhythm.
+Leitmotif reads your code as text and turns each piece into a note, a beat, or a rest. Every name gets its own note, so a name that comes back brings its note back. The melody then picks the chords for each bar. The same snippet in the same style always plays the same notes and rhythm.
 
-Live playback and offline export use the same Web Audio instruments and effects. **Save WAV** writes a 44.1 kHz, 16-bit stereo file with the effects tail.
+**Save WAV** saves what you hear as a 44.1 kHz, 16-bit stereo file.
 
 <!-- read-next -->
 - [Code sonification](sonification.md): See how tokens become pitches, chords, and rests.
