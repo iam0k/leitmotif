@@ -11,23 +11,23 @@
   <link rel="icon" href="../../assets/icons/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="icon" href="../../assets/icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
-  <meta name="description" content="How Leitmotif turns source code into repeatable music with a browser-native Web Audio engine, live visualizations, and WAV export.">
-  <title>Leitmotif Case Study: Turning Source Code Into Music</title>
+  <meta name="description" content="A personal story about building Leitmotif from a playful code sonification prototype into a thoughtful browser application.">
+  <title>Building Leitmotif | A Personal Case Study</title>
   <link rel="canonical" href="https://iam0k.github.io/leitmotif/docs/site/case-study.html">
   <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
   <meta property="og:site_name" content="Leitmotif">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Leitmotif Case Study: Turning Source Code Into Music">
-  <meta property="og:description" content="How Leitmotif turns source code into repeatable music with Web Audio, live visualizations, and offline WAV export.">
+  <meta property="og:title" content="Building Leitmotif | A Personal Case Study">
+  <meta property="og:description" content="How Leitmotif grew from a playful prototype into a careful browser application for turning source code into music.">
   <meta property="og:url" content="https://iam0k.github.io/leitmotif/docs/site/case-study.html">
   <meta property="og:image" content="https://iam0k.github.io/leitmotif/assets/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Leitmotif: Hear your code. A live spectrogram of a JavaScript snippet playing as music.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Leitmotif Case Study: Turning Source Code Into Music">
-  <meta name="twitter:description" content="How Leitmotif turns source code into repeatable music with Web Audio, live visualizations, and WAV export.">
+  <meta name="twitter:title" content="Building Leitmotif | A Personal Case Study">
+  <meta name="twitter:description" content="How Leitmotif grew from a playful prototype into a thoughtful browser application.">
   <meta name="twitter:image" content="https://iam0k.github.io/leitmotif/assets/social-card.png">
   <meta name="twitter:image:alt" content="Leitmotif: Hear your code. A live spectrogram of a JavaScript snippet playing as music.">
   <script type="application/ld+json">
@@ -37,8 +37,8 @@
       {
         "@type": "TechArticle",
         "@id": "https://iam0k.github.io/leitmotif/docs/site/case-study.html#article",
-        "headline": "Turn source code into music",
-        "description": "How Leitmotif turns source code into repeatable music with a browser-native Web Audio engine, live visualizations, and WAV export.",
+        "headline": "Building Leitmotif one careful iteration at a time",
+        "description": "A personal story about building Leitmotif from a playful code sonification prototype into a thoughtful browser application.",
         "url": "https://iam0k.github.io/leitmotif/docs/site/case-study.html",
         "mainEntityOfPage": "https://iam0k.github.io/leitmotif/docs/site/case-study.html",
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
@@ -72,6 +72,7 @@
   <link rel="stylesheet" href="../../styles/site-footer.css">
   <script src="docs-menu.js" defer></script>
   <script src="../../scripts/share-page.js" defer></script>
+  <script src="docs-copy-code.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#case-study">Skip to the case study</a>
@@ -96,11 +97,21 @@
     <aside class="sidebar">
       <nav aria-labelledby="contents-title">
         <p class="sidebar-title" id="contents-title">On this page</p>
-        <a href="#challenge">The design challenge</a>
-        <a href="#demo">Try it in under a minute</a>
-        <a href="#engine">One Web Audio engine</a>
-        <a href="#results">Results</a>
-        <a href="#next">What comes next</a>
+        <a href="#beginning">It started as a small musical experiment</a>
+        <a href="#promise">The same code needed the same music</a>
+        <a href="#mapping">Finding a balance between code and music</a>
+        <a href="#demo">What can you try in under a minute?</a>
+        <a href="#editor">The editor taught me to respect browser behavior</a>
+        <a href="#sound">Sound quality grew through many small choices</a>
+        <a href="#visuals">The visualizations became part of the explanation</a>
+        <a href="#accessibility">Accessibility was part of the design work</a>
+        <a href="#security">Privacy and security needed concrete answers</a>
+        <a href="#rights">Credits and licenses are part of the implementation</a>
+        <a href="#tests">Tests became a safety net for the sound</a>
+        <a href="#discoverability">A finished project needs more than application code</a>
+        <a href="#ai">How I worked with AI agents</a>
+        <a href="#lessons">What I learned from the project</a>
+        <a href="#next">What comes next?</a>
       </nav>
       <nav class="related-nav" aria-labelledby="guides-title">
         <p class="sidebar-title" id="guides-title">Documentation</p>
@@ -119,9 +130,15 @@
       <article>
         <header class="article-header">
           <p class="kicker">Case study</p>
-          <h1>Turn source code into music</h1>
-          <p class="lede">Leitmotif is an open-source code sonification tool that runs in the browser. This case study explains the design choices behind it: how music derived from code can stay coherent, repeat exactly, and still respond to a single edit.</p>
+          <h1>Building Leitmotif one careful iteration at a time</h1>
+          <p class="lede">Leitmotif began with a question that made me smile. What would my code sound like?</p>
         </header>
+
+        <p>I built Leitmotif with Claude Code and ChatGPT Codex. I had a clear idea of what I wanted to make and plenty to learn about how to make it. Working with AI helped me explore unfamiliar parts of the project and try ideas in small steps.</p>
+
+        <p>The fun part was hearing code turn into music. Getting the app ready for other people raised a different set of questions. Can you use the page with a keyboard? Where does pasted code go? How do you know an update still plays the same tune?</p>
+
+        <p>I had more experience with some of those questions than with others. Learning enough to make informed decisions about each one became part of building Leitmotif.</p>
 
         <figure class="hero-figure">
           <a class="hero-image" href="../i/leitmotif-javascript-live-spectrogram.png">
@@ -130,119 +147,195 @@
           <figcaption>Live playback of the JavaScript retry example in Ambient.</figcaption>
         </figure>
 
-        <section id="challenge">
-          <h2>What makes code sonification hard?</h2>
-          <p>The music needs enough structure to sound coherent and enough detail for a listener to hear the effect of a code edit. The same code must always produce the same music, or a listener can't tell an edit from chance. Leitmotif gives identifiers repeatable notes and uses those notes to choose chords. Braces and indentation move deeper blocks into a higher register.</p>
-          <p>The tool also had practical goals: open in a modern browser without setup, load quickly, keep pasted code private, export and share what it plays, and work with a keyboard and a screen reader.</p>
-          <div class="table-frame">
-            <table class="table-stack" role="table" aria-label="Code sonification design trade-offs">
-              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Design choice</th><th scope="col" role="columnheader">Listener benefit</th><th scope="col" role="columnheader">Trade-off</th></tr></thead>
-              <tbody role="rowgroup">
-                <tr role="row">
-                  <th scope="row" role="rowheader">Use a regex tokenizer</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Paste a fragment and get a score right away.</td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>A token rule can misread syntax such as a JavaScript private field.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Derive pitch from identifier text</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Hear a note return when a name appears again at the same depth.</td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>Different names can land on the same note.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Choose chords from each bar’s melody</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Hear harmony that follows the snippet.</td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>A small set of chord rules can still pick an unexpected chord.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Use one editor for input and playback</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Listener benefit</span>Follow the score in the same place you pasted the code.</td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Trade-off</span>The editor stays read-only until playback ends or you press <strong>Stop</strong>.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <section id="beginning">
+          <h2>It started as a small musical experiment</h2>
+          <p>The first version lived in one HTML file. It used plain CSS, JavaScript, and the Web Audio API. There was no build system and no external JavaScript library.</p>
+          <p>The idea was simple. Paste a source code fragment and turn its tokens into musical events. Names became melody. Keywords became bass. Control flow became percussion. Strings became arpeggios. Braces and indentation moved deeper code into a higher register.</p>
+          <p>One early example was valid but delightfully useless JavaScript that played part of Beethoven. Carefully chosen words produced the needed notes. It was a good joke, but it was also a useful test. It proved that a deterministic mapping could produce a recognizable musical idea.</p>
+          <p>That prototype was rough. The sound was primitive. The interface was crowded. The tokenizer understood only a simplified view of code. Still, it answered the first question. Code could become music, and the result could be worth hearing twice.</p>
+        </section>
+
+        <section id="promise">
+          <h2>The same code needed the same music</h2>
+          <p>Random notes would have made a quick demo. They would also have made every edit impossible to compare.</p>
+          <p>I wanted a repeated name to behave like a leitmotif. The same identifier should return as the same note within a style and nesting depth. A small code change should create a small and explainable musical change.</p>
+          <p>Leitmotif uses a stable hash of each identifier to choose a scale degree. Nesting depth shifts that note upward. The notes in each bar then help choose its chord. The mapping is not a claim about what code objectively sounds like. It is a consistent musical language for this particular project.</p>
+          <p>This choice shaped everything that followed. Determinism made the visualizations meaningful. It made shared links useful. Much later, it also made golden master tests possible.</p>
+          <figure>
+            <img src="../i/leitmotif-recurring-variable-piano-roll-still.png" width="871" height="608" loading="lazy" alt="The Piano Roll labels the recurring variable total and draws a curve between its two notes.">
+            <figcaption>Each time total comes back, the Piano Roll traces its motif.</figcaption>
+          </figure>
+        </section>
+
+        <section id="mapping">
+          <h2>Finding a balance between code and music</h2>
+          <p>Source code has a lot of detail. Music also needs space. Mapping every character to a sound quickly becomes a small kitchen drawer falling down the stairs.</p>
+          <p>The tokenizer therefore groups text into a few musical roles.</p>
+          <ul>
+            <li>Names carry melody, while calls answer them.</li>
+            <li>Types form soft chords.</li>
+            <li>Numbers use a marimba voice, while comments ring like bells.</li>
+            <li>New lines create rests.</li>
+            <li>Operators add brief percussion without taking extra time.</li>
+          </ul>
+          <p>The score uses a simple rhythmic grid. This keeps token events and accompaniment together. It also allows Ambient and Piano to interpret the same score in different ways.</p>
+          <p>There are deliberate limits. A regex tokenizer can accept an incomplete fragment, which is perfect for pasting. It can also misunderstand language details such as JavaScript private fields or Rust lifetimes. I chose immediacy over a full parser for this version and documented the tradeoff.</p>
         </section>
 
         <section id="demo">
           <h2>What can you try in under a minute?</h2>
-          <p>Open Leitmotif and choose the <strong>JavaScript</strong> retry example. Press <strong>Play</strong> in <strong>Ambient</strong> mode. In the <strong>Piano Roll</strong>, look for the short name labels when a motif returns. Stop playback and try the same snippet in <strong>Piano</strong>. The two styles use different scales, instruments, and tempos.</p>
+          <p>Open Leitmotif and choose any short example. Play it once in <strong>Ambient</strong>, then switch to <strong>Piano</strong>. The score stays recognizable while the arrangement changes.</p>
           <div class="experiment">
             <div class="experiment-copy">
-              <h3 id="change-one-name-hear-a-new-note">Change one name. Hear a new note.</h3>
-              <p>Paste the snippet and select <strong>Piano</strong>. Replace <code>total</code> with <code>count</code> and play it again. The repeated note changes pitch. The rhythm stays the same.</p>
+              <h3 id="change-one-name-and-hear-a-new-note">Change one name and hear a new note</h3>
+              <p>Copy this snippet into the editor and select <strong>Piano</strong>. Replace <code>total</code> with <code>count</code>, then play it again. The repeated note changes while the rhythm stays in place.</p>
               <p><a href="../../index.html">Open the code editor</a></p>
             </div>
-            <pre><code><span class="code-name">total</span> += <span class="code-number">3</span>;
-<span class="code-name">total</span> += <span class="code-number">5</span>;</code></pre>
+            <div class="experiment-code">
+              <pre><code><span class="code-name">total</span> += <span class="code-number">3</span>
+<span class="code-name">total</span> += <span class="code-number">5</span></code></pre>
+              <button class="code-copy-button" type="button" aria-label="Copy code" title="Copy code" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <g class="code-copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g>
+                  <path class="code-copied-icon" d="m5 12 4 4L19 6"/>
+                </svg>
+              </button>
+              <span class="code-copy-status" role="status"></span>
+            </div>
           </div>
+          <p>This tiny experiment became my favorite way to explain the project. It needs no knowledge of audio programming. You can hear the effect of one code edit immediately.</p>
         </section>
 
-        <section id="engine">
-          <h2>How does the project keep playback and export consistent?</h2>
-          <p>The browser uses one Web Audio engine for live playback and WAV export, keeping instrument and effect changes consistent across both modes. A lookahead scheduler handles live events, while an offline audio context renders the full score for export.</p>
+        <section id="editor">
+          <h2>The editor taught me to respect browser behavior</h2>
+          <p>The prototype rebuilt colored token spans whenever the text changed. That looked fine until the caret jumped and native undo disappeared. Pressing Enter in Chromium could also lose a line break because editable elements do not always store visible text as plain text nodes.</p>
+          <p>The fix changed the architecture of the editor. Leitmotif now reads text as the browser renders it. It uses the CSS Custom Highlight API when available. The editor DOM stays intact while the visitor types, so selection and native undo keep working.</p>
+          <p>Paste and drop accept only plain text. Clear has a one-step Undo. Loading an example remembers the current draft. Playback locks the editor for a practical reason. Token positions must remain stable while sound and highlighting are synchronized.</p>
+          <p>None of these details make a dramatic screenshot. Together they decide whether the page feels trustworthy.</p>
+        </section>
+
+        <section id="sound">
+          <h2>Sound quality grew through many small choices</h2>
+          <p>The first synthesizer proved the concept, but it was tiring after a few seconds. I kept listening and adjusting the voices, scales, harmony, stereo placement, reverb, delay, and bass routing.</p>
+          <p>The two styles found different characters.</p>
+          <ul>
+            <li><strong>Ambient</strong> gained a deep mono drone and a wider harmonic body. Low bass stays out of the reverb. Kicks gently duck the pad and bass.</li>
+            <li><strong>Piano</strong> uses selected recordings from Alexander Holm's Salamander Grand Piano V3. The browser decodes them once for playback and export.</li>
+          </ul>
+          <p>A compressor keeps both styles controlled without flattening every accent.</p>
+          <p>The sample bank is much larger than the rest of the page. Loading it for every visitor would punish people who only wanted Ambient. Piano therefore loads only when it is selected, played, or exported. The Play button keeps keyboard focus and announces the loading state.</p>
+          <p>Live playback and export share one audio engine. A lookahead scheduler handles real-time sound. An offline audio context renders the complete score and effects tail to a stereo WAV file.</p>
           <figure class="diagram">
             <img src="../i/leitmotif-source-code-to-web-audio-pipeline.svg" width="940" height="394" loading="lazy" alt="A tokenizer builds a score from source code. The live scheduler drives sound and visual cues. An offline render writes the same score as a WAV file.">
             <figcaption>Live playback and export share the same score and instrument code.</figcaption>
           </figure>
-          <p>The 15 Piano samples ship inside a local script, so Piano also works when you open <code>index.html</code> from disk. The browser decodes them once at 44.1 kHz, the export rate, so live playback and WAV export use identical sample buffers.</p>
         </section>
 
-        <section id="results">
-          <h2>What does Leitmotif deliver?</h2>
-          <p>Leitmotif meets each goal from the design challenge. The table pairs every goal with the result that shows it.</p>
-          <div class="table-frame">
-            <table class="table-stack" role="table" aria-label="Leitmotif results">
-              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Goal</th><th scope="col" role="columnheader">Result</th></tr></thead>
-              <tbody role="rowgroup">
-                <tr role="row">
-                  <th scope="row" role="rowheader">Coherent music</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>Every note in a code score comes from the style’s scale, and each bar’s chord follows the notes its melody plays.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Repeatable music</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>The same snippet in the same style plays the same notes and rhythm every time.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">An edit you can hear</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>Renaming <code>total</code> to <code>count</code> moves the repeated note from G5 to B4. Both notes still start at steps 0 and 2.5.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">No setup</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>No installation or build step. <code>index.html</code> also opens straight from a downloaded copy.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Fast first load</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>About 160 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Private by design</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>The page makes no requests to other servers. Code is never executed, uploaded, or saved, and leaves the tab only in a link you choose to share.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Audio export</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span><strong>Save WAV</strong> writes 44.1 kHz, 16-bit stereo audio for scores up to five minutes long.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Sharing</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span><strong>Share code</strong> puts the code and style into a link, so whoever opens it hears the same notes and rhythm. The code travels inside the link, never through a server.</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">Keyboard and screen reader support</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>All controls work from the keyboard. Screen readers announce status messages, and the snow animation stays still for visitors who prefer reduced motion.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p>These results describe the product itself. Leitmotif collects no usage data, so they don't measure its audience.</p>
+        <section id="visuals">
+          <h2>The visualizations became part of the explanation</h2>
+          <p>Sound alone made recurring names easy to miss. Three visualizations now explain the result.</p>
+          <ul>
+            <li><strong>Piano Roll</strong> labels a name when its motif returns and connects recent repetitions with a curve.</li>
+            <li><strong>Spectrogram</strong> shows how frequency and intensity change over time.</li>
+            <li><strong>Notes</strong> places recent pitches on a live musical staff.</li>
+          </ul>
+          <p>All three views can change during playback.</p>
+          <p>The active token remains highlighted in the editor. On short screens, the page positions the visualizer and keeps the current line visible. This behavior took more care than simply scrolling the whole page. It also made the mobile experience much calmer.</p>
+          <figure>
+            <img src="../i/leitmotif-iphone-tablet-mockup.png" width="1672" height="941" loading="lazy" alt="An iPhone in dark mode shows Piano Roll and a C# loop beside a landscape tablet in light mode showing Notes and JavaScript.">
+            <figcaption>Device mockup showing Piano Roll with C# on an iPhone and Notes with JavaScript on a tablet.</figcaption>
+          </figure>
+          <p>The visualizations are not decoration. They explain why the music changed. That matters in a project built around an unfamiliar idea.</p>
+        </section>
+
+        <section id="accessibility">
+          <h2>Accessibility was part of the design work</h2>
+          <p>I did not want accessibility to become a final checklist. It influenced controls, focus behavior, color, motion, status messages, and even loading states.</p>
+          <p>The work covered several parts of the experience.</p>
+          <ul>
+            <li>Text and syntax colors meet the contrast target in light and dark themes.</li>
+            <li>Focus stays visible, and keyboard navigation follows the natural document order.</li>
+            <li>Screen readers receive control names and announcements for important status changes.</li>
+            <li>The visualizer exposes a text label, while its compact spectrum stays decorative.</li>
+            <li>The editor has a skip link and an accessible placeholder.</li>
+            <li>Reduced motion keeps the Jingle Bells snow still.</li>
+          </ul>
+          <p>The snowfall exists because even careful engineering can wear a festive hat. The feature remains cheerful without making motion compulsory.</p>
+          <p>Accessibility work often improved the interface for everyone. Keeping the Play button focusable while Piano loads is one example. Clear status text is another.</p>
+        </section>
+
+        <section id="security">
+          <h2>Privacy and security needed concrete answers</h2>
+          <p>The app asks people to paste source code. That creates a responsibility, even when the project has no server.</p>
+          <p>The safeguards are simple and visible.</p>
+          <ul>
+            <li>Pasted code stays text. Leitmotif never executes or uploads it.</li>
+            <li>Code is not saved between visits. Only an explicit theme choice goes into local storage.</li>
+            <li>Input, playback, and export have limits that keep work bounded.</li>
+            <li>A warning identifies hidden direction characters that can make source text misleading.</li>
+            <li>A restrictive Content Security Policy allows resources only from the site itself.</li>
+            <li>Font and piano tools pin source revisions and verify every file with SHA-256.</li>
+            <li><strong>Share code</strong> stores compressed code and the selected style in the URL fragment.</li>
+          </ul>
+          <p>Browsers do not send that fragment to the server. The link can still reveal the code to its recipient. The interface explains this boundary instead of pretending the link is secret.</p>
+          <p>This is a small project, but supply chain discipline and honest privacy language still belong here.</p>
+        </section>
+
+        <section id="rights">
+          <h2>Credits and licenses are part of the implementation</h2>
+          <p>Piano recordings and fonts are not free just because a browser can load them. I checked their licenses, preserved attribution, and shipped the license texts beside the assets.</p>
+          <p>The application code uses the MIT License. The documentation text and images use CC BY 4.0. The Salamander piano recordings use CC BY 3.0. Onest and JetBrains Mono use the SIL Open Font License.</p>
+          <p>These choices are documented in the repository and on the generated Credits page. Respect for authorship is not paperwork added after the interesting work. It is part of publishing responsibly.</p>
+        </section>
+
+        <section id="tests">
+          <h2>Tests became a safety net for the sound</h2>
+          <p>At first, verification meant opening the page and listening. That remained useful, but it was not enough for a growing audio engine.</p>
+          <p>I moved the tokenizer, score, harmony, and audio engine into a DOM-free core. Node can load it without pretending to be a browser. A recording AudioContext stub captures every node, connection, and parameter change.</p>
+          <p>Each built-in example now has a golden snapshot. It stores event notes, bar chords, and a fingerprint of the audio graph. The suite also checks tokenizer rules, timing, limits, snippet links, and dangerous audio parameter values.</p>
+          <p>The tests do not decide whether music is beautiful. They answer a narrower and very useful question. Did this change alter the music when I did not mean to?</p>
+          <p>This matters for the next refactor. The code can move to TypeScript and modules while the snapshots prove that the sound stayed put.</p>
+        </section>
+
+        <section id="discoverability">
+          <h2>A finished project needs more than application code</h2>
+          <p>The public release added work that is easy to overlook. The page received proper titles, descriptions, icons, a social card, structured data, and a sitemap. Semantic headings and useful copy help both search engines and AI answer systems understand the project.</p>
+          <figure>
+            <img src="../../assets/social-card.png" width="1200" height="630" loading="lazy" alt="The Leitmotif social preview card says Hear your code and shows a live spectrogram.">
+            <figcaption>The preview card gives a quick sense of Leitmotif when someone shares the page.</figcaption>
+          </figure>
+          <p>The documentation grew into an overview, architecture guide, sonification guide, development guide, accessibility statement, and security page. Markdown remains the source of truth. A small generator builds the styled HTML pages and checks links, headings, dates, and code fences.</p>
+          <p>Animated documentation has still frames for reduced motion. The default orchestra legend exists in HTML before JavaScript runs. The site stays useful to crawlers, readers, and visitors with scripting problems.</p>
+          <p>I also learned when not to add a file. A <code>robots.txt</code> inside a GitHub project site cannot live at the host root, where crawlers expect it. The correct answer was a sitemap and Search Console, not one more decorative checkbox.</p>
+        </section>
+
+        <section id="ai">
+          <h2>How I worked with AI agents</h2>
+          <p>The editor is a good example of how I worked with agents. Keeping the syntax colors was one requirement. Enter and undo had to work as expected, too. A screenshot could show that the colors looked right. I had to use the editor to see whether the fix held up.</p>
+          <p>I used a similar process across the project.</p>
+          <ol>
+            <li>Describe how the feature should behave and what the change needs to preserve.</li>
+            <li>Give the agent the relevant context and keep the task small enough to review.</li>
+            <li>Read the diff and try the change. For sound, that meant listening as well as running tests.</li>
+            <li>Write down decisions in the project instructions, docs, or tests so they carry into the next change.</li>
+          </ol>
+          <p>When an agent surfaced an issue, I still had to understand what it meant for someone using the app. A fix for a tab running in the background, for example, had to keep the music going and let playback finish even when the browser stopped drawing the visualizer.</p>
+        </section>
+
+        <section id="lessons">
+          <h2>What I learned from the project</h2>
+          <p>Leitmotif is still a small web application. That is exactly why it became a useful exercise in modern product thinking.</p>
+          <p>A playful idea still benefits from deterministic behavior. A local app still needs a threat model. A colorful interface still needs contrast and keyboard support. A static site still needs performance work, documentation, attribution, tests, and discoverability.</p>
+          <p>The project also reminded me why I enjoy development. One day the problem is harmony. The next day it is a caret placeholder, a CSP rule, or a bass note leaking into reverb. The craft lives in moving between those levels without losing the original sense of play.</p>
+          <p>Leitmotif now lets a visitor paste code, hear it, see why it sounds that way, export it, and share it. More important to me, the path from the first experiment to the current version is visible in the product.</p>
         </section>
 
         <section id="next">
           <h2>What comes next?</h2>
-          <p>Automated tests already guard the sound. Every built-in example has a stored snapshot of its notes, chords, and full Web Audio output, and any change to them fails the build unless it is intended. Next on the roadmap is a Vite and TypeScript refactor, which must pass those tests without changing a single snapshot.</p>
-          <div class="read-next">
-            <a href="architecture.html"><strong>Web Audio architecture</strong><span>Follow the score through live playback and export.</span></a>
-            <a href="sonification.html"><strong>Code sonification</strong><span>See the exact rules for pitches, chords, and rests.</span></a>
-          </div>
+          <p>The next step is a Vite and TypeScript refactor with smaller modules for tokenization, scoring, harmony, instruments, the audio engine, and the interface. The golden snapshots must remain unchanged.</p>
+          <p>After that, I want broader editor and scheduler tests, video export, real parsers, and richer mapping rules. There are many directions to explore. The central promise will stay simple.</p>
+          <p>Paste your code and hear what it sounds like.</p>
+          <p>Continue with <a href="architecture.html">Web Audio architecture</a> to follow the score through playback and export. <a href="sonification.html">Code sonification</a> explains the rules for pitches, chords, and rests.</p>
         </section>
       </article>
       <footer class="article-footer"><a href="#case-study">Back to top</a></footer>
