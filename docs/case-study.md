@@ -55,7 +55,7 @@ The browser uses one Web Audio engine for live playback and WAV export, keeping 
 
 ![A tokenizer builds a score from source code. The live scheduler drives sound and visual cues. An offline render writes the same score as a WAV file.](i/leitmotif-source-code-to-web-audio-pipeline.svg "Live playback and export share the same score and instrument code.")
 
-Leitmotif bundles 15 Piano samples in an approximately 1.26 MB script. This makes Piano available when you open `index.html` directly. The app adds the script the first time you choose, play, or export in Piano, so Ambient never downloads it. The browser decodes the samples once, before the first Piano note.
+The 15 Piano samples ship inside a local script, so Piano also works when you open `index.html` from disk. The browser decodes them once at 44.1 kHz, the export rate, so live playback and WAV export use identical sample buffers.
 
 <!-- section: results | Results -->
 ## What does Leitmotif deliver?
