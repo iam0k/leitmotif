@@ -163,7 +163,8 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .editor-action:disabled{opacity:.32;cursor:default}
 .code-editor{
   display:block;position:relative;width:100%;max-width:100%;height:min(56vh,480px);min-height:220px;
-  margin:0;padding:48px 18px 16px;
+  /* --follow-room lets the last lines scroll into view when the window cuts the editor off during playback. */
+  margin:0;padding:48px 18px calc(16px + var(--follow-room, 0px));
   font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   font-size:.75rem;line-height:1.65;tab-size:4;
   background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;

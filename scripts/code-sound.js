@@ -35,6 +35,11 @@ var SPECTROGRAM_COLORS = [
 ];
 var PPS = 110;
 var MOTIF_CUE_SECONDS = 1.5, ROLL_FADE_SECONDS = 4.5;
+// Play scrolls the visualizer to the top of the window when less than this much of
+// the editor is on screen, so the visitor sees the notes and the active token together.
+const PLAY_SCROLL_MIN_CODE_PX = 240, PLAY_SCROLL_MARGIN_PX = 12;
+// Below this many visible pixels, the active token follows the editor's own box.
+const FOLLOW_MIN_VISIBLE_PX = 80;
 var TOKEN_CLASSES = ["ctrl", "kw", "name", "call", "type", "str", "num", "com", "punct", "op"];
 
 /* ---------- orchestra legend ---------- */
@@ -142,6 +147,8 @@ var orchestra = document.getElementById("orchestra"), orchestraKey = null;
 var playing = false, current = null, evPos = 0, nextTime = 0, timer = null, scoreEndAt = null, visQueue = [], roll = [], tokenTargets = [], lit = null, loopOn = false, clockTime = 0, clockIdx = 0;
 var quietSince = null, lastMotifNotes = new Map(), motifCue = null;
 var playBtn = document.getElementById("play"), codeEl = document.getElementById("code");
+const rollWrap = document.querySelector(".roll-wrap");
+let followRoom = 0;
 var editorStatus = document.getElementById("editorStatus"), lastEditorText = "";
 var editCodeHint = codeEl.dataset.hint;
 var useHighlights = !!(window.CSS && CSS.highlights && window.Highlight);
@@ -536,8 +543,32 @@ function light(i){
     lit.classList.add("on");
     top = lit.offsetTop;
   }
-  var h = codeEl.clientHeight;
-  if (top < codeEl.scrollTop + 20 || top > codeEl.scrollTop + h - 40) codeEl.scrollTop = Math.max(0, top - h / 3);
+  // Keep the token inside the part of the editor that is on screen. When the
+  // window cuts the editor off, that part is shorter than the editor's own box.
+  const box = codeEl.getBoundingClientRect();
+  const visibleTop = Math.max(0, -box.top - codeEl.clientTop), visibleBottom = Math.min(codeEl.clientHeight, window.innerHeight - box.top - codeEl.clientTop);
+  let from = 0, h = codeEl.clientHeight;
+  if (visibleBottom - visibleTop >= FOLLOW_MIN_VISIBLE_PX){
+    from = visibleTop; h = visibleBottom - visibleTop;
+    // Extra bottom padding lets the last lines scroll up past the window's edge.
+    setFollowRoom(Math.round(codeEl.clientHeight - visibleBottom));
+  }
+  if (top < codeEl.scrollTop + from + 20 || top > codeEl.scrollTop + from + h - 40) codeEl.scrollTop = Math.max(0, top - from - h / 3);
+}
+
+function setFollowRoom(px){
+  if (px === followRoom) return;
+  followRoom = px;
+  if (px) codeEl.style.setProperty("--follow-room", px + "px");
+  else codeEl.style.removeProperty("--follow-room");
+}
+
+// Bring the visualizer and the editor on screen together when playback starts.
+function bringPlaybackIntoView(){
+  const rollTop = rollWrap.getBoundingClientRect().top;
+  const codeOnScreen = window.innerHeight - codeEl.getBoundingClientRect().top;
+  if (rollTop >= 0 && codeOnScreen >= Math.min(codeEl.offsetHeight, PLAY_SCROLL_MIN_CODE_PX)) return;
+  window.scrollBy({top: rollTop - PLAY_SCROLL_MARGIN_PX, behavior: reducedMotion.matches ? "auto" : "smooth"});
 }
 
 function setChristmasBackdrop(active){
@@ -572,7 +603,7 @@ function setPlayingUI(p){
   if (p) closeStyleMenu(false);
   styleControl.disabled = p;
   setChristmasBackdrop(p && current?.arrangement === "jingle");
-  if (!p) clearLit();
+  if (!p){ clearLit(); setFollowRoom(0); }
 }
 
 // One status line under the transport buttons reports playback and export messages.
@@ -647,6 +678,7 @@ async function play(){
     ? "This snippet is long, so Leitmotif plays only its first " + MAX_EVENTS.toLocaleString("en-US") + " notes and rests."
     : "");
   setPlayingUI(true);
+  bringPlaybackIntoView();
   schedule(); timer = setInterval(schedule, 25);
   startLoop();
 }
