@@ -36,6 +36,8 @@ const PAGES = [
   { src: "docs/architecture.md", out: "architecture.html", nav: "Architecture" },
   { src: "docs/sonification.md", out: "sonification.html", nav: "Sonification" },
   { src: "docs/development.md", out: "development.html", nav: "Development" },
+  { src: "docs/accessibility.md", out: "accessibility.html", nav: "Accessibility" },
+  { src: "docs/security.md", out: "security.html", nav: "Security" },
   { src: "THIRD_PARTY_NOTICES.md", out: "third-party-notices.html", nav: "Credits" },
 ];
 const JS_KEYWORDS = new Set("async await break case catch class const continue default do else export for function if import let new return switch throw try var while".split(" "));

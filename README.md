@@ -20,11 +20,11 @@ A regular-expression tokenizer turns source text into a score. Each identifier g
 
 ## Privacy and security
 
-Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this: it allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request.
+Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this: it allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request. See [Security and privacy](docs/security.md) for the threat model and its limits.
 
 ## Accessibility
 
-Use **Tab** and **Shift+Tab** to move through the controls and the editor, and arrow keys to navigate the style menu. Controls have accessible names and visible keyboard focus, and status messages such as Piano loading and WAV export progress are announced to screen readers. Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snowfall stays still when reduced motion is enabled.
+Use **Tab** and **Shift+Tab** to move through the controls and the editor, and arrow keys to navigate the style menu. Controls have accessible names and visible keyboard focus, and status messages such as Piano loading and WAV export progress are announced to screen readers. Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snowfall stays still when reduced motion is enabled. The [accessibility statement](docs/accessibility.md) describes the WCAG 2.2 AA target and known limitations.
 
 ## Documentation
 
@@ -35,6 +35,8 @@ Open **Documentation** in the app footer for the styled guides. They are generat
 - [Web Audio architecture](docs/architecture.md) traces source text through playback, the visualizer, and WAV export.
 - [Code sonification guide](docs/sonification.md) shows how tokens become notes, chords, and rhythms.
 - [Local development guide](docs/development.md) covers the source file map, browser checks, and regenerating the Piano samples, fonts, and docs.
+- [Accessibility statement](docs/accessibility.md) covers keyboard, screen reader, contrast, and reduced-motion support.
+- [Security and privacy](docs/security.md) explains what happens to pasted code and how the Content Security Policy protects it.
 
 ## License and credits
 
