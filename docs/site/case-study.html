@@ -234,7 +234,7 @@
 
         <section id="next">
           <h2>What comes next?</h2>
-          <p>The project roadmap begins with a Vite and TypeScript refactor followed by automated score tests. Those changes would make it easier to verify that future work preserves the sound.</p>
+          <p>Automated tests already guard the sound. Every built-in example has a stored snapshot of its notes, chords, and full Web Audio output, and any change to them fails the build unless it is intended. Next on the roadmap is a Vite and TypeScript refactor, which must pass those tests without changing a single snapshot.</p>
           <div class="read-next">
             <a href="architecture.html"><strong>Web Audio architecture</strong><span>Follow the score through live playback and export.</span></a>
             <a href="sonification.html"><strong>Code sonification</strong><span>See the exact rules for pitches, chords, and rests.</span></a>

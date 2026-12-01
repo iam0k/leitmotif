@@ -18,6 +18,8 @@ Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-i
 
 A regular-expression tokenizer turns source text into a score. Each identifier gets a repeatable note, the melody picks the chords, and a Web Audio engine plays the score live or renders it to a stereo WAV file. The app is plain HTML, CSS, and JavaScript with no libraries.
 
+Run `node --test` with Node.js 22 to check the engine. Golden-master tests replay every built-in example through a recording `AudioContext` stub and compare its notes, chords, and audio calls with stored snapshots, so a refactor can't change the sound unnoticed. The [development guide](docs/development.md#how-do-i-run-the-tests) explains the suite.
+
 ## Privacy and security
 
 Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this: it allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request. See [Security and privacy](docs/security.md) for the threat model and its limits.

@@ -1,7 +1,7 @@
 <!-- docs-page
 kicker: Development
 title: Run and Test Leitmotif Locally | Leitmotif
-description: Set up Leitmotif locally, test the editor and Web Audio features, and regenerate the sampled Piano bank.
+description: Set up Leitmotif locally, run the automated tests, check the editor and Web Audio features, and regenerate the sampled Piano bank.
 og-description: Set up Leitmotif locally, test its editor and Web Audio features, and regenerate the sampled piano bank.
 twitter-description: Set up Leitmotif locally, test its editor and Web Audio features, and regenerate the sampled piano bank.
 proficiency: Expert
@@ -32,7 +32,9 @@ Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative 
 | --- | --- |
 | Controls, page text, or editor markup | [index.html](../index.html) |
 | Layout, themes, or shared voice colors | [styles/code-sound.css](../styles/code-sound.css) |
-| Token rules, score data, voices, or interaction | [scripts/code-sound.js](../scripts/code-sound.js) |
+| Token rules, score data, styles, harmony, or voices | [scripts/core.js](../scripts/core.js) |
+| Editor, playback, visualizers, WAV export, or the legend | [scripts/code-sound.js](../scripts/code-sound.js) |
+| Automated tests and golden snapshots | [tests/](../tests/) |
 | Theme choice before the first render | [scripts/theme-init.js](../scripts/theme-init.js) |
 | Piano sample selection | [tools/bundle-piano-samples.mjs](../tools/bundle-piano-samples.mjs) |
 | Self-hosted fonts | [tools/fetch-fonts.mjs](../tools/fetch-fonts.mjs), [styles/fonts.css](../styles/fonts.css) |
@@ -40,10 +42,33 @@ Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative 
 | Icons and social image | [assets/icons/](../assets/icons/), [tools/social-card.html](../tools/social-card.html) |
 | Documentation | Markdown in [docs/](.) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md); [tools/build-docs.mjs](../tools/build-docs.mjs) generates `docs/site/` and `sitemap.xml` |
 
-<!-- section: verification | Browser checklist -->
-## How do I verify a change?
+<!-- section: tests | Automated tests -->
+## How do I run the tests?
 
-Use this manual checklist. The project has no automated test suite yet.
+Run the suite from the repository root with Node.js 22. There are no packages to install.
+
+```sh
+node --test
+```
+
+The tests load [`scripts/core.js`](../scripts/core.js), which holds the tokenizer, score builder, harmony, and audio engine, in Node. A stand-in `AudioContext` records every node, connection, and parameter change instead of making sound. That makes the following checks possible without a browser:
+
+- **Golden master.** Each built-in example, in Ambient and Piano, must reproduce the snapshot stored in `tests/golden/`: the notes of every event, the chords of every bar, and a fingerprint of the full Web Audio output. A refactor should leave these files untouched.
+- **Audio invariants.** Every run fails if a parameter is not a finite number, an exponential ramp targets zero, or a node connects to nothing.
+- **Unit tests.** Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, and paste formatting.
+
+When you change the music on purpose, regenerate the snapshots and review the diff before you commit it:
+
+```sh
+UPDATE_GOLDEN=1 node --test
+```
+
+Keep `scripts/core.js` free of `document` and `window` so it still loads in Node. GitHub Actions runs the tests and the docs check on every pull request.
+
+<!-- section: verification | Browser checklist -->
+## How do I verify a change in the browser?
+
+The automated tests cover the score and the sound, not the page. Use this manual checklist for the editor, playback, and layout.
 
 1. Open `index.html` directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use and that **Play** keeps keyboard focus while it loads.
 2. Try **Python · Twinkle** and **Jingle Bells**. Check that Jingle Bells plays the written tune in both Ambient and Piano.
@@ -70,7 +95,7 @@ The Spectrogram shows frequency over time, the Piano Roll shows note pitch and d
 
 </details>
 
-If you hear no sound, check the output volume and press **Play** again. On iPhone, turn off Silent mode. If only Piano fails, check the browser console and verify that `scripts/piano-samples.js` sits beside `scripts/code-sound.js`.
+If you hear no sound, check the output volume and press **Play** again. On iPhone, turn off Silent mode. If only Piano fails, check the browser console and verify that `scripts/piano-samples.js` sits beside `scripts/code-sound.js`. If nothing plays at all, check that `scripts/core.js` loads before `scripts/code-sound.js`.
 
 <!-- section: sample-bank | Regenerate the Piano bank -->
 ## How do I regenerate the Piano sample bank?

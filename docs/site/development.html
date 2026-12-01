@@ -11,7 +11,7 @@
   <link rel="icon" href="../../assets/icons/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="icon" href="../../assets/icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
-  <meta name="description" content="Set up Leitmotif locally, test the editor and Web Audio features, and regenerate the sampled Piano bank.">
+  <meta name="description" content="Set up Leitmotif locally, run the automated tests, check the editor and Web Audio features, and regenerate the sampled Piano bank.">
   <title>Run and Test Leitmotif Locally | Leitmotif</title>
   <link rel="canonical" href="https://iam0k.github.io/leitmotif/docs/site/development.html">
   <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -38,7 +38,7 @@
         "@type": "TechArticle",
         "@id": "https://iam0k.github.io/leitmotif/docs/site/development.html#article",
         "headline": "Run and test the app locally",
-        "description": "Set up Leitmotif locally, test the editor and Web Audio features, and regenerate the sampled Piano bank.",
+        "description": "Set up Leitmotif locally, run the automated tests, check the editor and Web Audio features, and regenerate the sampled Piano bank.",
         "url": "https://iam0k.github.io/leitmotif/docs/site/development.html",
         "mainEntityOfPage": "https://iam0k.github.io/leitmotif/docs/site/development.html",
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
@@ -98,6 +98,7 @@
         <p class="sidebar-title" id="contents-title">On this page</p>
         <a href="#local-http">Serve the app over HTTP</a>
         <a href="#file-map">Where to make changes</a>
+        <a href="#tests">Automated tests</a>
         <a href="#verification">Browser checklist</a>
         <a href="#sample-bank">Regenerate the Piano bank</a>
         <a href="#fonts">Update the fonts</a>
@@ -139,7 +140,9 @@
               <tbody>
                 <tr><th scope="row">Controls, page text, or editor markup</th><td><a href="../../index.html">index.html</a></td></tr>
                 <tr><th scope="row">Layout, themes, or shared voice colors</th><td><a href="../../styles/code-sound.css">styles/code-sound.css</a></td></tr>
-                <tr><th scope="row">Token rules, score data, voices, or interaction</th><td><a href="../../scripts/code-sound.js">scripts/code-sound.js</a></td></tr>
+                <tr><th scope="row">Token rules, score data, styles, harmony, or voices</th><td><a href="../../scripts/core.js">scripts/core.js</a></td></tr>
+                <tr><th scope="row">Editor, playback, visualizers, WAV export, or the legend</th><td><a href="../../scripts/code-sound.js">scripts/code-sound.js</a></td></tr>
+                <tr><th scope="row">Automated tests and golden snapshots</th><td><a href="https://github.com/iam0k/leitmotif/tree/main/tests">tests/</a></td></tr>
                 <tr><th scope="row">Theme choice before the first render</th><td><a href="../../scripts/theme-init.js">scripts/theme-init.js</a></td></tr>
                 <tr><th scope="row">Piano sample selection</th><td><a href="../../tools/bundle-piano-samples.mjs">tools/bundle-piano-samples.mjs</a></td></tr>
                 <tr><th scope="row">Self-hosted fonts</th><td><a href="../../tools/fetch-fonts.mjs">tools/fetch-fonts.mjs</a>, <a href="../../styles/fonts.css">styles/fonts.css</a></td></tr>
@@ -151,9 +154,24 @@
           </div>
         </section>
 
+        <section id="tests">
+          <h2>How do I run the tests?</h2>
+          <p>Run the suite from the repository root with Node.js 22. There are no packages to install.</p>
+          <pre class="code-block"><code>node --test</code></pre>
+          <p>The tests load <a href="../../scripts/core.js"><code>scripts/core.js</code></a>, which holds the tokenizer, score builder, harmony, and audio engine, in Node. A stand-in <code>AudioContext</code> records every node, connection, and parameter change instead of making sound. That makes the following checks possible without a browser:</p>
+          <ul>
+            <li><strong>Golden master.</strong> Each built-in example, in Ambient and Piano, must reproduce the snapshot stored in <code>tests/golden/</code>: the notes of every event, the chords of every bar, and a fingerprint of the full Web Audio output. A refactor should leave these files untouched.</li>
+            <li><strong>Audio invariants.</strong> Every run fails if a parameter is not a finite number, an exponential ramp targets zero, or a node connects to nothing.</li>
+            <li><strong>Unit tests.</strong> Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, and paste formatting.</li>
+          </ul>
+          <p>When you change the music on purpose, regenerate the snapshots and review the diff before you commit it:</p>
+          <pre class="code-block"><code>UPDATE_GOLDEN=1 node --test</code></pre>
+          <p>Keep <code>scripts/core.js</code> free of <code>document</code> and <code>window</code> so it still loads in Node. GitHub Actions runs the tests and the docs check on every pull request.</p>
+        </section>
+
         <section id="verification">
-          <h2>How do I verify a change?</h2>
-          <p>Use this manual checklist. The project has no automated test suite yet.</p>
+          <h2>How do I verify a change in the browser?</h2>
+          <p>The automated tests cover the score and the sound, not the page. Use this manual checklist for the editor, playback, and layout.</p>
           <ol>
             <li>Open <code>index.html</code> directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use and that <strong>Play</strong> keeps keyboard focus while it loads.</li>
             <li>Try <strong>Python · Twinkle</strong> and <strong>Jingle Bells</strong>. Check that Jingle Bells plays the written tune in both Ambient and Piano.</li>
@@ -181,7 +199,7 @@
             </figure>
             <p>The Spectrogram shows frequency over time, the Piano Roll shows note pitch and duration, and Notes shows the score on a live musical staff.</p>
           </details>
-          <p>If you hear no sound, check the output volume and press <strong>Play</strong> again. On iPhone, turn off Silent mode. If only Piano fails, check the browser console and verify that <code>scripts/piano-samples.js</code> sits beside <code>scripts/code-sound.js</code>.</p>
+          <p>If you hear no sound, check the output volume and press <strong>Play</strong> again. On iPhone, turn off Silent mode. If only Piano fails, check the browser console and verify that <code>scripts/piano-samples.js</code> sits beside <code>scripts/code-sound.js</code>. If nothing plays at all, check that <code>scripts/core.js</code> loads before <code>scripts/code-sound.js</code>.</p>
         </section>
 
         <section id="sample-bank">
