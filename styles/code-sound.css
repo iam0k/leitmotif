@@ -153,11 +153,27 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .editor-privacy svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
 .editor-status{margin:0 0 8px;color:var(--ink);font-size:.85rem}
 .editor-status:empty{margin:0}
+/* Notices above the editor: monochrome, so they rely on structure and contrast, not color. */
+.editor-notices{display:grid;gap:8px;margin:0 0 12px}
+.editor-notices:empty{display:none}
+.notice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;padding:12px 8px 12px 14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.notice-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--hover)}
+.notice-icon svg,.notice-close svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notice-text{padding-top:5px}
+.notice-title{margin:0;font-size:.92rem;font-weight:600;line-height:1.35}
+.notice-body{margin:2px 0 0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.notice-close{display:grid;place-items:center;width:32px;height:32px;padding:0;color:var(--muted);background:transparent;border:0;border-radius:50%;cursor:pointer}
+.notice-close:hover{color:var(--ink);background:var(--hover)}
+.notice[data-tone="warning"]{background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1.5px solid var(--ink)}
+.notice[data-tone="warning"] .notice-icon{color:var(--surface);background:var(--ink)}
+.notice[data-tone="warning"] .notice-body{color:var(--ink)}
 .editor-shell{position:relative}
 .editor-actions{position:absolute;z-index:2;top:10px;right:28px;display:flex;gap:6px}
 .editor-action{display:grid;place-items:center;width:32px;height:32px;padding:0;color:var(--ink);background:var(--surface);background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:50%;opacity:.78;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transition:opacity .18s ease,background-color .18s ease,border-color .18s ease}
 .editor-action-text{width:auto;padding:0 10px;border-radius:999px;font:inherit;font-size:.8rem;font-weight:500;line-height:1.2;white-space:nowrap}
 .editor-action[hidden]{display:none}
+.editor-action-share{display:inline-flex;align-items:center;gap:6px}
+.editor-action.editor-action-share svg{width:15px;height:15px}
 .editor-action svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .editor-action:hover{opacity:1;background:color-mix(in srgb,var(--hover) 88%,transparent);border-color:var(--muted)}
 .editor-action:disabled{opacity:.32;cursor:default}

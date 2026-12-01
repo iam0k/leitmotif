@@ -207,6 +207,13 @@ var MAX_STACKED_OPERATORS = 4;
 var DUCK_SECONDS = 0.34;
 // The decibel range of the spectrogram analyser.
 var SPECTROGRAM_MIN_DB = -96, SPECTROGRAM_MAX_DB = -24;
+// Snippet links keep the code in the URL fragment as "#code=<token>". The token
+// starts with "1." for deflate-compressed JSON or "0." for plain JSON, which
+// browsers without CompressionStream write instead.
+const SNIPPET_LINK_PARAM = "code";
+// JSON escapes a control character as six bytes, so no valid snippet is larger.
+const MAX_SNIPPET_JSON_BYTES = MAX_CODE_LENGTH * 6 + 256;
+const MAX_SNIPPET_TOKEN_LENGTH = Math.ceil(MAX_SNIPPET_JSON_BYTES * 4 / 3) + 2;
 
 var RULES = [
   ["comment", /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|#[^\n]*/y],
@@ -970,10 +977,114 @@ function beautify(raw){
   return lines.join("\n");
 }
 
+/* ---------- snippet links ---------- */
+// The fragment never reaches the server. Decoding only parses JSON and checks
+// its fields; the code is never run.
+class SnippetLinkError extends Error {
+  constructor(reason){
+    super("Cannot open the snippet link: " + reason);
+    this.name = "SnippetLinkError";
+    this.reason = reason; // "invalid", "too-long", or "unsupported"
+  }
+}
+
+function canCompress(){ return typeof CompressionStream === "function" && typeof DecompressionStream === "function"; }
+
+function toBase64Url(bytes){
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(text){
+  if (!/^[A-Za-z0-9_-]*$/.test(text) || text.length % 4 === 1) throw new SnippetLinkError("invalid");
+  const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+// Read a stream, but give up once it grows past the limit, so a tiny link
+// cannot expand into a huge amount of memory.
+async function readLimited(stream, limit){
+  const reader = stream.getReader(), chunks = [];
+  let size = 0;
+  for (;;){
+    const {done, value} = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit){
+      reader.cancel().catch(function(){});
+      throw new SnippetLinkError("too-long");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks){ bytes.set(chunk, offset); offset += chunk.length; }
+  return bytes;
+}
+
+async function encodeSnippetLink(code, styleName){
+  if (typeof code !== "string" || code.length > MAX_CODE_LENGTH) throw new SnippetLinkError("too-long");
+  const json = new TextEncoder().encode(JSON.stringify({s:styleName, c:code}));
+  if (!canCompress()) return "0." + toBase64Url(json);
+  const packed = await readLimited(new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw")), Infinity);
+  return "1." + toBase64Url(packed);
+}
+
+async function decodeSnippetLink(token){
+  if (typeof token !== "string") throw new SnippetLinkError("invalid");
+  if (token.length > MAX_SNIPPET_TOKEN_LENGTH) throw new SnippetLinkError("too-long");
+  const format = token.slice(0, 2);
+  if (format !== "0." && format !== "1.") throw new SnippetLinkError("invalid");
+  let json = fromBase64Url(token.slice(2));
+  if (format === "1."){
+    if (!canCompress()) throw new SnippetLinkError("unsupported");
+    try {
+      json = await readLimited(new Blob([json]).stream().pipeThrough(new DecompressionStream("deflate-raw")), MAX_SNIPPET_JSON_BYTES);
+    } catch (error){
+      throw error instanceof SnippetLinkError ? error : new SnippetLinkError("invalid");
+    }
+  }
+  if (json.length > MAX_SNIPPET_JSON_BYTES) throw new SnippetLinkError("too-long");
+  let data;
+  try {
+    data = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(json));
+  } catch {
+    throw new SnippetLinkError("invalid");
+  }
+  if (!data || typeof data !== "object" || typeof data.c !== "string") throw new SnippetLinkError("invalid");
+  if (data.c.length > MAX_CODE_LENGTH) throw new SnippetLinkError("too-long");
+  return {code:data.c, style:typeof data.s === "string" && Object.hasOwn(STYLES, data.s) ? data.s : null};
+}
+
+// Return the token from a "#code=..." fragment, or null when there is none.
+function readSnippetHash(fragment){
+  if (typeof fragment !== "string" || !fragment.startsWith("#")) return null;
+  return new URLSearchParams(fragment.slice(1)).get(SNIPPET_LINK_PARAM);
+}
+
+function snippetHash(token){ return "#" + SNIPPET_LINK_PARAM + "=" + token; }
+
+/* ---------- hidden direction marks ---------- */
+// Invisible Unicode controls that reorder how text displays, so code can look
+// different from what it does ("Trojan Source", CVE-2021-42574).
+const DIRECTION_CONTROLS = /[‪-‮⁦-⁩]/;
+
+// Return the 1-based line numbers that contain direction controls.
+function hiddenDirectionLines(text){
+  if (!DIRECTION_CONTROLS.test(text)) return [];
+  const lines = [];
+  text.split("\n").forEach(function(line, i){ if (DIRECTION_CONTROLS.test(line)) lines.push(i + 1); });
+  return lines;
+}
+
 globalThis.LeitmotifCore = Object.freeze({
   JINGLE_HEADER, SAMPLES, CONTROL, KEYWORDS, CONTEXTUAL_KEYWORDS, MAX_CODE_LENGTH, MAX_EVENTS,
   BAR, MAX_STACKED_OPERATORS, DUCK_SECONDS, SPECTROGRAM_MIN_DB, SPECTROGRAM_MAX_DB, tokenize,
   indentUnit, hash, panOf, build, STYLES, F_MINOR, JINGLE_BPM, mtof, inRange, swingStep,
-  createAudioEngine, beautify
+  createAudioEngine, beautify, MAX_SNIPPET_TOKEN_LENGTH, SnippetLinkError, encodeSnippetLink,
+  decodeSnippetLink, readSnippetHash, snippetHash, hiddenDirectionLines
 });
 })();

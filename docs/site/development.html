@@ -127,7 +127,7 @@
 
         <section id="local-http">
           <h2>How do I serve Leitmotif over HTTP?</h2>
-          <p>For most work, open the file directly. To test <strong>Share</strong>, serve the project over HTTP. If you have Python 3, run this command from the repository root:</p>
+          <p>For most work, open the file directly. To test <strong>Share</strong> and snippet links, serve the project over HTTP; opened from disk, <strong>Share code</strong> builds links to the published site instead. If you have Python 3, run this command from the repository root:</p>
           <pre class="code-block"><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
           <p>Open <code>http://127.0.0.1:8000/</code>. The local server keeps the page and its relative paths intact. Opened from disk, Chromium browsers block the local font files and show system fonts instead, so check typography over HTTP.</p>
         </section>
@@ -162,7 +162,7 @@
           <ul>
             <li><strong>Golden master.</strong> Each built-in example, in Ambient and Piano, must reproduce the snapshot stored in <code>tests/golden/</code>: the notes of every event, the chords of every bar, and a fingerprint of the full Web Audio output. A refactor should leave these files untouched.</li>
             <li><strong>Audio invariants.</strong> Every run fails if a parameter is not a finite number, an exponential ramp targets zero, or a node connects to nothing.</li>
-            <li><strong>Unit tests.</strong> Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, and paste formatting.</li>
+            <li><strong>Unit tests.</strong> Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, paste formatting, and snippet links: round trips, malformed and oversized links, and browsers without <code>CompressionStream</code>, plus the hidden-character check.</li>
           </ul>
           <p>When you change the music on purpose, regenerate the snapshots and review the diff before you commit it:</p>
           <pre class="code-block"><code>UPDATE_GOLDEN=1 node --test</code></pre>
@@ -179,6 +179,7 @@
             <li>Play the pasted snippet and select <strong>C#</strong> during playback. Check that playback stops and the example has syntax colors. Press <strong>Play</strong> again and check that the active highlight follows the example's tokens.</li>
             <li>Try <strong>Undo</strong> after <strong>Clear</strong>. Switch between two examples and use <strong>Back to my code</strong> to restore your draft.</li>
             <li>Switch among <strong>Spectrogram</strong>, <strong>Piano Roll</strong>, and <strong>Notes</strong> during playback. Use <strong>Save WAV</strong> on a short snippet and play the file.</li>
+            <li>Over HTTP, choose <strong>Piano</strong>, edit the code, and select <strong>Share code</strong>. Open the copied link in a new tab and check that the code and style match and the <strong>Code from a link</strong> note appears. Remove the last few characters of the link and check that the page reports an incomplete link. Paste a line containing U+202E and check that the <strong>Hidden characters</strong> warning names it.</li>
             <li>Check both themes and a narrow mobile viewport. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> through the controls and arrow keys in the style menu.</li>
             <li>Enable reduced motion, then play Jingle Bells. Check that the snow stays still.</li>
             <li>If you changed the docs, run <code>node tools/build-docs.mjs --check</code>.</li>

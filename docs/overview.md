@@ -1,7 +1,7 @@
 <!-- docs-page
 kicker: Overview
 title: Get Started: Hear Your Code as Music | Leitmotif
-description: Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, and export a stereo WAV.
+description: Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, export a stereo WAV, and share a link to your code.
 og-description: Get started with Leitmotif, a browser tool that turns source code into music with live visualizations and WAV export.
 twitter-description: Get started with Leitmotif and turn source code into music with live visualizations and WAV export.
 proficiency: Beginner
@@ -50,14 +50,26 @@ Leitmotif reads your code as text and turns each piece into a note, a beat, or a
 
 The visualizer opens on **Piano Roll**. Switch among **Spectrogram**, **Piano Roll**, and **Notes** at any time. The editor highlights active tokens. **Meet the little code orchestra** shows the instruments for the current arrangement.
 
-**Undo** restores cleared code. **Back to my code** restores your draft after you try an example. Use **Tab** and **Shift+Tab** to move through the controls. Use arrow keys in the style menu. The [accessibility statement](accessibility.md) covers keyboard, screen reader, and reduced-motion support.
+**Undo** restores cleared code. **Back to my code** restores your draft after you try an example or open a link. Use **Tab** and **Shift+Tab** to move through the controls. Use arrow keys in the style menu. The [accessibility statement](accessibility.md) covers keyboard, screen reader, and reduced-motion support.
 
 Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snow stays still when you enable reduced motion.
+
+<!-- section: share | Share your code -->
+## How do I share my code?
+
+Select **Share code** in the top corner of the editor. Leitmotif puts the code and the selected style into a link, then opens your device's share menu or copies the link. Whoever opens the link gets your code in the editor with the same style, and hears the same notes and rhythm when they press **Play**. Linked code never starts playing by itself, and a **Code from a link** note above the editor reminds the visitor that someone else wrote it.
+
+> [!IMPORTANT]
+> The link contains your code. Anyone who has it can read the code, so remove passwords, API keys, and other secrets before you share.
+
+Longer snippets make longer links. Past about 8,000 characters, some chat apps and sites may cut a link off, so Leitmotif warns you when it copies one. If a link arrives incomplete, Leitmotif says so instead of opening part of the code. **Back to my code** returns to your draft after you open a link.
+
+If any code in the editor, linked or pasted, contains invisible characters that change the direction of text, a **Hidden characters** warning names the lines. Such characters can make code look different from what it does, so check it before you copy it anywhere.
 
 <!-- section: privacy-and-limits | Privacy and limits -->
 ## What happens to my code, and what are the limits?
 
-Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The **Share** control sends the page address when you open the app over HTTP or HTTPS. See [Security and privacy](security.md) for details.
+Leitmotif reads code as plain text in the current tab. It never executes or uploads your code, and it doesn't save it between visits. **Share code** carries the code inside the link itself, not on a server. The footer's **Share** sends only the page address. See [Security and privacy](security.md) for details.
 
 The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. A snippet with more than 4,000 notes and rests plays only the first 4,000 and shows a notice.
 

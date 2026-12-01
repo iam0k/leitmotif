@@ -16,7 +16,7 @@ Leitmotif is an open-source code sonification app built as a static web page. Op
 <!-- section: local-http | Serve the app over HTTP -->
 ## How do I serve Leitmotif over HTTP?
 
-For most work, open the file directly. To test **Share**, serve the project over HTTP. If you have Python 3, run this command from the repository root:
+For most work, open the file directly. To test **Share** and snippet links, serve the project over HTTP; opened from disk, **Share code** builds links to the published site instead. If you have Python 3, run this command from the repository root:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -55,7 +55,7 @@ The tests load [`scripts/core.js`](../scripts/core.js), which holds the tokenize
 
 - **Golden master.** Each built-in example, in Ambient and Piano, must reproduce the snapshot stored in `tests/golden/`: the notes of every event, the chords of every bar, and a fingerprint of the full Web Audio output. A refactor should leave these files untouched.
 - **Audio invariants.** Every run fails if a parameter is not a finite number, an exponential ramp targets zero, or a node connects to nothing.
-- **Unit tests.** Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, and paste formatting.
+- **Unit tests.** Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, paste formatting, and snippet links: round trips, malformed and oversized links, and browsers without `CompressionStream`, plus the hidden-character check.
 
 When you change the music on purpose, regenerate the snapshots and review the diff before you commit it:
 
@@ -76,9 +76,10 @@ The automated tests cover the score and the sound, not the page. Use this manual
 4. Play the pasted snippet and select **C#** during playback. Check that playback stops and the example has syntax colors. Press **Play** again and check that the active highlight follows the example's tokens.
 5. Try **Undo** after **Clear**. Switch between two examples and use **Back to my code** to restore your draft.
 6. Switch among **Spectrogram**, **Piano Roll**, and **Notes** during playback. Use **Save WAV** on a short snippet and play the file.
-7. Check both themes and a narrow mobile viewport. Use **Tab** and **Shift+Tab** through the controls and arrow keys in the style menu.
-8. Enable reduced motion, then play Jingle Bells. Check that the snow stays still.
-9. If you changed the docs, run `node tools/build-docs.mjs --check`.
+7. Over HTTP, choose **Piano**, edit the code, and select **Share code**. Open the copied link in a new tab and check that the code and style match and the **Code from a link** note appears. Remove the last few characters of the link and check that the page reports an incomplete link. Paste a line containing U+202E and check that the **Hidden characters** warning names it.
+8. Check both themes and a narrow mobile viewport. Use **Tab** and **Shift+Tab** through the controls and arrow keys in the style menu.
+9. Enable reduced motion, then play Jingle Bells. Check that the snow stays still.
+10. If you changed the docs, run `node tools/build-docs.mjs --check`.
 
 ### What should playback look like on mobile?
 

@@ -32,7 +32,8 @@ Yes. Every control is a native button or link, so **Enter** and **Space** work e
 ## What do screen readers announce?
 
 - The editor is a labeled multi-line text box, **Code to sonify**, and reports when it becomes read-only during playback.
-- Status lines announce Piano loading, a shortened playback, WAV export progress and errors, **Clear** and **Undo**, and **Share** results.
+- Status lines announce Piano loading, a shortened playback, WAV export progress and errors, **Clear** and **Undo**, **Share** and **Share code** results, and the notes above the editor: **Code from a link**, a link that couldn't be opened, and **Hidden characters**.
+- Each note pairs an icon with a title and a sentence, so it never depends on color. Its dismiss button is in the tab order, and dismissing a note moves focus to the editor.
 - While the Piano samples load, **Play** stays in the tab order and reports itself as unavailable instead of disappearing.
 - **Play** becomes **Stop** during playback. The style menu reports which style is selected, and the visualizer buttons report which view is on.
 - The visualizer canvas is labeled with the current view, such as **Live spectrogram**. Decorative symbols and the compact spectrum are hidden from assistive technology.

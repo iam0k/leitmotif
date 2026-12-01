@@ -11,7 +11,7 @@
   <link rel="icon" href="../../assets/icons/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="icon" href="../../assets/icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
-  <meta name="description" content="Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, and export a stereo WAV.">
+  <meta name="description" content="Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, export a stereo WAV, and share a link to your code.">
   <title>Get Started: Hear Your Code as Music | Leitmotif</title>
   <link rel="canonical" href="https://iam0k.github.io/leitmotif/docs/site/">
   <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -38,7 +38,7 @@
         "@type": "TechArticle",
         "@id": "https://iam0k.github.io/leitmotif/docs/site/#article",
         "headline": "Hear your code with Leitmotif",
-        "description": "Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, and export a stereo WAV.",
+        "description": "Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, export a stereo WAV, and share a link to your code.",
         "url": "https://iam0k.github.io/leitmotif/docs/site/",
         "mainEntityOfPage": "https://iam0k.github.io/leitmotif/docs/site/",
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
@@ -99,6 +99,7 @@
         <a href="#examples">Examples to try</a>
         <a href="#sound">How code becomes music</a>
         <a href="#editor">Editor and playback</a>
+        <a href="#share">Share your code</a>
         <a href="#privacy-and-limits">Privacy and limits</a>
         <a href="#license-and-credits">License and credits</a>
       </nav>
@@ -163,13 +164,27 @@
         <section id="editor">
           <h2>What can I do during playback?</h2>
           <p>The visualizer opens on <strong>Piano Roll</strong>. Switch among <strong>Spectrogram</strong>, <strong>Piano Roll</strong>, and <strong>Notes</strong> at any time. The editor highlights active tokens. <strong>Meet the little code orchestra</strong> shows the instruments for the current arrangement.</p>
-          <p><strong>Undo</strong> restores cleared code. <strong>Back to my code</strong> restores your draft after you try an example. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> to move through the controls. Use arrow keys in the style menu. The <a href="accessibility.html">accessibility statement</a> covers keyboard, screen reader, and reduced-motion support.</p>
+          <p><strong>Undo</strong> restores cleared code. <strong>Back to my code</strong> restores your draft after you try an example or open a link. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> to move through the controls. Use arrow keys in the style menu. The <a href="accessibility.html">accessibility statement</a> covers keyboard, screen reader, and reduced-motion support.</p>
           <p>Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snow stays still when you enable reduced motion.</p>
+        </section>
+
+        <section id="share">
+          <h2>How do I share my code?</h2>
+          <p>Select <strong>Share code</strong> in the top corner of the editor. Leitmotif puts the code and the selected style into a link, then opens your device's share menu or copies the link. Whoever opens the link gets your code in the editor with the same style, and hears the same notes and rhythm when they press <strong>Play</strong>. Linked code never starts playing by itself, and a <strong>Code from a link</strong> note above the editor reminds the visitor that someone else wrote it.</p>
+          <div class="docs-callout docs-callout--important" role="note">
+            <span class="docs-callout-mark" aria-hidden="true">ƒ</span>
+            <div class="docs-callout-copy">
+              <strong class="docs-callout-label">Important</strong>
+              <p>The link contains your code. Anyone who has it can read the code, so remove passwords, API keys, and other secrets before you share.</p>
+            </div>
+          </div>
+          <p>Longer snippets make longer links. Past about 8,000 characters, some chat apps and sites may cut a link off, so Leitmotif warns you when it copies one. If a link arrives incomplete, Leitmotif says so instead of opening part of the code. <strong>Back to my code</strong> returns to your draft after you open a link.</p>
+          <p>If any code in the editor, linked or pasted, contains invisible characters that change the direction of text, a <strong>Hidden characters</strong> warning names the lines. Such characters can make code look different from what it does, so check it before you copy it anywhere.</p>
         </section>
 
         <section id="privacy-and-limits">
           <h2>What happens to my code, and what are the limits?</h2>
-          <p>Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The <strong>Share</strong> control sends the page address when you open the app over HTTP or HTTPS. See <a href="security.html">Security and privacy</a> for details.</p>
+          <p>Leitmotif reads code as plain text in the current tab. It never executes or uploads your code, and it doesn't save it between visits. <strong>Share code</strong> carries the code inside the link itself, not on a server. The footer's <strong>Share</strong> sends only the page address. See <a href="security.html">Security and privacy</a> for details.</p>
           <p>The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. A snippet with more than 4,000 notes and rests plays only the first 4,000 and shows a notice.</p>
           <div class="docs-callout docs-callout--important" role="note">
             <span class="docs-callout-mark" aria-hidden="true">ƒ</span>

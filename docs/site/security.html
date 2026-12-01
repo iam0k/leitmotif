@@ -37,7 +37,7 @@
       {
         "@type": "TechArticle",
         "@id": "https://iam0k.github.io/leitmotif/docs/site/security.html#article",
-        "headline": "Your code stays in the tab",
+        "headline": "Your code stays in the tab until you share it",
         "description": "How Leitmotif keeps pasted source code in the browser tab, never executes it, blocks outside requests with a Content Security Policy, and verifies third-party assets.",
         "url": "https://iam0k.github.io/leitmotif/docs/site/security.html",
         "mainEntityOfPage": "https://iam0k.github.io/leitmotif/docs/site/security.html",
@@ -98,6 +98,7 @@
         <p class="sidebar-title" id="contents-title">On this page</p>
         <a href="#threats">What Leitmotif protects</a>
         <a href="#code">Pasted code</a>
+        <a href="#links">Snippet links</a>
         <a href="#csp">Content Security Policy</a>
         <a href="#supply-chain">Third-party files</a>
         <a href="#limits">Limits</a>
@@ -119,13 +120,13 @@
       <article>
         <header class="article-header">
           <p class="kicker">Security</p>
-          <h1>Your code stays in the tab</h1>
+          <h1>Your code stays in the tab until you share it</h1>
           <p class="lede">Leitmotif, an open-source code sonification tool, asks people to paste source code that may be private. This page explains what the app protects, the risks it guards against, and the limits of those protections.</p>
         </header>
 
         <section id="threats">
           <h2>What does Leitmotif protect, and from what?</h2>
-          <p>Leitmotif protects the code you paste and the device you paste it on. It guards against three risks:</p>
+          <p>Leitmotif protects the code you paste and the device you paste it on. It guards against five risks:</p>
           <div class="table-frame">
             <table class="table-stack" role="table" aria-label="Leitmotif threat model">
               <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Risk</th><th scope="col" role="columnheader">Example</th><th scope="col" role="columnheader">Protection</th></tr></thead>
@@ -145,6 +146,16 @@
                   <td role="cell"><span class="table-field" aria-hidden="true">Example</span>A downloaded sample or font file is changed at the source.</td>
                   <td role="cell"><span class="table-field" aria-hidden="true">Protection</span>The app has no runtime dependencies, and build tools check every downloaded file against a pinned SHA-256 hash.</td>
                 </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">A crafted snippet link</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Example</span>A link carries a malformed or oversized payload.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Protection</span>Leitmotif parses a link only as JSON, caps its size before and during decompression, and shows the code as text.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Code that misleads the reader</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Example</span>Invisible direction characters make code read differently from what it does, or a comment asks the visitor to run something.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Protection</span>A warning names the lines with direction characters, and a note marks linked code as written by someone else.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -156,13 +167,32 @@
             <li><strong>It stays in the tab.</strong> Leitmotif keeps your code and drafts in the page's memory. Closing or reloading the tab discards them.</li>
             <li><strong>It's read as plain text.</strong> Paste and drop accept only the <code>text/plain</code> format, and the editor displays source as text nodes, never as HTML.</li>
             <li><strong>It never runs.</strong> Leitmotif tokenizes the text to build a score. Even the Jingle Bells example, a Python score table, is read as data without running Python.</li>
-            <li><strong>It isn't shared.</strong> <strong>Share</strong> sends only the page address, with any query string or fragment removed.</li>
+            <li><strong>It's shared only when you ask.</strong> <strong>Share code</strong> puts the code into a link, as described below. The footer's <strong>Share</strong> sends only the page address, with any query string or fragment removed.</li>
           </ul>
           <div class="docs-callout docs-callout--note" role="note">
             <span class="docs-callout-mark" aria-hidden="true">♪</span>
             <div class="docs-callout-copy">
               <strong class="docs-callout-label">Note</strong>
               <p>The only value Leitmotif stores is your theme choice, under the <code>leitmotif-theme</code> key in local storage. There are no cookies, analytics, or tracking scripts.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="links">
+          <h2>What's inside a snippet link?</h2>
+          <p><strong>Share code</strong> builds a link such as <code>https://iam0k.github.io/leitmotif/#code=1.…</code>. The part after <code>code=</code> holds the code and the style name as JSON, compressed with the browser's <code>CompressionStream</code> and written in URL-safe Base64. Browsers without <code>CompressionStream</code> write the same JSON uncompressed, after <code>0.</code> instead of <code>1.</code>.</p>
+          <ul>
+            <li><strong>The server never sees the code.</strong> It sits in the fragment, the part after <code>#</code>, which browsers keep to themselves and never send in a request. GitHub Pages receives only the page address.</li>
+            <li><strong>Anyone with the link can read the code.</strong> The link isn't encrypted; decoding it takes a few lines of code.</li>
+            <li><strong>Opening a link is safe.</strong> Leitmotif decodes the link in the tab, parses only JSON, accepts only a known style name, and loads the code as text, like a paste. It never runs the code or starts playback. A <strong>Code from a link</strong> note says that someone else wrote the code. A link that is too long, cut off, or malformed shows a message and loads nothing.</li>
+            <li><strong>Hidden characters are flagged.</strong> Unicode direction controls (U+202A–U+202E and U+2066–U+2069) can reorder how code displays, an attack known as Trojan Source. When the editor contains any, from a link or a paste, a warning names the lines. Leitmotif shows the code unchanged, so what you see is what was shared.</li>
+            <li><strong>Size is capped.</strong> Linked code has the editor's 64,000-character limit. Decompression stops as soon as the output grows past what a snippet of that size could need, so a short link can't expand into a large amount of memory.</li>
+          </ul>
+          <div class="docs-callout docs-callout--note" role="note">
+            <span class="docs-callout-mark" aria-hidden="true">♪</span>
+            <div class="docs-callout-copy">
+              <strong class="docs-callout-label">Note</strong>
+              <p>Like any address, an opened snippet link is saved in the browser history with its code. Apps that receive the link, such as chat apps and link shorteners, can keep a copy too.</p>
             </div>
           </div>
         </section>
@@ -178,7 +208,7 @@ img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'</code></p
             <li><code>fetch()</code>, XHR, and WebSocket connections are blocked, and images load only from the site itself.</li>
             <li>Plugins, form submissions, and <code>&lt;base&gt;</code> URL rewrites are disabled.</li>
           </ul>
-          <p>The Piano samples ship inside a local script and are decoded in the browser, so they need no media requests. <strong>Save WAV</strong> creates the file in memory and downloads it from a local object URL.</p>
+          <p>The Piano samples ship inside a local script and are decoded in the browser, so they need no media requests. Snippet links are compressed and decompressed in memory, so they need no requests either. <strong>Save WAV</strong> creates the file in memory and downloads it from a local object URL.</p>
         </section>
 
         <section id="supply-chain">
@@ -196,7 +226,7 @@ img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'</code></p
           <ul>
             <li><strong>Framing.</strong> A <code>&lt;meta&gt;</code> policy can't set <code>frame-ancestors</code>, so another site can show Leitmotif in a frame. The app has no accounts or sensitive actions, which keeps that risk low.</li>
             <li><strong>Browser extensions.</strong> Extensions can read any page, including the editor. The policy doesn't restrict them.</li>
-            <li><strong>Your own copies.</strong> A WAV export or text you copy elsewhere is outside Leitmotif's control.</li>
+            <li><strong>Your own copies.</strong> A WAV export, text you copy elsewhere, or a snippet link you share is outside Leitmotif's control.</li>
             <li><strong>Size limits.</strong> The editor accepts up to 64,000 UTF-16 code units, and playback covers at most 4,000 notes and rests. These caps limit how much work one paste can create, but a slow device can still lag on a long snippet.</li>
           </ul>
           <div class="read-next">

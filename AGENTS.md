@@ -19,8 +19,8 @@ The site uses plain HTML, CSS, and JavaScript with no build step for the app and
 index.html                 App entry point: markup, static Ambient legend, head metadata, JSON-LD
 scripts/
   theme-init.js            Applies the stored theme before any stylesheet loads (app and docs)
-  core.js                  DOM-free core: tokenizer, score, styles, harmony, audio engine, beautify;
-                           exposes window.LeitmotifCore and also loads in Node for the tests
+  core.js                  DOM-free core: tokenizer, score, styles, harmony, audio engine, beautify,
+                           snippet links; exposes window.LeitmotifCore and also loads in Node for the tests
   code-sound.js            The page: editor, transport, scheduler, visualizers, WAV export, legend
   piano-samples.js         Generated Piano sample bank (about 1.26 MB), loaded on first Piano use
   share-page.js            Footer Share button for the app and docs (Web Share, clipboard fallback)
@@ -47,7 +47,7 @@ tools/
   social-card.html         Template for assets/social-card.png
 tests/
   *.test.mjs               Node test runner suites (node --test): golden master, tokenizer,
-                           score, music, beautify
+                           score, music, beautify, links
   golden/                  Snapshots of every example's notes, chords, and audio fingerprint
   helpers/                 Loads core.js in Node; recording AudioContext stub
 .github/workflows/
@@ -154,7 +154,8 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - `readEditor()` reads the editor as rendered text. Typed line breaks can arrive as `<br>` or block elements, which `textContent` ignores; a final `<br>` is the browser's caret placeholder and is not counted. Paste and drop insert through `execCommand("insertText")` so they stay undoable.
 - The editor spans the full content width. Below it, “Meet the little code orchestra” groups the selected style's instruments into Melody, Rhythm, and Texture cards that stack on narrow screens. `index.html` contains the default Ambient legend so crawlers and readers without JavaScript see it; `renderOrchestra()` replaces it with the same markup. Update the static copy when `ORCHESTRA_VOICES` or `ORCHESTRA_SECTIONS` change for Ambient.
 - A semi-transparent SVG icon button for Clear sits inside the editor's top-right corner. Keep its English `aria-label` and `title` attributes. It is disabled during playback. Pasting remains available through native keyboard and context-menu actions.
-- Clear offers one-step Undo. Clear and Undo announce the change in the editor status line. Loading an example saves the visitor's current draft and style in memory for Back to my code. Switching between built-in examples keeps the draft. Editing an example makes that version the current draft.
+- Clear offers one-step Undo. Clear and Undo announce the change in the editor status line. Loading an example or a snippet link saves the visitor's current draft and style in memory for Back to my code (`loadSnippet()`). Switching between built-in examples keeps the draft. Editing an example makes that version the current draft.
+- Share code, a text button beside Clear, puts the code and the selected style into a snippet link: `#code=` followed by `1.` and URL-safe Base64 of deflate-raw JSON `{s, c}` from `CompressionStream`, or `0.` and plain JSON where that API is missing. `encodeSnippetLink()` and `decodeSnippetLink()` live in `core.js`; decoding parses only JSON, accepts only a known style, enforces the 64,000-unit code limit, and caps decompressed bytes so a short link cannot expand into a large payload. The button uses Web Share, then the clipboard, then the address bar, and stays enabled during playback. Opened from disk, it links to the canonical site. Links never change the address bar otherwise. On load and on `hashchange`, `openSnippetLink()` opens a link's code without playing it and shows the "Code from a link" notice; a broken link shows a warning notice and keeps the current code (or the C# example on first load). Share code warns when a link exceeds `LONG_SNIPPET_LINK_LENGTH` (8,000) characters. The footer Share still sends only the page address.
 - Paste formatting normalizes line endings, converts tabs to four spaces, trims trailing whitespace, and removes common leading indentation without rewriting syntax.
 - Paste and drop read only `text/plain`. Text dragged within the editor moves natively; text dropped from elsewhere is inserted as a copy. Render source with text nodes and keep insertion ranges inside the editor. The editor limits source to 64,000 UTF-16 code units and restores the last valid text if a native edit exceeds the limit.
 - Tab and Shift+Tab use the browser's native focus order, which follows the document order and includes the editor. Do not intercept Tab or add positive `tabindex` values. The music style menu uses arrow keys, and Tab closes it and continues from the style button. Keyboard focus shows a dismissible hint and a translucent outline with at least 3:1 contrast. The editor hint hides after 2.5 seconds.
@@ -179,6 +180,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 ## Conventions
 
 - Follow the language rules at the top of this file.
+- Notices above the editor (`showNotice()`, `hideNotice()`, `#editorNotices`, a status region) carry persistent messages, one per key: `link` ("Code from a link", or a link that couldn't be opened) and `hidden` (direction controls found by `hiddenDirectionLines()`, named by line). Each has an icon, a title, a sentence, and a dismiss button that returns focus to the editor. Editing or replacing the code retires the `link` notice; the `hidden` notice follows the editor text, including pastes, and a dismissal holds until the affected lines change. Notices stay monochrome: info cards use the surface and line colors, warnings an `--ink` border, a light ink tint, and an inverted icon. Short, transient messages stay in the one-line editor status.
 - Keep the application chrome monochrome: warm white and neutral gray in light mode, black and graphite in dark mode. Color is reserved for syntax highlighting, the legend, active tokens, music visualizations, and the Christmas backdrop.
 - Light and dark themes use CSS custom properties on `:root`, `prefers-color-scheme`, and `data-theme`. The UI toggle stores an explicit choice in `localStorage`; without one, the page follows the system preference.
 - Voice colors (`--c-*`) are shared by the legend, syntax highlighting, and piano roll. Legend rows pick their color through a `data-voice` attribute and a matching `.orchestra-voice[data-voice]` rule, not an inline style, so the static legend passes the CSP. Add a new voice color everywhere it is represented.
@@ -186,7 +188,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - Keep the current version free of external JavaScript libraries; use the Web Audio API directly.
 - Tools in `tools/` that download third-party files must pin a commit where the source allows it and verify a SHA-256 hash for every file, so regenerated assets stay identical unless the pins change on purpose.
 - Every HTML page declares a Content Security Policy in a `<meta http-equiv>` tag right after `<meta charset>`, because GitHub Pages cannot send headers. It sets `default-src 'none'` and allows only scripts, styles, fonts, and images from the page's own origin; `object-src` and `base-uri` are `'none'`. Do not add inline scripts, inline event handlers, `style` attributes, or `data:` URLs. Do not add resources from other origins.
-- The browser baseline is Chrome and Edge 111+, Firefox 136+, and Safari 16.2+ (set by CSS `color-mix()`, `Object.hasOwn`, and `contenteditable="plaintext-only"`). Do not add fallbacks for older browsers. Feature checks remain only for APIs outside the baseline: the CSS Custom Highlight API, Web Share, the Clipboard API, and caret lookup from a point.
+- The browser baseline is Chrome and Edge 111+, Firefox 136+, and Safari 16.2+ (set by CSS `color-mix()`, `Object.hasOwn`, and `contenteditable="plaintext-only"`). Do not add fallbacks for older browsers. Feature checks remain only for APIs outside the baseline: the CSS Custom Highlight API, Web Share, the Clipboard API, caret lookup from a point, and `CompressionStream` for snippet links.
 - Declare constants near the top of each script and page elements and shared state in the block before the functions that read them. The file still mixes `var` with newer syntax; use `const` and `let` in new code and convert the rest during the TypeScript refactor.
 - Maintain visible focus states and a responsive layout down to mobile widths.
 - Keep text, including syntax colors, at 4.5:1 contrast or more against its background in both themes. Do not lower text contrast with `opacity`.
@@ -202,7 +204,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - Changing tempo during playback can slightly desynchronize token events and the harmony clock.
 - Playback is capped at 4,000 events (`MAX_EVENTS`). Live playback shows a notice when a snippet is truncated.
 - Harmony selection is simple and can choose surprising chords.
-- There is no video export or shareable URL.
+- There is no video export. Snippet links are not shortened, so long snippets make long links.
 
 ## Verification
 
@@ -210,7 +212,7 @@ Run `node --test` from the repository root (Node 22, no packages to install). Th
 
 - **Golden master** (`tests/golden.test.mjs`): every built-in example in Ambient and Piano, plus C# with the F minor header, must reproduce its snapshot in `tests/golden/`: each event's notes, each bar's chords, and a SHA-256 fingerprint of every Web Audio node, connection, and parameter change. `Math.random` is seeded during these runs. A refactor must pass without touching the snapshots. When a change to the music or sound is intended, run `UPDATE_GOLDEN=1 node --test` and review the snapshot diff in the same change.
 - **Audio invariants:** every recorded run fails on a non-finite audio parameter, an `exponentialRampToValueAtTime` value that is not positive, or `connect(undefined)`.
-- **Unit tests:** tokenizer rules and known limitations, event durations and depth, operator stacking, length and event limits, the Jingle Bells table, FNV-1a hashing, panning, scales, swing, chord choice, and `beautify()`.
+- **Unit tests:** tokenizer rules and known limitations, event durations and depth, operator stacking, length and event limits, the Jingle Bells table, FNV-1a hashing, panning, scales, swing, chord choice, `beautify()`, and snippet links (round trips, malformed and oversized tokens, decompression bombs, and browsers without `CompressionStream`), and hidden direction marks.
 
 GitHub Actions runs `node --test` and `node tools/build-docs.mjs --check` on every pull request and push to `main`.
 
@@ -220,12 +222,11 @@ Manual verification still covers the page: open `index.html`, try every example,
 
 1. **Refactor into a project:** Vite + TypeScript with `tokenizer`, `score`, `harmony`, `instruments`, `engine`, `ui`, and `roll` modules. Preserve behavior and sound: the golden-master tests must pass with unchanged snapshots.
 2. **Extend test coverage:** move the Node suite to Vitest with the refactor, then add the scheduler, live tempo changes, WAV encoding, and the editor (paste, drop, undo, and the length limit) in a DOM environment.
-3. **Sharing:** encode code into a compressed URL hash.
-4. **Video export:** combine canvas and audio through `MediaRecorder`.
-5. **Real parsing:** tree-sitter WASM for C#, JavaScript/TypeScript, Python, and Java.
-6. **New mapping rules:** function declarations as themes, `return` as a cadence, method complexity as dissonance, and exceptions as sharp accents.
-7. **Comparisons:** sonify the same algorithm across languages or compare open repositories such as `dotnet/winforms` and `dotnet/aspnetcore`.
-8. **Sound:** improve percussion, instruments, and user-configurable mapping rules.
+3. **Video export:** combine canvas and audio through `MediaRecorder`.
+4. **Real parsing:** tree-sitter WASM for C#, JavaScript/TypeScript, Python, and Java.
+5. **New mapping rules:** function declarations as themes, `return` as a cadence, method complexity as dissonance, and exceptions as sharp accents.
+6. **Comparisons:** sonify the same algorithm across languages or compare open repositories such as `dotnet/winforms` and `dotnet/aspnetcore`.
+7. **Sound:** improve percussion, instruments, and user-configurable mapping rules.
 
 ## Suggested next refactoring request
 

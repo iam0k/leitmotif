@@ -4,7 +4,8 @@
 // The score builder and audio engine live in core.js, which the tests also load.
 const {
   SAMPLES, MAX_CODE_LENGTH, MAX_EVENTS, SPECTROGRAM_MIN_DB, SPECTROGRAM_MAX_DB, hash, build,
-  STYLES, JINGLE_BPM, swingStep, createAudioEngine, beautify
+  STYLES, JINGLE_BPM, swingStep, createAudioEngine, beautify, SnippetLinkError, encodeSnippetLink,
+  decodeSnippetLink, readSnippetHash, snippetHash, hiddenDirectionLines
 } = LeitmotifCore;
 
 /* ---------- timing, export, and visualization constants ---------- */
@@ -40,6 +41,19 @@ var MOTIF_CUE_SECONDS = 1.5, ROLL_FADE_SECONDS = 4.5;
 const PLAY_SCROLL_MIN_CODE_PX = 240, PLAY_SCROLL_MARGIN_PX = 12;
 // Below this many visible pixels, the active token follows the editor's own box.
 const FOLLOW_MIN_VISIBLE_PX = 80;
+// Some chat apps and sites cut off links longer than this, so Share code warns.
+const LONG_SNIPPET_LINK_LENGTH = 8000;
+const NOTICE_ICONS = {
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  warning: "M12 4 2.5 20h19L12 4Zm0 6v4.5m0 2.5v.01",
+  error: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5v5.5m0 2.5v.01",
+  close: "M6 6l12 12M18 6 6 18"
+};
+const SNIPPET_LINK_ERRORS = {
+  invalid: "It may be incomplete. Ask whoever shared it for the full link.",
+  "too-long": "The code in it is longer than Leitmotif can open.",
+  unsupported: "This browser can’t open compressed code links. Try a current version of Chrome, Edge, Firefox, or Safari."
+};
 var TOKEN_CLASSES = ["ctrl", "kw", "name", "call", "type", "str", "num", "com", "punct", "op"];
 
 /* ---------- orchestra legend ---------- */
@@ -169,6 +183,10 @@ var spectrogram = null;
 var spectrogramPalette = createSpectrogramPalette();
 var highlightFrame = null, largeRefreshTimer = null, composing = false, draggingInEditor = false;
 var undoClearBtn = document.getElementById("undoClear"), restoreCodeBtn = document.getElementById("restoreCode");
+const shareCodeBtn = document.getElementById("shareCode");
+const editorNotices = document.getElementById("editorNotices");
+// The hidden-character lines the visitor dismissed, so the warning returns only for new ones.
+let dismissedHiddenLines = "";
 var exampleCode = null, savedCode = null, clearedCode = null;
 var focusHint = document.getElementById("focusHint");
 var focusHintTimer = null;
@@ -500,8 +518,11 @@ function refreshEditor(raw, requestedStyle){
       if (!useHighlights) caret = caretOffset();
       if (text) clearedCode = null;
     }
+    // A link's notice describes the code as it arrived, so any change retires it.
+    if (!fromEditor || text !== lastEditorText) hideNotice("link");
     lastEditorText = text;
     editorStatus.textContent = "";
+    updateHiddenCharacterNotice(text);
   } else {
     showCodeLengthLimit();
     data = build(lastEditorText);
@@ -1224,15 +1245,176 @@ function startLoop(){ if (!loopOn){ loopOn = true; requestAnimationFrame(frame);
 
 /* ---------- editor, controls, samples ---------- */
 
-function loadExample(key, requestedStyle){
+// Replace the editor with an example or linked code, and keep the visitor's
+// draft for Back to my code.
+function loadSnippet(code, requestedStyle){
   if (playing) stop();
   var text = getCode();
   if (text.length > MAX_CODE_LENGTH) text = lastEditorText;
   var draft = text ? {text:text, style:styleName} : clearedCode;
   if (draft && draft.text.trim() && draft.text !== exampleCode) savedCode = draft;
   clearedCode = null;
-  exampleCode = beautify(SAMPLES[key]);
+  exampleCode = code;
   refreshEditor(exampleCode, requestedStyle);
+}
+
+function loadExample(key, requestedStyle){
+  loadSnippet(beautify(SAMPLES[key]), requestedStyle);
+}
+
+/* ---------- snippet links ---------- */
+
+// Links from a downloaded copy point to the published site, since a file
+// address means nothing on another computer.
+function snippetPageUrl(){
+  const here = new URL(window.location.href);
+  if (here.protocol !== "http:" && here.protocol !== "https:"){
+    return new URL(document.querySelector('link[rel="canonical"]').href);
+  }
+  here.search = "";
+  here.hash = "";
+  return here;
+}
+
+async function shareCode(){
+  const text = getCode();
+  if (!text.trim()){
+    editorStatus.textContent = "Add a little code before sharing it.";
+    return;
+  }
+  if (text.length > MAX_CODE_LENGTH){ showCodeLengthLimit(); return; }
+  const url = snippetPageUrl();
+  try {
+    url.hash = snippetHash(await encodeSnippetLink(text, styleName));
+  } catch (error){
+    console.error("Could not create the snippet link", error);
+    editorStatus.textContent = "Leitmotif couldn’t make a link for this code.";
+    return;
+  }
+  const longNote = url.href.length > LONG_SNIPPET_LINK_LENGTH ? " It’s long, so some apps may cut it off." : "";
+  if (navigator.share){
+    try {
+      await navigator.share({title: "Leitmotif", text: "Hear what this code sounds like.", url: url.href});
+      editorStatus.textContent = "Link shared. Anyone who opens it can read this code." + longNote;
+      return;
+    } catch (error){
+      if (error.name === "AbortError") return;
+    }
+  }
+  if (navigator.clipboard){
+    try {
+      await navigator.clipboard.writeText(url.href);
+      editorStatus.textContent = "Link copied. Anyone who opens it can read this code." + longNote;
+      return;
+    } catch {
+      // The browser can deny clipboard access.
+    }
+  }
+  // Last resort: show the link in the address bar so the visitor can copy it.
+  history.replaceState(null, "", url.href);
+  editorStatus.textContent = "Copy the link from the address bar. Anyone who opens it can read this code." + longNote;
+}
+
+// Open the code from a "#code=" link. Returns false when the address has none.
+// A link that cannot be read keeps the current code, or the C# example on first load.
+async function openSnippetLink(){
+  const token = readSnippetHash(window.location.hash);
+  if (token === null) return false;
+  let snippet;
+  try {
+    snippet = await decodeSnippetLink(token);
+  } catch (error){
+    if (!(error instanceof SnippetLinkError)) console.error("Could not open the snippet link", error);
+    if (!getCode()) loadExample("cs");
+    showNotice("link", {
+      tone: "warning", icon: "error", title: "This link couldn’t be opened",
+      body: SNIPPET_LINK_ERRORS[error.reason] || SNIPPET_LINK_ERRORS.invalid
+    });
+    return true;
+  }
+  loadSnippet(snippet.code, snippet.style || undefined);
+  showNotice("link", {
+    tone: "info", icon: "link", title: "Code from a link",
+    body: "Someone else wrote this code. Leitmotif shows it as text and never runs it. Press Play to hear it."
+  });
+  return true;
+}
+
+/* ---------- editor notices ---------- */
+
+function noticeIcon(name){
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  path.setAttribute("d", NOTICE_ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
+// Show one notice per key above the editor, replacing an earlier one with the
+// same key. The container is a status region, so screen readers announce it.
+function showNotice(key, {tone, icon, title, body, onDismiss}){
+  const notice = document.createElement("div");
+  notice.className = "notice";
+  notice.dataset.notice = key;
+  notice.dataset.tone = tone;
+  const mark = document.createElement("span");
+  mark.className = "notice-icon";
+  mark.append(noticeIcon(icon));
+  const text = document.createElement("div");
+  text.className = "notice-text";
+  const heading = document.createElement("p");
+  heading.className = "notice-title";
+  heading.textContent = title;
+  const detail = document.createElement("p");
+  detail.className = "notice-body";
+  detail.textContent = body;
+  text.append(heading, detail);
+  const close = document.createElement("button");
+  close.className = "notice-close";
+  close.type = "button";
+  close.setAttribute("aria-label", "Dismiss: " + title);
+  close.title = "Dismiss this note.";
+  close.append(noticeIcon("close"));
+  close.addEventListener("click", function(){
+    if (onDismiss) onDismiss();
+    // Keep keyboard focus in the editor area instead of losing it with the button.
+    const focused = document.activeElement === close;
+    notice.remove();
+    if (focused) codeEl.focus();
+  });
+  notice.append(mark, text, close);
+  const existing = editorNotices.querySelector('[data-notice="' + key + '"]');
+  if (existing) existing.replaceWith(notice);
+  else if (key === "link") editorNotices.prepend(notice);
+  else editorNotices.append(notice);
+}
+
+function hideNotice(key){
+  editorNotices.querySelector('[data-notice="' + key + '"]')?.remove();
+}
+
+// Warn while the code contains direction controls, naming the lines.
+function updateHiddenCharacterNotice(text){
+  const lines = hiddenDirectionLines(text);
+  const signature = lines.join(",");
+  if (!lines.length || signature === dismissedHiddenLines){
+    if (!lines.length) dismissedHiddenLines = "";
+    hideNotice("hidden");
+    return;
+  }
+  if (editorNotices.querySelector('[data-notice="hidden"]')?.dataset.lines === signature) return;
+  const shown = lines.slice(0, 4).map(String);
+  if (lines.length > 4) shown.push(lines.length - 4 + " more");
+  const where = (lines.length === 1 ? "Line " : "Lines ") + new Intl.ListFormat("en", {type: "conjunction"}).format(shown);
+  showNotice("hidden", {
+    tone: "warning", icon: "warning", title: "Hidden characters in this code",
+    body: where + (lines.length === 1 ? " has" : " have") + " invisible characters that change the direction of text, so the code may not do what it appears to do. Check it before you copy it anywhere.",
+    onDismiss: function(){ dismissedHiddenLines = signature; }
+  });
+  editorNotices.querySelector('[data-notice="hidden"]').dataset.lines = signature;
 }
 
 function restoreEditor(snapshot){
@@ -1437,5 +1619,10 @@ visualObserver.observe(canvas); visualObserver.observe(spectrumCanvas);
 sizeCanvas(); sizeSpectrum();
 applyVisualization(visualization);
 
-loadExample("cs");
+shareCodeBtn.addEventListener("click", shareCode);
+window.addEventListener("hashchange", function(){ openSnippetLink(); });
+// Open linked code if the address has some; otherwise start on the C# example.
+openSnippetLink().then(function(handled){
+  if (!handled && !getCode()) loadExample("cs");
+});
 })();
