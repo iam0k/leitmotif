@@ -71,11 +71,6 @@ Both tools compare every file with a SHA-256 hash stored in the tool and write n
 - **Your own copies.** A WAV export or text you copy elsewhere is outside Leitmotif's control.
 - **Size limits.** The editor accepts up to 64,000 UTF-16 code units, and playback covers at most 4,000 notes and rests. These caps limit how much work one paste can create, but a slow device can still lag on a long snippet.
 
-<!-- section: report | Report a vulnerability -->
-## How do I report a security problem?
-
-Report it privately through **Report a vulnerability** on the [repository's Security tab](https://github.com/iam0k/leitmotif/security). Please don't open a public issue for a security problem.
-
 <!-- read-next -->
 - [Web Audio architecture](architecture.md): See how the editor and playback handle source text.
 - [Accessibility](accessibility.md): Use Leitmotif with a keyboard, a screen reader, or no sound.

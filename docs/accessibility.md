@@ -69,11 +69,6 @@ When your system asks for reduced motion, the holiday snowfall stays still, and 
 - Screen readers aren't told which token is playing. Announcing every note would talk over the music, so the active token is visual only.
 - Leitmotif hasn't been tested in a formal audit with assistive technology users.
 
-<!-- section: feedback | Report a barrier -->
-## How do I report an accessibility barrier?
-
-Open an issue in the [Leitmotif repository](https://github.com/iam0k/leitmotif/issues). Describe the page, your browser, any assistive technology you use, and what happened.
-
 <!-- read-next -->
 - [Security and privacy](security.md): See what happens to the code you paste.
 - [Leitmotif overview](overview.md): Play your first snippet.
