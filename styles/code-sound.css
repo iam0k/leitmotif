@@ -148,7 +148,7 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .samples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:.9rem}
 .chip{font:inherit;font-size:.85rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 .chip:hover{border-color:var(--ink)}
-.editor-privacy{display:flex;align-items:flex-start;gap:7px;margin:0 0 10px;color:var(--muted);color:color-mix(in srgb,var(--ink) 66%,transparent);font-size:.8125rem;line-height:1.5}
+.editor-privacy{display:flex;align-items:flex-start;gap:7px;margin:10px 0 0;color:var(--muted);color:color-mix(in srgb,var(--ink) 66%,transparent);font-size:.8125rem;line-height:1.5}
 .editor-privacy strong{color:var(--ink);font-weight:500}
 .editor-privacy svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
 .editor-status{margin:0 0 8px;color:var(--ink);font-size:.85rem}
