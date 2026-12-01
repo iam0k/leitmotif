@@ -14,6 +14,7 @@
   <meta name="description" content="Follow Leitmotif’s code sonification pipeline from tokens and a timed score to live Web Audio, visualizations, and offline WAV export.">
   <title>Web Audio Architecture for Code Sonification | Leitmotif</title>
   <link rel="canonical" href="https://iam0k.github.io/leitmotif/docs/site/architecture.html">
+  <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
   <meta property="og:site_name" content="Leitmotif">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
@@ -46,6 +47,7 @@
         "dateModified": "2026-12-01",
         "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Expert",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
         "about": { "@id": "https://iam0k.github.io/leitmotif/#application" },
         "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" },
         "breadcrumb": { "@id": "https://iam0k.github.io/leitmotif/docs/site/architecture.html#breadcrumb" }
@@ -107,6 +109,8 @@
         <a href="architecture.html" aria-current="page">Architecture</a>
         <a href="sonification.html">Sonification</a>
         <a href="development.html">Development</a>
+        <a href="accessibility.html">Accessibility</a>
+        <a href="security.html">Security</a>
         <a href="third-party-notices.html">Credits</a>
       </nav>
     </aside>
@@ -181,7 +185,7 @@
         <section id="privacy">
           <h2>What stays in the browser?</h2>
           <p>The app reads pasted and dropped source as plain text. It keeps source content as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser's undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid. The app keeps drafts in tab memory and stores only the theme choice in local storage.</p>
-          <p>The <strong>Share</strong> control sends the page URL without query parameters or a fragment. The site hosts its Onest and JetBrains Mono fonts itself, so the page makes no requests to other servers. The browser loads Piano samples from a local sample script the first time Piano is needed. Each page sets a Content Security Policy in a <code>&lt;meta&gt;</code> tag, since GitHub Pages cannot send headers. It allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request.</p>
+          <p>The site hosts its fonts and Piano samples itself, so the page makes no requests to other servers. The <a href="security.html">security and privacy page</a> covers the threat model, the Content Security Policy, the <strong>Share</strong> control, and how third-party files are verified.</p>
         </section>
 
         <section id="wav">

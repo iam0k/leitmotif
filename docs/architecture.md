@@ -51,7 +51,7 @@ The master applies a low cut, low-shelf boost, saturation, and compression. Two 
 
 The app reads pasted and dropped source as plain text. It keeps source content as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser's undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid. The app keeps drafts in tab memory and stores only the theme choice in local storage.
 
-The **Share** control sends the page URL without query parameters or a fragment. The site hosts its Onest and JetBrains Mono fonts itself, so the page makes no requests to other servers. The browser loads Piano samples from a local sample script the first time Piano is needed. Each page sets a Content Security Policy in a `<meta>` tag, since GitHub Pages cannot send headers. It allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request.
+The site hosts its fonts and Piano samples itself, so the page makes no requests to other servers. The [security and privacy page](security.md) covers the threat model, the Content Security Policy, the **Share** control, and how third-party files are verified.
 
 <!-- section: wav | WAV export -->
 ## How does WAV export work?

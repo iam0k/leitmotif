@@ -30,12 +30,16 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://iam0k.github.io/leitmotif/";
 const REPO = "https://github.com/iam0k/leitmotif";
 const OUT_DIR = "docs/site";
+// The documentation text and images use CC BY 4.0; the code stays under MIT.
+const DOCS_LICENSE = "https://creativecommons.org/licenses/by/4.0/";
 const PAGES = [
   { src: "docs/overview.md", out: "index.html", nav: "Overview" },
   { src: "docs/case-study.md", out: "case-study.html", nav: "Case study", layout: "case-study" },
   { src: "docs/architecture.md", out: "architecture.html", nav: "Architecture" },
   { src: "docs/sonification.md", out: "sonification.html", nav: "Sonification" },
   { src: "docs/development.md", out: "development.html", nav: "Development" },
+  { src: "docs/accessibility.md", out: "accessibility.html", nav: "Accessibility" },
+  { src: "docs/security.md", out: "security.html", nav: "Security" },
   { src: "THIRD_PARTY_NOTICES.md", out: "third-party-notices.html", nav: "Credits" },
 ];
 const JS_KEYWORDS = new Set("async await break case catch class const continue default do else export for function if import let new return switch throw try var while".split(" "));
@@ -360,6 +364,7 @@ function pageHtml(page, pages){
   <meta name="description" content="${attr(m.description)}">
   <title>${esc(m.title)}</title>
   <link rel="canonical" href="${url}">
+  <link rel="license" href="${DOCS_LICENSE}">
   <meta property="og:site_name" content="Leitmotif">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
@@ -387,6 +392,7 @@ function pageHtml(page, pages){
         "datePublished": "${m.published}",
         "dateModified": "${m.modified}",
         "author": { "@type": "Person", "@id": "${SITE}#author", "name": "iam0k", "url": "https://github.com/iam0k" },${m.proficiency ? `\n        "proficiencyLevel": ${json(m.proficiency)},` : ""}
+        "license": "${DOCS_LICENSE}",
         "about": { "@id": "${SITE}#application" },
         "isPartOf": { "@id": "${SITE}#website" },
         "breadcrumb": { "@id": "${url}#breadcrumb" }

@@ -14,6 +14,7 @@
   <meta name="description" content="Get started with Leitmotif, a browser tool that turns source code into music. Try Ambient and Piano, follow the live visualizer, and export a stereo WAV.">
   <title>Get Started: Hear Your Code as Music | Leitmotif</title>
   <link rel="canonical" href="https://iam0k.github.io/leitmotif/docs/site/">
+  <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
   <meta property="og:site_name" content="Leitmotif">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en_US">
@@ -46,6 +47,7 @@
         "dateModified": "2026-12-01",
         "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Beginner",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
         "about": { "@id": "https://iam0k.github.io/leitmotif/#application" },
         "isPartOf": { "@id": "https://iam0k.github.io/leitmotif/#website" },
         "breadcrumb": { "@id": "https://iam0k.github.io/leitmotif/docs/site/#breadcrumb" }
@@ -107,6 +109,8 @@
         <a href="architecture.html">Architecture</a>
         <a href="sonification.html">Sonification</a>
         <a href="development.html">Development</a>
+        <a href="accessibility.html">Accessibility</a>
+        <a href="security.html">Security</a>
         <a href="third-party-notices.html">Credits</a>
       </nav>
     </aside>
@@ -152,19 +156,19 @@
         <section id="editor">
           <h2>What can I do during playback?</h2>
           <p>Switch among <strong>Spectrogram</strong>, <strong>Piano Roll</strong>, and <strong>Notes</strong>. The editor highlights active tokens. <strong>Meet the little code orchestra</strong> shows the instruments for the current arrangement.</p>
-          <p><strong>Undo</strong> restores cleared code. <strong>Back to my code</strong> restores your draft after you try an example. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> to move through the controls. Use arrow keys in the style menu.</p>
+          <p><strong>Undo</strong> restores cleared code. <strong>Back to my code</strong> restores your draft after you try an example. Use <strong>Tab</strong> and <strong>Shift+Tab</strong> to move through the controls. Use arrow keys in the style menu. The <a href="accessibility.html">accessibility statement</a> covers keyboard, screen reader, and reduced-motion support.</p>
           <p>Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snow stays still when you enable reduced motion.</p>
         </section>
 
         <section id="privacy-and-limits">
           <h2>What happens to my code, and what are the limits?</h2>
-          <p>Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The <strong>Share</strong> control sends the page address when you open the app over HTTP or HTTPS.</p>
+          <p>Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The <strong>Share</strong> control sends the page address when you open the app over HTTP or HTTPS. See <a href="security.html">Security and privacy</a> for details.</p>
           <p>The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. A snippet with more than 4,000 notes and rests plays only the first 4,000 and shows a notice. WAV export requires a complete score of five minutes or less.</p>
         </section>
 
         <section id="license-and-credits">
           <h2>License and credits</h2>
-          <p>The Leitmotif application code is available under the <a href="https://github.com/iam0k/leitmotif/blob/main/LICENSE">MIT License</a>. Piano uses samples from Alexander Holm's <em>Salamander Grand Piano V3</em> under CC BY 3.0. See the <a href="third-party-notices.html">third-party notices</a> for sample and font credits.</p>
+          <p>The Leitmotif application code is available under the <a href="https://github.com/iam0k/leitmotif/blob/main/LICENSE">MIT License</a>, and this documentation is available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Piano uses samples from Alexander Holm's <em>Salamander Grand Piano V3</em> under CC BY 3.0. See the <a href="third-party-notices.html">third-party notices</a> for sample and font credits.</p>
         </section>
       </article>
       <footer class="article-footer"><a href="#guide">Back to top</a></footer>

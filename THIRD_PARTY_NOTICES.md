@@ -6,13 +6,13 @@ description: Find the credits and license details for the Salamander Grand Piano
 og-description: Credits and license details for the piano samples and fonts used by Leitmotif.
 twitter-description: Credits and license details for the piano samples and fonts used by Leitmotif.
 published: 2026-11-30
-modified: 2026-11-30
+modified: 2026-12-01
 schema: WebPage
 -->
 
 # Leitmotif third-party notices
 
-The Leitmotif application code is available under the [MIT License](LICENSE). The bundled piano samples and typefaces have their own licenses, listed below.
+The Leitmotif application code is available under the [MIT License](LICENSE), and its documentation text and images under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled piano samples and typefaces have their own licenses, listed below.
 
 <!-- section: piano-samples | Piano samples -->
 ## Salamander Grand Piano V3

@@ -47,18 +47,18 @@ Leitmotif reads your code as text and turns each piece into a note, a beat, or a
 
 Switch among **Spectrogram**, **Piano Roll**, and **Notes**. The editor highlights active tokens. **Meet the little code orchestra** shows the instruments for the current arrangement.
 
-**Undo** restores cleared code. **Back to my code** restores your draft after you try an example. Use **Tab** and **Shift+Tab** to move through the controls. Use arrow keys in the style menu.
+**Undo** restores cleared code. **Back to my code** restores your draft after you try an example. Use **Tab** and **Shift+Tab** to move through the controls. Use arrow keys in the style menu. The [accessibility statement](accessibility.md) covers keyboard, screen reader, and reduced-motion support.
 
 Leitmotif follows your system theme until you choose light or dark, and then keeps your choice. The holiday snow stays still when you enable reduced motion.
 
 <!-- section: privacy-and-limits | Privacy and limits -->
 ## What happens to my code, and what are the limits?
 
-Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The **Share** control sends the page address when you open the app over HTTP or HTTPS.
+Leitmotif reads code as plain text in the current tab. It never executes, uploads, or saves your code between visits. The **Share** control sends the page address when you open the app over HTTP or HTTPS. See [Security and privacy](security.md) for details.
 
 The tokenizer uses patterns common in C-like languages and Python. The editor accepts up to 64,000 UTF-16 code units. A snippet with more than 4,000 notes and rests plays only the first 4,000 and shows a notice. WAV export requires a complete score of five minutes or less.
 
 <!-- section: license-and-credits | License and credits -->
 ## License and credits
 
-The Leitmotif application code is available under the [MIT License](../LICENSE). Piano uses samples from Alexander Holm's *Salamander Grand Piano V3* under CC BY 3.0. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample and font credits.
+The Leitmotif application code is available under the [MIT License](../LICENSE), and this documentation is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Piano uses samples from Alexander Holm's *Salamander Grand Piano V3* under CC BY 3.0. See the [third-party notices](../THIRD_PARTY_NOTICES.md) for sample and font credits.
