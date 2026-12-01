@@ -3,6 +3,7 @@
   --page: #f7f7f9;
   --surface: #fff;
   --ink: #1d1d24;
+  --brand-ink: #1d1d1f;
   --muted: #565660;
   --border: #dcdce3;
   --accent: #553b88;
@@ -21,6 +22,7 @@
     --page: #121215;
     --surface: #1b1b20;
     --ink: #f1eff5;
+    --brand-ink: #f5f5f7;
     --muted: #b4b0bf;
     --border: #37343f;
     --accent: #cdb5ff;
@@ -37,6 +39,7 @@
   --page: #121215;
   --surface: #1b1b20;
   --ink: #f1eff5;
+  --brand-ink: #f5f5f7;
   --muted: #b4b0bf;
   --border: #37343f;
   --accent: #cdb5ff;
@@ -62,8 +65,8 @@ code { font: .87em var(--code-font); }
 .site-header { border-bottom: 1px solid var(--border); background: var(--surface); }
 .header-inner { min-height: 4.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand, .header-links, .try-link { display: flex; align-items: center; }
-.brand { gap: .58rem; color: var(--ink); text-decoration: none; font-size: 1.12rem; font-weight: 700; letter-spacing: -.035em; }
-.brand svg { width: 1.4rem; height: 1.4rem; color: var(--accent); }
+.brand { gap: .58rem; color: var(--brand-ink); text-decoration: none; font-size: 1.12rem; font-weight: 700; letter-spacing: -.035em; }
+.brand svg { width: 1.4rem; height: 1.4rem; }
 .header-links { font-size: .875rem; }
 .try-link { gap: .35rem; padding: .55rem .85rem; flex-shrink: 0; border-radius: .55rem; background: var(--control); color: var(--control-ink); text-decoration: none; font-weight: 650; }
 .try-link:hover { opacity: .86; }
