@@ -51,7 +51,9 @@ The master applies a low cut, low-shelf boost, saturation, and compression. Two 
 
 The app reads pasted and dropped source as plain text. It keeps source content as text nodes and colors tokens with the CSS Custom Highlight API, so typing keeps the browser's undo history. Browsers without that API get colored spans instead. The editor locks during playback so token indexes remain valid. The app keeps drafts in tab memory and stores only the theme choice in local storage.
 
-The site hosts its fonts and Piano samples itself, so the page makes no requests to other servers. The [security and privacy page](security.md) covers the threat model, the Content Security Policy, the **Share** control, and how third-party files are verified.
+**Share code** compresses the code and style name with the browser's `CompressionStream` and writes them into the link's fragment, which never reaches the server. Opening such a link reverses those steps in the tab and loads the code like an example, so **Back to my code** still restores the visitor's draft.
+
+The site hosts its fonts and Piano samples itself, so the page makes no requests to other servers. The [security and privacy page](security.md) covers the threat model, the Content Security Policy, snippet links, the **Share** control, and how third-party files are verified.
 
 <!-- section: wav | WAV export -->
 ## How does WAV export work?

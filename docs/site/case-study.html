@@ -133,7 +133,7 @@
         <section id="challenge">
           <h2>What makes code sonification hard?</h2>
           <p>The music needs enough structure to sound coherent and enough detail for a listener to hear the effect of a code edit. The same code must always produce the same music, or a listener can't tell an edit from chance. Leitmotif gives identifiers repeatable notes and uses those notes to choose chords. Braces and indentation move deeper blocks into a higher register.</p>
-          <p>The tool also had practical goals: open in a modern browser without setup, load quickly, keep pasted code private, export what it plays, and work with a keyboard and a screen reader.</p>
+          <p>The tool also had practical goals: open in a modern browser without setup, load quickly, keep pasted code private, export and share what it plays, and work with a keyboard and a screen reader.</p>
           <div class="table-frame">
             <table class="table-stack" role="table" aria-label="Code sonification design trade-offs">
               <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Design choice</th><th scope="col" role="columnheader">Listener benefit</th><th scope="col" role="columnheader">Trade-off</th></tr></thead>
@@ -212,15 +212,19 @@
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Fast first load</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>About 150 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>About 160 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Private by design</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>The page makes no requests to other servers. Code is never executed, uploaded, or saved.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span>The page makes no requests to other servers. Code is never executed, uploaded, or saved, and leaves the tab only in a link you choose to share.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Audio export</th>
                   <td role="cell"><span class="table-field" aria-hidden="true">Result</span><strong>Save WAV</strong> writes 44.1 kHz, 16-bit stereo audio for scores up to five minutes long.</td>
+                </tr>
+                <tr role="row">
+                  <th scope="row" role="rowheader">Sharing</th>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Result</span><strong>Share code</strong> puts the code and style into a link, so whoever opens it hears the same notes and rhythm. The code travels inside the link, never through a server.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Keyboard and screen reader support</th>

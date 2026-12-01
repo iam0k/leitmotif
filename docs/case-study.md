@@ -20,7 +20,7 @@ Leitmotif is an open-source code sonification tool that runs in the browser. Thi
 
 The music needs enough structure to sound coherent and enough detail for a listener to hear the effect of a code edit. The same code must always produce the same music, or a listener can't tell an edit from chance. Leitmotif gives identifiers repeatable notes and uses those notes to choose chords. Braces and indentation move deeper blocks into a higher register.
 
-The tool also had practical goals: open in a modern browser without setup, load quickly, keep pasted code private, export what it plays, and work with a keyboard and a screen reader.
+The tool also had practical goals: open in a modern browser without setup, load quickly, keep pasted code private, export and share what it plays, and work with a keyboard and a screen reader.
 
 <!-- table: Code sonification design trade-offs; stack -->
 | Design choice | Listener benefit | Trade-off |
@@ -69,9 +69,10 @@ Leitmotif meets each goal from the design challenge. The table pairs every goal 
 | Repeatable music | The same snippet in the same style plays the same notes and rhythm every time. |
 | An edit you can hear | Renaming `total` to `count` moves the repeated note from G5 to B4. Both notes still start at steps 0 and 2.5. |
 | No setup | No installation or build step. `index.html` also opens straight from a downloaded copy. |
-| Fast first load | About 150 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano. |
-| Private by design | The page makes no requests to other servers. Code is never executed, uploaded, or saved. |
+| Fast first load | About 160 KB of HTML, CSS, and JavaScript before compression, with no libraries. The 1.26 MB Piano sample bank loads only when you choose Piano. |
+| Private by design | The page makes no requests to other servers. Code is never executed, uploaded, or saved, and leaves the tab only in a link you choose to share. |
 | Audio export | **Save WAV** writes 44.1 kHz, 16-bit stereo audio for scores up to five minutes long. |
+| Sharing | **Share code** puts the code and style into a link, so whoever opens it hears the same notes and rhythm. The code travels inside the link, never through a server. |
 | Keyboard and screen reader support | All controls work from the keyboard. Screen readers announce status messages, and the snow animation stays still for visitors who prefer reduced motion. |
 
 These results describe the product itself. Leitmotif collects no usage data, so they don't measure its audience.

@@ -13,6 +13,7 @@ Leitmotif is an open-source, browser-based code sonification tool that turns sou
 1. Clone or download the repository, then open [`index.html`](index.html) in Chrome or Edge 111+, Firefox 136+, or Safari 16.2+. No installation or build step is required.
 2. Choose a built-in example, or paste your own code.
 3. Select **Ambient** for layered synths or **Piano** for a sampled grand piano, then press **Play**.
+4. Select **Share code** to send someone a link that opens your snippet in the same style.
 
 Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-in-under-a-minute): change one name and hear its note move while the rhythm stays the same.
 
@@ -24,7 +25,7 @@ Run `node --test` with Node.js 22 to check the engine. Golden-master tests repla
 
 ## Privacy and security
 
-Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. When the page is served over HTTP or HTTPS, the **Share** action shares the page address without the snippet. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this: it allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request. See [Security and privacy](docs/security.md) for the threat model and its limits.
+Your code stays in the current browser tab. Leitmotif reads it as text to make music, but never executes or uploads it. The app does not save code between visits. **Share code** puts the code into the link's fragment, the part after `#`, which browsers never send to a server; anyone who has the link can read the code. The footer's **Share** action shares only the page address. The editor accepts plain text from paste and drop and renders source as text. The page loads nothing from other servers, including fonts, so visiting it shares your IP address with no third party. A Content Security Policy enforces this: it allows scripts, styles, fonts, and images from the site itself and blocks every other kind of request. See [Security and privacy](docs/security.md) for the threat model and its limits.
 
 ## Accessibility
 
