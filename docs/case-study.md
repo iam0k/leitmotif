@@ -33,7 +33,7 @@ The tool also had practical goals: open in a modern browser without setup, load 
 <!-- section: demo | Try it in under a minute -->
 ## What can you try in under a minute?
 
-Open Leitmotif and choose the **JavaScript** retry example. Press **Play** in **Ambient** mode. Switch to **Piano Roll** and look for the short name labels when a motif returns. Stop playback and try the same snippet in **Piano**. The two styles use different scales, instruments, and tempos.
+Open Leitmotif and choose the **JavaScript** retry example. Press **Play** in **Ambient** mode. In the **Piano Roll**, look for the short name labels when a motif returns. Stop playback and try the same snippet in **Piano**. The two styles use different scales, instruments, and tempos.
 
 <!-- experiment -->
 ### Change one name. Hear a new note.

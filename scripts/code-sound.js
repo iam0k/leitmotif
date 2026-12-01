@@ -4,69 +4,24 @@
 var JINGLE_HEADER = "# Leitmotif: Jingle Bells";
 var SAMPLES = {
 cs: [
-"// A friendly click counter with a tiny history",
-"using System;",
-"using System.Collections.Generic;",
-"using System.Linq;",
-"",
-"public class ClickCounter",
+"// Every name gets its own note. Listen for count coming back.",
+"public class Counter",
 "{",
-"    private readonly Dictionary<string, int> clicksByUser = new();",
+"    private int count = 0;",
 "",
-"    public int Count { get; private set; }",
-"    public bool HasClicks => Count > 0;",
-"",
-"    public string Click(string user)",
+"    public int Next()",
 "    {",
-"        Count++;",
-"",
-"        if (!clicksByUser.ContainsKey(user))",
+"        count = count + 1;",
+"        if (count % 4 == 0)",
 "        {",
-"            clicksByUser[user] = 0;",
+"            Console.WriteLine(\"Four in a row!\");",
 "        }",
-"",
-"        clicksByUser[user]++;",
-"        if (Count % 10 == 0)",
-"        {",
-"            return $\"{user}, that is click number {Count}!\";",
-"        }",
-"        return $\"Click recorded for {user}\";",
-"    }",
-"",
-"    public int ClicksFor(string user)",
-"    {",
-"        return clicksByUser.TryGetValue(user, out var clicks) ? clicks : 0;",
-"    }",
-"",
-"    public string MostActiveUser()",
-"    {",
-"        if (clicksByUser.Count == 0)",
-"        {",
-"            return \"No clicks yet\";",
-"        }",
-"",
-"        return clicksByUser",
-"            .OrderByDescending(pair => pair.Value)",
-"            .First().Key;",
-"    }",
-"",
-"    public IEnumerable<string> Summary()",
-"    {",
-"        foreach (var pair in clicksByUser.OrderByDescending(item => item.Value))",
-"        {",
-"            yield return $\"{pair.Key}: {pair.Value}\";",
-"        }",
-"    }",
-"",
-"    public bool IsMilestone()",
-"    {",
-"        return Count > 0 && Count % 10 == 0;",
+"        return count;",
 "    }",
 "",
 "    public void Reset()",
 "    {",
-"        Count = 0;",
-"        clicksByUser.Clear();",
+"        count = 0;",
 "    }",
 "}"].join("\n"),
 twinkle: [
@@ -1139,7 +1094,7 @@ var christmasBackdrop = document.getElementById("christmasBackdrop");
 var saveWavBtn = document.getElementById("saveWav"), transportStatus = document.getElementById("transportStatus");
 var transportStatusTimer = null, pianoLoading = false, idleSuspendTimer = null;
 var canvas = document.getElementById("roll"), g2d = canvas.getContext("2d"), cssW = 0, cssH = 0, colors = {};
-var visualizationButtons = document.querySelectorAll("[data-visualization]"), visualization = "spectrogram";
+var visualizationButtons = document.querySelectorAll("[data-visualization]"), visualization = "piano-roll";
 var visualizationLabel = document.getElementById("visualizationLabel");
 var visualizationLabels = {spectrogram:"Live spectrogram", "piano-roll":"Piano Roll", notes:"Live musical staff"};
 var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1196,7 +1151,6 @@ function renderOrchestra(style, score){
   orchestraKey = key;
 }
 function applyStyle(score, requestedStyle = styleName){
-  var previousStyle = styleName;
   styleName = requestedStyle;
   styleOptions.forEach(function(option){
     var chosen = option.dataset.styleOption === styleName;
@@ -1210,7 +1164,6 @@ function applyStyle(score, requestedStyle = styleName){
   if (style.name === "piano") loadPianoScript().catch(function(){});
   setScoreTempo(style, score);
   renderOrchestra(style, score);
-  if (styleName !== previousStyle) applyVisualization(styleName === "piano" ? "piano-roll" : "spectrogram");
   return style;
 }
 
