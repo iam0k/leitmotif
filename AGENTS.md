@@ -189,7 +189,7 @@ deep bass -> mono bus.low with kick ducking ----------------------------------+
 - Tools in `tools/` that download third-party files must pin a commit where the source allows it and verify a SHA-256 hash for every file, so regenerated assets stay identical unless the pins change on purpose.
 - Every HTML page declares a Content Security Policy in a `<meta http-equiv>` tag right after `<meta charset>`, because GitHub Pages cannot send headers. It sets `default-src 'none'` and allows only scripts, styles, fonts, and images from the page's own origin; `object-src` and `base-uri` are `'none'`. Do not add inline scripts, inline event handlers, `style` attributes, or `data:` URLs. Do not add resources from other origins.
 - The browser baseline is Chrome and Edge 111+, Firefox 136+, and Safari 16.2+ (set by CSS `color-mix()`, `Object.hasOwn`, and `contenteditable="plaintext-only"`). Do not add fallbacks for older browsers. Feature checks remain only for APIs outside the baseline: the CSS Custom Highlight API, Web Share, the Clipboard API, caret lookup from a point, and `CompressionStream` for snippet links.
-- Declare constants near the top of each script and page elements and shared state in the block before the functions that read them. The file still mixes `var` with newer syntax; use `const` and `let` in new code and convert the rest during the TypeScript refactor.
+- Declare constants near the top of each script and page elements and shared state in the block before the functions that read them. The file still mixes `var` with newer syntax; use `const` and `let` in new code and convert older declarations when you change the code around them. The project stays on plain JavaScript; do not propose a TypeScript migration.
 - Maintain visible focus states and a responsive layout down to mobile widths.
 - Keep text, including syntax colors, at 4.5:1 contrast or more against its background in both themes. Do not lower text contrast with `opacity`.
 - A button whose visible label changes (Play/Stop, the theme toggle) must not also use `aria-pressed`. Wrap decorative glyphs such as ▶, ■, ◐, and ☀ in `aria-hidden` spans. The visualizer canvas has `role="img"` and a label that names the current view; the compact spectrum is decorative and hidden from assistive technology.
@@ -220,17 +220,17 @@ Manual verification still covers the page: open `index.html`, try every example,
 
 ## Roadmap
 
-1. **Refactor into a project:** Vite + TypeScript with `tokenizer`, `score`, `harmony`, `instruments`, `engine`, `ui`, and `roll` modules. Preserve behavior and sound: the golden-master tests must pass with unchanged snapshots.
-2. **Extend test coverage:** move the Node suite to Vitest with the refactor, then add the scheduler, live tempo changes, WAV encoding, and the editor (paste, drop, undo, and the length limit) in a DOM environment.
+1. **VS Code extension:** play a selection or file in the editor and highlight each token as it sounds, on the same `scripts/core.js`. The plan, phases, and open questions are in `docs/specs/vscode-extension.md`.
+2. **Extend test coverage:** move the live scheduler and the WAV pipeline into `core.js` so `node --test` covers them (Phase 0 of the extension spec), then cover live tempo changes and the editor (paste, drop, undo, and the length limit) in a real browser.
 3. **Video export:** combine canvas and audio through `MediaRecorder`.
 4. **Real parsing:** tree-sitter WASM for C#, JavaScript/TypeScript, Python, and Java.
 5. **New mapping rules:** function declarations as themes, `return` as a cadence, method complexity as dissonance, and exceptions as sharp accents.
 6. **Comparisons:** sonify the same algorithm across languages or compare open repositories such as `dotnet/winforms` and `dotnet/aspnetcore`.
 7. **Sound:** improve percussion, instruments, and user-configurable mapping rules.
 
-## Suggested next refactoring request
+## Suggested next request
 
-> Read AGENTS.md, scripts/core.js, and scripts/code-sound.js. Move the project to Vite + TypeScript using the modules listed in roadmap item 1 without changing behavior or sound, and keep `node --test` passing with unchanged golden snapshots after every step. Show a plan first, then make the changes in small steps.
+> Read AGENTS.md and docs/specs/vscode-extension.md. Do Phase 0 of the extension spec: move the live scheduler, the WAV pipeline, and Piano decoding into scripts/core.js, and add token positions and dedent-for-playback, without changing behavior or sound. Keep `node --test` passing with unchanged golden snapshots after every step. Show a plan first, then make the changes in small steps.
 
 ## Development journal ideas
 

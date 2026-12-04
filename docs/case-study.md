@@ -6,7 +6,7 @@ og-description: How Leitmotif turns source code into repeatable music with Web A
 twitter-description: How Leitmotif turns source code into repeatable music with Web Audio, live visualizations, and WAV export.
 proficiency: Beginner
 published: 2026-11-30
-modified: 2026-12-01
+modified: 2026-12-04
 -->
 
 # Leitmotif case study: Turn source code into music
@@ -80,7 +80,7 @@ These results describe the product itself. Leitmotif collects no usage data, so 
 <!-- section: next | What comes next -->
 ## What comes next?
 
-Automated tests already guard the sound. Every built-in example has a stored snapshot of its notes, chords, and full Web Audio output, and any change to them fails the build unless it is intended. Next on the roadmap is a Vite and TypeScript refactor, which must pass those tests without changing a single snapshot.
+Automated tests already guard the sound. Every built-in example has a stored snapshot of its notes, chords, and full Web Audio output, and any change to them fails the build unless it is intended. Next on the roadmap is a VS Code extension that plays a selection and highlights each token in the editor as it sounds. It runs the same engine, so those snapshots guard the site and the extension alike.
 
 <!-- read-next -->
 - [Web Audio architecture](architecture.md): Follow the score through live playback and export.
