@@ -46,7 +46,7 @@ Use **Tab** and **Shift+Tab** to move through the controls and the editor, and a
 Open **Documentation** in the app footer for the styled guides. They are generated from the Markdown files below, which render directly on GitHub.
 
 - [Leitmotif overview](docs/overview.md) gets you from a first snippet to the examples, the visualizer views, privacy, and limits.
-- [Leitmotif case study](docs/case-study.md) explains the design choices behind code sonification.
+- [Leitmotif case study](docs/case-study.md) tells how a playful prototype grew into a careful browser application.
 - [Web Audio architecture](docs/architecture.md) traces source text through playback, the visualizer, and WAV export.
 - [Code sonification guide](docs/sonification.md) shows how tokens become notes, chords, and rhythms.
 - [Local development guide](docs/development.md) covers the source file map, browser checks, and regenerating the Piano samples, fonts, and docs.
