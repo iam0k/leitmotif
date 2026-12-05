@@ -19,9 +19,9 @@ Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-i
 
 ## Leitmotif for VS Code
 
-Play the current selection or file from the status bar in desktop VS Code 1.96 or later. Choose Ambient or Piano and follow the sounding tokens in the editor. Playback and code processing happen locally.
+Open a file you know well and press **Play** in the status bar. Listen for familiar names coming back as notes, and watch the highlight follow the music. Play a selection or the whole file in Ambient or Piano. Playback happens locally in desktop VS Code 1.96 or later.
 
-Install `leitmotif.vsix` with **Extensions: Install from VSIX...**. The [extension guide](docs/overview.md#how-do-i-use-leitmotif-in-vs-code) explains how to get the installer and play the C# counter example.
+Install `leitmotif.vsix` with **Extensions: Install from VSIX...**. The [extension guide](docs/overview.md#how-do-i-use-leitmotif-in-vs-code) shows where to get the installer and how to start playback.
 
 ## How it works
 

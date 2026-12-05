@@ -30,13 +30,13 @@ Try the [variable rename experiment](case-study.md#what-can-you-try-in-under-a-m
 <!-- section: vscode | VS Code extension -->
 ## How do I use Leitmotif in VS Code?
 
-The extension plays a selection or the active file in Ambient or Piano. Play and stop from the status bar and follow the sounding tokens in the editor. Playback works offline and requires desktop VS Code 1.96 or later.
+Pick a file you know well. Hear a familiar name come back as a note and watch the highlight follow the music. The extension works offline in desktop VS Code 1.96 or later.
 
 1. Sign into GitHub, open a successful **VS Code Checks** run in [GitHub Actions](https://github.com/iam0k/leitmotif/actions), and download `leitmotif.vsix` under **Artifacts**. You can also [build the VSIX locally](development.md#how-do-i-build-and-test-the-vs-code-extension).
 2. In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, and select `leitmotif.vsix`.
-3. Run **Leitmotif: Open Example**, choose **C# Counter**, then click **Play Ambient** in the status bar. If prompted, click **Enable Sound** in the **Leitmotif** view beside Terminal.
+3. Open one of your source files and click **Play Ambient** in the status bar. Select a few lines first to hear just that part. If prompted, click **Enable Sound** in the **Leitmotif** view beside Terminal.
 
-To play your own code, open a file, optionally select a snippet, and click **Play** in the status bar. Change the style with **Leitmotif: Choose Music Style**. Playing another file replaces the current playback, and closing the last tab of the sounding file stops it.
+Try the same lines in Piano with **Leitmotif: Choose Music Style**. Click **Stop** in the status bar to end playback. Starting a new file replaces the current playback, and closing the last tab of the sounding file stops it.
 
 <!-- section: examples | Examples to try -->
 ## Which examples can I try?

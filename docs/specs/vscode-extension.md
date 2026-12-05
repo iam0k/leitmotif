@@ -1,6 +1,6 @@
 # Leitmotif for VS Code
 
-This reference describes the desktop extension in [`vscode/`](../../vscode/). The [user guide](../overview.md#how-do-i-use-leitmotif-in-vs-code) covers installing the VSIX and playing the first example. The [development guide](../development.md#how-do-i-build-and-test-the-vs-code-extension) covers local builds and tests.
+This reference describes the desktop extension in [`vscode/`](../../vscode/). The [user guide](../overview.md#how-do-i-use-leitmotif-in-vs-code) covers installing the VSIX and playing code in the editor. The [development guide](../development.md#how-do-i-build-and-test-the-vs-code-extension) covers local builds and tests.
 
 ## Playback and controls
 

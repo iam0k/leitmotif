@@ -83,6 +83,6 @@ These results describe the product itself. Leitmotif collects no usage data, so 
 The VS Code extension plays a selection or an open file and highlights each sounding token in the editor. Both the website and extension use the shared scoring and audio engine. The extension removes shared indentation from selections before scoring them, which can change how a snippet sounds compared with pasting it into the site. Golden tests cover the shared engine's notes, chords, and Web Audio calls for the built-in examples.
 
 <!-- read-next -->
-- [Install the VS Code extension](overview.md#how-do-i-use-leitmotif-in-vs-code): Get the VSIX and play the C# counter inside your editor.
+- [Install the VS Code extension](overview.md#how-do-i-use-leitmotif-in-vs-code): Get the VSIX and hear your own code inside your editor.
 - [Web Audio architecture](architecture.md): Follow the score through live playback and export.
 - [Code sonification](sonification.md): See the exact rules for pitches, chords, and rests.
