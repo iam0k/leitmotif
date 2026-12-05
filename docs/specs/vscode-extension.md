@@ -11,7 +11,7 @@ Add a VS Code extension that plays source code as music where the developer alre
 The extension must:
 
 - run the same engine as the site (`scripts/core.js`) without copying or forking its logic;
-- play the same selection the same way the site plays it when that code is pasted there (see §4.4);
+- produce repeatable notes and rhythm for the same selection and style in VS Code. The site and the extension can prepare the same source text differently (§4.4);
 - produce a "wow" within a minute of installation;
 - never execute code, never send code anywhere, and collect no telemetry;
 - leave the site as it is: no build step, the same sound, and golden snapshots unchanged.
@@ -82,7 +82,7 @@ Lines and columns in the normalized text match the lines and columns VS Code rep
 
 ### 4.4. Dedent without losing positions
 
-The site plays examples and pasted code through `beautify()`, which removes common leading indentation. Indentation feeds `depth`, which raises the melody and opens the filter, so a method selected from inside a class would sound one level higher in the editor than on the site. Add:
+Indentation feeds `depth`, which raises the melody and opens the filter. Remove the selection's shared indentation so that a method selected inside a class starts at its own indentation baseline. Track how many characters were removed from each line so that token highlights still land in the original document.
 
 ```js
 dedentForPlayback(text, { firstLinePartial })  // -> { text, removed: number[] }
@@ -90,8 +90,8 @@ dedentForPlayback(text, { firstLinePartial })  // -> { text, removed: number[] }
 
 - Removes the longest common leading run of whitespace (`removed[line]` characters per line). Blank lines don't count.
 - When the selection starts after the first line's indentation, `firstLinePartial` leaves the first line out of the calculation.
-- It doesn't convert tabs or trim lines: `widthOf()` already counts tabs as four columns, and trailing spaces make no sound.
-- **Test:** for space-indented code, `build(dedentForPlayback(x).text)` gives the same events as `build(beautify(x))`, including every sample indented by four extra spaces.
+- Dedenting preserves tabs and trailing whitespace outside the removed indentation. The site's `beautify()` expands tabs and trims trailing whitespace on paste. These differences can affect indentation depth, comment pitches, and string arpeggios.
+- **Test:** add four leading spaces to each nonblank line of a built-in example and verify that dedenting restores the example and reports the number of characters removed on each line. Cover a partial first line and verify that tabs and trailing whitespace are preserved outside the removed indentation.
 
 ### 4.5. Done when
 
@@ -296,7 +296,7 @@ Language servers can refine roles where the regex tokenizer guesses, for example
 
 - Overrides may only swap `lead` ↔ `call`. That changes timbre, not melody, timing, or harmony.
 - Turning a name into `type` removes its note from the bar's melody and can change the chords. Turning it into `kw` or `ctrl` changes the instrument family. Neither is allowed without a golden-style test and the author's approval.
-- 300 ms timeout and a silent fallback. A setting turns it off, and with it off the score matches the site.
+- 300 ms timeout and a silent fallback. A setting turns off semantic overrides and uses the shared tokenizer's default roles.
 
 ### 11.2. Others
 
@@ -318,7 +318,7 @@ Language servers can refine roles where the regex tokenizer guesses, for example
 | Core | §4 tests, plus everything that exists | `node --test` (root) |
 | Extension, pure | selection → dedent → ranges, CRLF files, partial first lines, request ids, queue before `ready` | `node --test "vscode/unit/**/*.test.mjs"` |
 | Integration | commands register; **Play** on the example sends `play`; decorations appear and clear; an edit stops playback; the panel close stops | `@vscode/test-cli` + `@vscode/test-electron`, with the webview replaced by a stub that replies `started`, `tick`, `ended` from the real score |
-| Golden | the example opened in the editor builds the same events as its golden snapshot | `node --test "vscode/unit/**/*.test.mjs"` |
+| Golden | built-in examples opened through `Open Example` build the reference events for those fixtures | `node --test "vscode/unit/**/*.test.mjs"` |
 
 Audio isn't checked in integration tests.
 
@@ -326,7 +326,7 @@ Audio isn't checked in integration tests.
 
 - Windows, macOS, Linux; light, dark, and high-contrast themes.
 - A CRLF file and a tab-indented file: the highlight lands exactly on each token.
-- A method selected from inside a class sounds like the same method pasted on the site.
+- Select a method inside a class. Verify that playback removes its shared indentation and the highlight still lands on the original tokens.
 - Remote SSH or Dev Containers: sound and highlight work (the webview runs on the client).
 - Install from Open VSX in VSCodium or Cursor.
 - A file over the limit; closing the panel, switching tabs, and editing during playback.
@@ -336,6 +336,7 @@ Audio isn't checked in integration tests.
 
 - The highlight lags while the player panel is hidden behind another tab; the sound continues.
 - Roles come from the same simplified tokenizer as the site, with the same limits (`#` is always a comment, and so on).
+- A selection can sound different from the same text pasted on the site because the two hosts handle whitespace differently.
 - `retainContextWhenHidden` keeps the panel in memory while it is open.
 
 ## 15. Open questions for the author

@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://iam0k.github.io/leitmotif/";
 const REPO = "https://github.com/iam0k/leitmotif";
-const LINKEDIN = "https://www.linkedin.com/in/bogdan-kharchenko-8b64b9122";
+const LINKEDIN = "https://www.linkedin.com/in/kharchenko-bogdan/";
 const OUT_DIR = "docs/site";
 // The documentation text and images use CC BY 4.0; the code stays under MIT.
 const DOCS_LICENSE = "https://creativecommons.org/licenses/by/4.0/";
