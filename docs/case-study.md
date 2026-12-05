@@ -6,7 +6,7 @@ og-description: How Leitmotif turns source code into repeatable music with Web A
 twitter-description: How Leitmotif turns source code into repeatable music with Web Audio, live visualizations, and WAV export.
 proficiency: Beginner
 published: 2026-11-30
-modified: 2026-12-04
+modified: 2026-12-05
 -->
 
 # Leitmotif case study: Turn source code into music
@@ -77,11 +77,12 @@ Leitmotif meets each goal from the design challenge. The table pairs every goal 
 
 These results describe the product itself. Leitmotif collects no usage data, so they don't measure its audience.
 
-<!-- section: next | What comes next -->
-## What comes next?
+<!-- section: vscode | Leitmotif for VS Code -->
+## How does Leitmotif work in VS Code?
 
-Automated tests already guard the sound. Every built-in example has a stored snapshot of its notes, chords, and full Web Audio output, and any change to them fails the build unless it is intended. Next on the roadmap is a VS Code extension that plays a selection and highlights each token in the editor as it sounds. It runs the same engine, so those snapshots guard the site and the extension alike.
+The VS Code extension plays a selection or an open file and highlights each sounding token in the editor. Both the website and extension use the shared scoring and audio engine. The extension removes shared indentation from selections before scoring them, which can change how a snippet sounds compared with pasting it into the site. Golden tests cover the shared engine's notes, chords, and Web Audio calls for the built-in examples.
 
 <!-- read-next -->
+- [Install the VS Code extension](overview.md#how-do-i-use-leitmotif-in-vs-code): Get the VSIX and hear your own code inside your editor.
 - [Web Audio architecture](architecture.md): Follow the score through live playback and export.
 - [Code sonification](sonification.md): See the exact rules for pitches, chords, and rests.

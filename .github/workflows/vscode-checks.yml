@@ -1,0 +1,55 @@
+name: VS Code Checks
+
+on:
+  push:
+    branches: [main, vscode-plugin]
+    paths:
+      - '.github/workflows/vscode-checks.yml'
+      - 'vscode/**'
+      - 'scripts/**'
+      - 'assets/icons/icon-192.png'
+      - 'LICENSE'
+  pull_request:
+    paths:
+      - '.github/workflows/vscode-checks.yml'
+      - 'vscode/**'
+      - 'scripts/**'
+      - 'assets/icons/icon-192.png'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    name: Extension checks and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode/package-lock.json
+      - name: Install extension dependencies
+        run: npm ci
+      - name: Check extension types
+        run: npm run typecheck
+      - name: Run extension unit tests
+        run: npm test
+      - name: Run VS Code integration tests
+        run: xvfb-run -a npm run test:integration -- --code-version 1.148.0 --fail-zero
+      - name: Build the VSIX package
+        run: npm run package -- --out leitmotif.vsix
+      - name: Upload the VSIX package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: vscode/leitmotif.vsix
+          archive: false
+          if-no-files-found: error

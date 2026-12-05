@@ -6,7 +6,7 @@ og-description: Get started with Leitmotif, a browser tool that turns source cod
 twitter-description: Get started with Leitmotif and turn source code into music with live visualizations and WAV export.
 proficiency: Beginner
 published: 2026-11-30
-modified: 2026-12-01
+modified: 2026-12-05
 -->
 
 # Leitmotif overview: Hear your code with Leitmotif
@@ -26,6 +26,17 @@ Try the [variable rename experiment](case-study.md#what-can-you-try-in-under-a-m
 
 > [!TIP]
 > On iPhone, turn off Silent mode if you hear no sound.
+
+<!-- section: vscode | VS Code extension -->
+## How do I use Leitmotif in VS Code?
+
+Pick a file you know well. Hear a familiar name come back as a note and watch the highlight follow the music. The extension works offline in desktop VS Code 1.96 or later.
+
+1. Sign into GitHub, open a successful **VS Code Checks** run in [GitHub Actions](https://github.com/iam0k/leitmotif/actions), and download `leitmotif.vsix` under **Artifacts**. You can also [build the VSIX locally](development.md#how-do-i-build-and-test-the-vs-code-extension).
+2. In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, and select `leitmotif.vsix`.
+3. Open one of your source files and click **Play Ambient** in the status bar. Select a few lines first to hear just that part. If prompted, click **Enable Sound** in the **Leitmotif** view beside Terminal.
+
+Try the same lines in Piano with **Leitmotif: Choose Music Style**. Click **Stop** in the status bar to end playback. Starting a new file replaces the current playback, and closing the last tab of the sounding file stops it.
 
 <!-- section: examples | Examples to try -->
 ## Which examples can I try?

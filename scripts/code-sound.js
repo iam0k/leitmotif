@@ -4,8 +4,9 @@
 // The score builder and audio engine live in core.js, which the tests also load.
 const {
   SAMPLES, MAX_CODE_LENGTH, MAX_EVENTS, SPECTROGRAM_MIN_DB, SPECTROGRAM_MAX_DB, hash, build,
-  STYLES, JINGLE_BPM, swingStep, createAudioEngine, beautify, SnippetLinkError, encodeSnippetLink,
-  decodeSnippetLink, readSnippetHash, snippetHash, hiddenDirectionLines
+  STYLES, JINGLE_BPM, swingStep, createAudioEngine, createScheduler, WAV_SAMPLE_RATE, decodePianoBank,
+  renderScore, encodeWav, beautify, SnippetLinkError, encodeSnippetLink, decodeSnippetLink, readSnippetHash,
+  snippetHash, hiddenDirectionLines
 } = LeitmotifCore;
 
 /* ---------- timing, export, and visualization constants ---------- */
@@ -18,7 +19,7 @@ var FINALE_QUIET_SECONDS = 0.5, FINALE_QUIET_LEVEL = 0.24;
 var AUDIO_IDLE_SUSPEND_MS = 5000;
 // Recolor very long snippets after a short pause in typing instead of every frame.
 var LARGE_SNIPPET_LENGTH = 20_000, LARGE_SNIPPET_REFRESH_MS = 150;
-var WAV_SAMPLE_RATE = 44100, WAV_MAX_SCORE_SECONDS = 5 * 60;
+const WAV_MAX_SCORE_SECONDS = 5 * 60;
 var SPECTROGRAM_SECONDS = 8, SPECTROGRAM_ROWS = 192, SPECTROGRAM_COLUMNS_PER_SECOND = 60;
 var SPECTROGRAM_COLUMNS = SPECTROGRAM_SECONDS * SPECTROGRAM_COLUMNS_PER_SECOND;
 var SPECTROGRAM_MIN_HZ = 25, SPECTROGRAM_MAX_HZ = 12000;
@@ -134,14 +135,9 @@ function loadPianoScript(){
 // whether live playback or export loaded the samples first.
 function loadPiano(){
   if (!pianoBankPromise){
-    pianoBankPromise = loadPianoScript().then(function(source){
-      var decoder = new OfflineAudioContext(1, 1, WAV_SAMPLE_RATE);
-      return Promise.all(source.map(async function(entry){
-        var binary = atob(entry[1]);
-        var bytes = Uint8Array.from(binary, function(char){ return char.charCodeAt(0); });
-        return {midi:entry[0], buffer:await decoder.decodeAudioData(bytes.buffer)};
-      }));
-    }).catch(function(error){
+    pianoBankPromise = loadPianoScript().then((source) =>
+      decodePianoBank(source, new OfflineAudioContext(1, 1, WAV_SAMPLE_RATE))
+    ).catch(function(error){
       pianoBankPromise = null;
       throw error;
     });
@@ -154,11 +150,12 @@ function loadPiano(){
 var a = null, liveEngine = null, spectrumData = null;
 var tempo = document.getElementById("tempo"), tempoOut = document.getElementById("tempoOut");
 var defaultTempo = null;
-var styleControl = document.getElementById("musicStyle"), playbackStyle = STYLES.ambient;
+const styleControl = document.getElementById("musicStyle");
 var styleLabel = document.getElementById("styleLabel"), styleMenu = document.getElementById("styleMenu");
 var styleOptions = Array.from(styleMenu.querySelectorAll("[data-style-option]")), styleName = "ambient";
 var orchestra = document.getElementById("orchestra"), orchestraKey = null;
-var playing = false, current = null, evPos = 0, nextTime = 0, timer = null, scoreEndAt = null, visQueue = [], roll = [], tokenTargets = [], lit = null, loopOn = false, clockTime = 0, clockIdx = 0;
+let playing = false, current = null, scheduler = null, timer = null, scoreEndAt = null;
+let visQueue = [], roll = [], tokenTargets = [], lit = null, loopOn = false;
 var quietSince = null, lastMotifNotes = new Map(), motifCue = null;
 var playBtn = document.getElementById("play"), codeEl = document.getElementById("code");
 const rollWrap = document.querySelector(".roll-wrap");
@@ -339,25 +336,10 @@ themeToggle.addEventListener("click", function(){
 
 function schedule(){
   if (!playing) return;
-  var ahead = a.currentTime + (document.hidden ? HIDDEN_SCHEDULE_AHEAD_SECONDS : SCHEDULE_AHEAD_SECONDS), sd = stepDur();
-  while (evPos < current.ev.length && nextTime < ahead){
-    var e = current.ev[evPos];
-    var notes = e.kind === "rest" ? [] : liveEngine.playEvent(e, nextTime, sd);
-    var motif = (e.kind === "lead" || e.kind === "call" || e.kind === "type") ? current.toks[e.tok].text : null;
-    visQueue.push({t:nextTime, tok:e.tok, notes:notes, motif:motif});
-    nextTime += (swingStep(e.pos + e.delta, playbackStyle) - swingStep(e.pos, playbackStyle)) * sd;
-    evPos++;
-  }
-  var lastTok = evPos >= current.ev.length ? nextTime : Infinity;
-  while (clockTime < ahead && clockTime < lastTok && clockIdx / 2 < current.steps){
-    var hits = liveEngine.playHarmony(clockIdx, clockTime, sd);
-    if (hits.length) visQueue.push({t:clockTime, tok:null, notes:hits});
-    var clockStep = clockIdx / 2;
-    clockIdx++;
-    clockTime += (swingStep(clockStep + 0.5, playbackStyle) - swingStep(clockStep, playbackStyle)) * sd;
-  }
-  visQueue.sort(function(x, y){ return x.t - y.t; });
-  if (evPos >= current.ev.length && scoreEndAt === null) scoreEndAt = nextTime;
+  const ahead = a.currentTime + (document.hidden ? HIDDEN_SCHEDULE_AHEAD_SECONDS : SCHEDULE_AHEAD_SECONDS);
+  for (const cue of scheduler.fill(ahead, stepDur())) visQueue.push(cue);
+  visQueue.sort((left, right) => left.t - right.t);
+  scoreEndAt = scheduler.scoreEnd();
   if (document.hidden) skipHiddenFrames(a.currentTime);
 }
 
@@ -684,11 +666,12 @@ async function play(){
     resumed.catch(function(error){ console.error("Could not resume audio", error); });
   }
   current = data;
-  playbackStyle = choice;
-  liveEngine.begin(data, stepDur(), playbackStyle, samples);
+  liveEngine.begin(data, stepDur(), choice, samples);
   cancelEditorRefresh();
   paintEditor(data.toks, false, null);
-  evPos = 0; nextTime = a.currentTime + 0.12; scoreEndAt = null; visQueue = []; clockTime = nextTime; clockIdx = 0;
+  scheduler = createScheduler(liveEngine, data, choice, a.currentTime + 0.12);
+  scoreEndAt = null;
+  visQueue = [];
   roll = [];
   spectrogram.reset();
   quietSince = null;
@@ -707,6 +690,7 @@ async function play(){
 function stop(){
   if (!playing) return;
   playing = false; clearInterval(timer); timer = null;
+  scheduler = null;
   liveEngine.fadeOut();
   visQueue = [];
   lastMotifNotes.clear();
@@ -731,60 +715,6 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) s
 
 /* ---------- WAV export ---------- */
 
-async function renderScore(score, sd, duration, style){
-  var audio = new OfflineAudioContext(2, Math.ceil((duration + FINALE_MAX_SECONDS) * WAV_SAMPLE_RATE), WAV_SAMPLE_RATE);
-  var engine = createAudioEngine(audio, false);
-  var samples = style.name === "piano" ? await loadPiano() : null;
-  engine.begin(score, sd, style, samples);
-  score.ev.forEach(function(event){
-    if (event.kind !== "rest") engine.playEvent(event, swingStep(event.pos, style) * sd, sd);
-  });
-  for (var tick = 0; tick / 2 < score.steps; tick++){
-    engine.playHarmony(tick, swingStep(tick / 2, style) * sd, sd);
-  }
-  return audio.startRendering();
-}
-
-function encodeWav(audio, scoreSeconds){
-  var left = audio.getChannelData(0), right = audio.getChannelData(1);
-  var scoreFrames = Math.ceil(scoreSeconds * audio.sampleRate);
-  var frames = audio.length;
-  var silence = 0.0003;
-  while (frames > scoreFrames && Math.abs(left[frames - 1]) < silence && Math.abs(right[frames - 1]) < silence) frames--;
-  frames = Math.min(audio.length, frames + Math.round(audio.sampleRate * 0.15));
-
-  var bytes = new ArrayBuffer(44 + frames * 4);
-  var view = new DataView(bytes);
-  function tag(offset, name){
-    for (var i = 0; i < name.length; i++) view.setUint8(offset + i, name.charCodeAt(i));
-  }
-  tag(0, "RIFF");
-  view.setUint32(4, bytes.byteLength - 8, true);
-  tag(8, "WAVE");
-  tag(12, "fmt ");
-  view.setUint32(16, 16, true); // PCM format chunk size.
-  view.setUint16(20, 1, true);  // Linear PCM.
-  view.setUint16(22, 2, true);  // Stereo.
-  view.setUint32(24, audio.sampleRate, true);
-  view.setUint32(28, audio.sampleRate * 4, true);
-  view.setUint16(32, 4, true);  // Bytes per stereo frame.
-  view.setUint16(34, 16, true);
-  tag(36, "data");
-  view.setUint32(40, frames * 4, true);
-
-  function pcm(sample){
-    var clamped = Math.max(-1, Math.min(1, sample));
-    return Math.round(clamped * (clamped < 0 ? 32768 : 32767));
-  }
-  var fadeFrames = Math.round(audio.sampleRate * 0.03);
-  for (var frame = 0, offset = 44; frame < frames; frame++, offset += 4){
-    var fade = Math.min(1, (frames - 1 - frame) / fadeFrames);
-    view.setInt16(offset, pcm(left[frame] * fade), true);
-    view.setInt16(offset + 2, pcm(right[frame] * fade), true);
-  }
-  return new Blob([bytes], {type:"audio/wav"});
-}
-
 function downloadWav(wav){
   var url = URL.createObjectURL(wav);
   var link = document.createElement("a");
@@ -799,11 +729,11 @@ function downloadWav(wav){
 }
 
 saveWavBtn.addEventListener("click", async function(){
-  var score = build(getCode());
+  const score = build(getCode());
   if (!score){ showCodeLengthLimit(); return; }
-  var style = applyStyle(score);
-  var sd = stepDur();
-  var duration = swingStep(score.steps, style) * sd;
+  const style = applyStyle(score);
+  const sd = stepDur();
+  const duration = swingStep(score.steps, style) * sd;
   if (!score.notes){
     setTransportStatus("Add a little code before saving a melody.");
     codeEl.focus();
@@ -817,8 +747,11 @@ saveWavBtn.addEventListener("click", async function(){
   saveWavBtn.disabled = true;
   setTransportStatus("Preparing your WAV…");
   try {
-    var rendered = await renderScore(score, sd, duration, style);
-    downloadWav(encodeWav(rendered, duration));
+    const frames = Math.ceil((duration + FINALE_MAX_SECONDS) * WAV_SAMPLE_RATE);
+    const audio = new OfflineAudioContext(2, frames, WAV_SAMPLE_RATE);
+    const samples = style.name === "piano" ? loadPiano() : null;
+    const rendered = await renderScore(audio, score, sd, style, samples);
+    downloadWav(new Blob([encodeWav(rendered, duration)], {type:"audio/wav"}));
     setTransportStatus("WAV download started.", 4000);
   } catch (error){
     console.error("WAV export failed", error);

@@ -178,7 +178,7 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .editor-action:hover{opacity:1;background:color-mix(in srgb,var(--hover) 88%,transparent);border-color:var(--muted)}
 .editor-action:disabled{opacity:.32;cursor:default}
 .code-editor{
-  display:block;position:relative;width:100%;max-width:100%;height:min(56vh,480px);min-height:220px;
+  display:block;position:relative;width:100%;max-width:100%;height:calc(clamp(220px,56vh,480px) + 40px);min-height:220px;
   /* --follow-room lets the last lines scroll into view when the window cuts the editor off during playback. */
   margin:0;padding:48px 18px calc(16px + var(--follow-room, 0px));
   font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -224,7 +224,7 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 ::highlight(on-punct){color:var(--ink);background-color:color-mix(in srgb,var(--c-punct) 24%,transparent);text-decoration:underline 2px var(--c-punct)}
 ::highlight(on-op){color:var(--ink);background-color:color-mix(in srgb,var(--c-op) 24%,transparent);text-decoration:underline 2px var(--c-op)}
 .legend{margin-top:clamp(46px,7vw,72px)}
-.legend>h2{font-size:clamp(1.55rem,3.2vw,2.2rem);line-height:1.18;letter-spacing:-.035em}
+.legend>h2,.vscode-install h2{font-size:clamp(1.55rem,3.2vw,2.2rem);line-height:1.18;letter-spacing:-.035em}
 .orchestra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
 .orchestra-section{
   min-width:0;
@@ -266,6 +266,33 @@ h2{font-size:1.1rem;margin:0;font-weight:600}
 .note-copy{min-width:0}
 .hint{color:var(--muted);font-size:.9rem;margin:0}
 .hint+.hint{margin-top:8px}
+.vscode-install{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px 28px;
+  margin-top:clamp(32px,6vw,64px);
+  padding:clamp(18px,4vw,32px);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+}
+.vscode-install h2{margin:0}
+.vscode-install p{max-width:56ch;margin:8px 0 0;color:var(--muted)}
+.vscode-install code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+.vscode-install-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:8px 18px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  color:var(--ink);
+  font-weight:600;
+  text-decoration:none;
+}
+.vscode-install-link:hover{background:var(--hover)}
 :root{--focus-ring:color-mix(in srgb,var(--focus) 60%,transparent)}
 :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 .style-option:focus-visible{outline-offset:-2px}

@@ -44,7 +44,7 @@
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
         "inLanguage": "en",
         "datePublished": "2026-11-30",
-        "dateModified": "2026-12-01",
+        "dateModified": "2026-12-05",
         "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Expert",
         "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -99,6 +99,7 @@
         <a href="#local-http">Serve the app over HTTP</a>
         <a href="#file-map">Where to make changes</a>
         <a href="#tests">Automated tests</a>
+        <a href="#vscode">Build and test the VS Code extension</a>
         <a href="#verification">Browser checklist</a>
         <a href="#sample-bank">Regenerate the Piano bank</a>
         <a href="#fonts">Update the fonts</a>
@@ -140,9 +141,10 @@
               <tbody>
                 <tr><th scope="row">Controls, page text, or editor markup</th><td><a href="../../index.html">index.html</a></td></tr>
                 <tr><th scope="row">Layout, themes, or shared voice colors</th><td><a href="../../styles/code-sound.css">styles/code-sound.css</a></td></tr>
-                <tr><th scope="row">Token rules, score data, styles, harmony, or voices</th><td><a href="../../scripts/core.js">scripts/core.js</a></td></tr>
-                <tr><th scope="row">Editor, playback, visualizers, WAV export, or the legend</th><td><a href="../../scripts/code-sound.js">scripts/code-sound.js</a></td></tr>
+                <tr><th scope="row">Token rules, score data, token positions, dedent, audio scheduling, voices, Piano decoding, or offline rendering and WAV encoding</th><td><a href="../../scripts/core.js">scripts/core.js</a></td></tr>
+                <tr><th scope="row">Editor, transport timers, visualizers, sample-script loading, downloads, or the legend</th><td><a href="../../scripts/code-sound.js">scripts/code-sound.js</a></td></tr>
                 <tr><th scope="row">Automated tests and golden snapshots</th><td><a href="https://github.com/iam0k/leitmotif/tree/main/tests">tests/</a></td></tr>
+                <tr><th scope="row">VS Code commands, player, packaging, and extension tests</th><td><a href="https://github.com/iam0k/leitmotif/tree/main/vscode">vscode/</a></td></tr>
                 <tr><th scope="row">Theme choice before the first render</th><td><a href="../../scripts/theme-init.js">scripts/theme-init.js</a></td></tr>
                 <tr><th scope="row">Piano sample selection</th><td><a href="../../tools/bundle-piano-samples.mjs">tools/bundle-piano-samples.mjs</a></td></tr>
                 <tr><th scope="row">Self-hosted fonts</th><td><a href="../../tools/fetch-fonts.mjs">tools/fetch-fonts.mjs</a>, <a href="../../styles/fonts.css">styles/fonts.css</a></td></tr>
@@ -158,10 +160,12 @@
           <h2>How do I run the tests?</h2>
           <p>Run the suite from the repository root with Node.js 22. There are no packages to install.</p>
           <pre class="code-block"><code>node --test</code></pre>
-          <p>The tests load <a href="../../scripts/core.js"><code>scripts/core.js</code></a>, which holds the tokenizer, score builder, harmony, and audio engine, in Node. A stand-in <code>AudioContext</code> records every node, connection, and parameter change instead of making sound. That makes the following checks possible without a browser:</p>
+          <p>The tests load <a href="../../scripts/core.js"><code>scripts/core.js</code></a> in Node. A stand-in <code>AudioContext</code> records every node, connection, and parameter change instead of making sound. That makes the following checks possible without a browser:</p>
           <ul>
             <li><strong>Golden master.</strong> Each built-in example, in Ambient and Piano, must reproduce the snapshot stored in <code>tests/golden/</code>: the notes of every event, the chords of every bar, and a fingerprint of the full Web Audio output. A refactor should leave these files untouched.</li>
             <li><strong>Audio invariants.</strong> Every run fails if a parameter is not a finite number, an exponential ramp targets zero, or a node connects to nothing.</li>
+            <li><strong>Playback and export.</strong> The tests check live cue timing and order, lookahead windows and tempo changes, offline audio calls, Piano decoding, and RIFF headers and PCM samples.</li>
+            <li><strong>Source positions.</strong> The tests check multiline token ranges and UTF-16 columns, line-ending normalization, and how dedenting maps back to source columns.</li>
             <li><strong>Unit tests.</strong> Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, paste formatting, and snippet links: round trips, malformed and oversized links, and browsers without <code>CompressionStream</code>, plus the hidden-character check.</li>
           </ul>
           <p>When you change the music on purpose, regenerate the snapshots and review the diff before you commit it:</p>
@@ -169,9 +173,19 @@
           <p>Keep <code>scripts/core.js</code> free of <code>document</code> and <code>window</code> so it still loads in Node. GitHub Actions runs the tests and the docs check on every pull request.</p>
         </section>
 
+        <section id="vscode">
+          <h2>How do I build and test the VS Code extension?</h2>
+          <p>Build the installer from the repository root with Node.js 22.</p>
+          <pre class="code-block"><code>cd vscode
+npm ci
+npm run package -- --out leitmotif.vsix</code></pre>
+          <p>Install <code>vscode/leitmotif.vsix</code> in desktop VS Code with <a href="https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix"><strong>Extensions: Install from VSIX...</strong></a>. The <a href="index.html#vscode">extension quick start</a> walks through the first playback.</p>
+          <p>Run <code>npm run typecheck</code>, <code>npm test</code>, and <code>npm run test:integration</code> from <code>vscode/</code>. On headless Linux, run the integration suite with <code>xvfb-run -a npm run test:integration</code>. The <strong>VS Code Checks</strong> workflow runs these checks and uploads <code>leitmotif.vsix</code> as a workflow artifact.</p>
+        </section>
+
         <section id="verification">
           <h2>How do I verify a change in the browser?</h2>
-          <p>The automated tests cover the score and the sound, not the page. Use this manual checklist for the editor, playback, and layout.</p>
+          <p>The automated tests cover the engine and its scheduling and export helpers. Use this manual checklist for browser audio, the editor, and layout.</p>
           <ol>
             <li>Open <code>index.html</code> directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use and that <strong>Play</strong> keeps keyboard focus while it loads.</li>
             <li>Try <strong>Python · Twinkle</strong> and <strong>Jingle Bells</strong>. Check that Jingle Bells plays the written tune in both Ambient and Piano.</li>
