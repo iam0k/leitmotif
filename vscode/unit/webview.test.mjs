@@ -67,7 +67,7 @@ function makePlayer(initialState = "running") {
     messages, scripts, begins, nodes,
     get faded() { return faded; },
     send: (data) => receive({ data }),
-    play: (id, style = "ambient", text = "count") => receive({ data: { type: "play", id, text, style, label: "Counter.cs" } }),
+    play: (id, style = "ambient", text = "count", label = "Counter.cs") => receive({ data: { type: "play", id, text, style, label } }),
     advance(time) { clock.currentTime = time; for (const tick of timers.values()) tick(); },
     waitForGesture() {
       for (const [id, timeout] of timeouts) {
@@ -95,6 +95,43 @@ test("the webview waits for a gesture and reports token cues after sound starts"
   player.advance(8);
   assert.deepEqual(player.messages.at(-1), { type: "ended", id: 1 });
   assert.equal(player.faded, 1);
+  assert.equal(player.nodes.get("track").hidden, true);
+  assert.equal(player.nodes.get("elapsed").hidden, true);
+});
+
+test("the idle panel follows the editor and a new Play replaces the active file", () => {
+  const player = makePlayer();
+  const track = player.nodes.get("track"), style = player.nodes.get("style"), elapsed = player.nodes.get("elapsed");
+  const firstIdle = { type: "idle", file: { label: "First.cs", style: "piano" } };
+  const secondIdle = { type: "idle", file: { label: "Second.js", style: "ambient" } };
+  player.send(firstIdle);
+  assert.equal(track.textContent, "First.cs");
+  assert.equal(style.textContent, "Piano");
+  assert.deepEqual(player.begins, []);
+
+  player.play(1, "ambient", "first", "First.cs");
+  player.send(secondIdle);
+  assert.equal(track.textContent, "First.cs");
+  player.play(2, "ambient", "second", "Second.js");
+  player.send({ type: "stop", id: 1 });
+  player.advance(0.5);
+  assert.equal(track.textContent, "Second.js");
+  assert.deepEqual(player.begins, ["first", "second"]);
+  assert.equal(player.faded, 1);
+  assert.deepEqual(player.messages.filter(({ type }) => type === "tick"), [{ type: "tick", id: 2, tok: 0 }]);
+
+  player.send({ type: "stop", id: 2 });
+  assert.equal(track.hidden, true);
+  assert.equal(track.textContent, "");
+  assert.equal(style.hidden, true);
+  assert.equal(elapsed.hidden, true);
+  assert.equal(elapsed.textContent, "");
+  player.send(secondIdle);
+  assert.equal(track.textContent, "Second.js");
+  assert.equal(elapsed.hidden, true);
+  assert.equal(player.nodes.get("stop").hidden, true);
+  player.send({ type: "idle", file: null });
+  assert.equal(track.hidden, true);
 });
 
 test("Stop and Play replacement invalidate requests waiting for Piano decoding", async () => {

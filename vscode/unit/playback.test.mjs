@@ -47,3 +47,21 @@ test("queues the latest play until ready and stops only the current request", ()
   unopened.stop();
   unopened.ready();
 });
+
+test("sends idle file details only when the webview is ready and playback is idle", () => {
+  const sent = [];
+  const channel = createPlaybackChannel((message) => sent.push(message));
+  const file = { label: "Counter.cs", style: "ambient" };
+  const play = { ...file, type: "play", text: "count", id: 1 };
+  channel.showIdle(file);
+  channel.play(play);
+  channel.ready();
+  channel.showIdle(file);
+  channel.finish(9);
+  channel.showIdle(file);
+  assert.deepEqual(sent, [play]);
+
+  channel.stop();
+  channel.showIdle(file);
+  assert.deepEqual(sent, [play, { type: "stop", id: 1 }, { type: "idle", file }]);
+});

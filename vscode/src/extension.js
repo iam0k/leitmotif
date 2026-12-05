@@ -50,6 +50,21 @@ export function activate(context) {
     return vscode.workspace.getConfiguration("leitmotif").get("style") === "piano" ? "piano" : "ambient";
   }
 
+  /** @param {vscode.TextDocument} document @returns {import('./protocol.js').PlayerFile} */
+  function describeFile(document) {
+    const label = exampleNames.get(document) ?? (document.uri.path.split("/").pop() || "Untitled");
+    return { label, style: configuredStyle() };
+  }
+
+  function updateIdlePlayer() {
+    if (!player || active) return;
+    const document = vscode.window.activeTextEditor?.document;
+    const uri = document?.uri.toString();
+    // Tab closure and active-editor changes can arrive in either order.
+    const open = uri && vscode.window.tabGroups.all.some(({ tabs }) => tabs.some((tab) => showsSource(tab, uri)));
+    player.channel.showIdle(document && open ? describeFile(document) : null);
+  }
+
   /** @param {string} [state] */
   function updateStatus(state) {
     const style = configuredStyle() === "piano" ? "Piano" : "Ambient";
@@ -64,6 +79,7 @@ export function activate(context) {
     active = null;
     decorations.clear();
     updateStatus();
+    updateIdlePlayer();
   }
 
   function stop() {
@@ -75,7 +91,11 @@ export function activate(context) {
   /** @param {WebviewMessage} message */
   function receive(message) {
     testMessages?.push(message);
-    if (message.type === "ready") { player?.channel.ready(); return; }
+    if (message.type === "ready") {
+      player?.channel.ready();
+      updateIdlePlayer();
+      return;
+    }
     if (!active || active.id !== message.id) return;
     switch (message.type) {
       case "needsGesture":
@@ -150,8 +170,7 @@ export function activate(context) {
     active = { id: request, editor, tokens: prepared.tokens, truncated: prepared.truncated, shortened };
     updateStatus(shortened ? "Leitmotif · first part" : "Starting Leitmotif…");
     target.panel.reveal();
-    const label = exampleNames.get(document) ?? (document.uri.path.split("/").pop() || "Untitled");
-    target.channel.play({ type: "play", id: request, text: prepared.text, style: configuredStyle(), label });
+    target.channel.play({ type: "play", id: request, text: prepared.text, ...describeFile(document) });
   }
 
   async function selectStyle() {
@@ -175,10 +194,17 @@ export function activate(context) {
     vscode.commands.registerCommand("leitmotif.selectStyle", selectStyle),
     vscode.commands.registerCommand("leitmotif.openExample", openExample),
     vscode.commands.registerCommand("leitmotif.showPanel", () => getPlayer().panel.reveal()),
-    vscode.window.onDidChangeActiveTextEditor((editor) => { if (editor && editor !== active?.editor) decorations.clear(); }),
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      if (editor && editor !== active?.editor) decorations.clear();
+      updateIdlePlayer();
+    }),
     vscode.window.onDidChangeVisibleTextEditors((editors) => { if (active && !editors.includes(active.editor)) decorations.clear(); }),
-    vscode.window.tabGroups.onDidChangeTabs(({ closed }) => {
-      if (!active || closed.length === 0) return;
+    vscode.window.tabGroups.onDidChangeTabs(({ closed, opened }) => {
+      if (!active) {
+        if (closed.length || opened.length) updateIdlePlayer();
+        return;
+      }
+      if (closed.length === 0) return;
       const sourceUri = active.editor.document.uri.toString();
       if (!closed.some((tab) => showsSource(tab, sourceUri))) return;
       const stillOpen = vscode.window.tabGroups.all.some(({ tabs }) => tabs.some((tab) => showsSource(tab, sourceUri)));
@@ -191,7 +217,10 @@ export function activate(context) {
       }
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("leitmotif.style") && !active) updateStatus();
+      if (event.affectsConfiguration("leitmotif.style") && !active) {
+        updateStatus();
+        updateIdlePlayer();
+      }
       if (event.affectsConfiguration("leitmotif.highlight.enabled")) decorations.clear();
     }),
   );

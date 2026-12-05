@@ -86,7 +86,7 @@ suite("Leitmotif in VS Code", () => {
     receive({ type: "tick", id: request.id, tok: 0 });
     assert.ok(api.range.isEqual(new vscode.Range(1, 4, 1, 9)));
     await vscode.commands.executeCommand("leitmotif.stop");
-    assert.deepEqual(sent.at(-1), { type: "stop", id: request.id });
+    assert.deepEqual(sent.find(({ type }) => type === "stop"), { type: "stop", id: request.id });
     assert.equal(api.range, undefined);
     receive({ type: "tick", id: request.id, tok: 0 });
     assert.equal(api.range, undefined);
@@ -96,7 +96,7 @@ suite("Leitmotif in VS Code", () => {
     receive({ type: "tick", id: next.id, tok: 0 });
     assert.ok(api.range);
     assert.equal(await editor.edit((edit) => edit.insert(new vscode.Position(1, 4), "other")), true);
-    await eventually(() => sent.at(-1)?.type === "stop");
+    await eventually(() => sent.some(({ type, id }) => type === "stop" && id === next.id));
     assert.equal(api.range, undefined);
 
     editor.selection = new vscode.Selection(1, 4, 1, 9);
@@ -137,9 +137,14 @@ suite("Leitmotif in VS Code", () => {
       assert.deepEqual(sent, [request]);
 
       assert.equal(await vscode.window.tabGroups.close(firstTab), true);
-      await eventually(() => sent.length === 2);
-      assert.deepEqual(sent, [request, { type: "stop", id: request.id }]);
+      await eventually(() => sent.some(({ type }) => type === "stop"));
+      assert.deepEqual(sent.filter(({ type }) => type !== "idle"), [request, { type: "stop", id: request.id }]);
+      assert.ok(sent.some(({ type, file }) => type === "idle" && file?.label !== "playback.js"));
       assert.equal(api.range, undefined);
+
+      await vscode.window.showTextDocument(other, { preview: false });
+      await eventually(() => sent.at(-1)?.type === "idle" && sent.at(-1).file?.label === "README.md");
+      assert.equal(sent.filter(({ type }) => type === "play").length, 1);
     } finally {
       await vscode.window.tabGroups.close([...tabsFor(source), ...tabsFor(other)]);
     }

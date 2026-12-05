@@ -50,6 +50,10 @@ export function createPlaybackChannel(send) {
       ready = true;
       if (current) send(current);
     },
+    /** @param {import('./protocol.js').PlayerFile | null} file */
+    showIdle(file) {
+      if (ready && !current) send({ type: "idle", file });
+    },
     stop() {
       const message = current;
       current = null;

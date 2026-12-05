@@ -206,6 +206,7 @@ The types live in `src/protocol.d.ts` and are checked on both sides.
 type HostMessage =
   | { type: 'play'; id: number; text: string; style: 'ambient' | 'piano'; label: string }
   | { type: 'stop'; id: number }
+  | { type: 'idle'; file: { label: string; style: 'ambient' | 'piano' } | null }
 
 // Webview → host
 type WebviewMessage =
@@ -221,7 +222,8 @@ type WebviewMessage =
 
 Rules:
 
-- The host queues messages until `ready`. A new `play` replaces any queued one.
+- The host queues playback until `ready`. A new `play` replaces any queued or active request. The player fades a running score before scheduling its replacement.
+- The host sends `idle` with the active file once the panel is ready and playback is idle. The file can be `null` when no code editor is active.
 - Replies about playback carry the request `id`. The host ignores replies for an old `id`.
 - `tick` is sent once per token cue when the audio output clock reaches `cue.t`. Target: the highlight lags the sound by no more than about 50 ms.
 - The protocol is covered by unit tests: queueing before `ready`, stale ids, and replacing a queued play.
@@ -233,7 +235,7 @@ Rules:
 - `createWebviewPanel('leitmotif.player', 'Leitmotif', { viewColumn: Beside, preserveFocus: true })`, with `enableScripts: true`, `retainContextWhenHidden: true` (so a hidden panel keeps playing; the README mentions the memory cost), and `localResourceRoots` limited to `dist/` and `media/`.
 - One panel per window, reused by every command. Closing it during playback works like **Stop**.
 - **CSP:** `default-src 'none'; script-src 'nonce-…'; style-src ${cspSource}; img-src ${cspSource}`. No inline styles or handlers, no external resources, no web fonts: the panel uses `--vscode-font-family` and the theme's CSS variables.
-- The panel shows the **Enable Sound** button when needed, the example or file name, style, elapsed time, and **Stop**.
+- During playback the panel shows the sounding file, style, elapsed time, and **Stop**. **Enable Sound** appears when needed. After playback stops the elapsed time clears, and the idle panel follows the active file without starting audio.
 - Every control works from the keyboard, has an accessible name, and shows visible focus. Decorative glyphs are `aria-hidden`, as on the site.
 
 ### 9.2. First gesture

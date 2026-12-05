@@ -52,6 +52,14 @@ function element(id) {
   return node;
 }
 
+/** @param {import('../src/protocol.js').PlayerFile | null} file */
+function showFile(file) {
+  track.textContent = file?.label ?? "";
+  track.hidden = file === null;
+  styleLabel.textContent = file ? (file.style === "piano" ? "Piano" : "Ambient") : "";
+  styleLabel.hidden = file === null;
+}
+
 /** @param {string} text */
 function reset(text) {
   if (current?.phase === "playing") engine?.fadeOut();
@@ -60,6 +68,9 @@ function reset(text) {
   window.clearTimeout(idleTimer);
   fill = null;
   current = null;
+  showFile(null);
+  elapsed.textContent = "";
+  elapsed.hidden = true;
   enable.hidden = true;
   stopButton.hidden = true;
   status.textContent = text;
@@ -202,17 +213,20 @@ function resume(session) {
 
 window.addEventListener("message", (event) => {
   const message = /** @type {HostMessage} */ (event.data);
+  if (message.type === "idle") {
+    if (!current) {
+      showFile(message.file);
+      status.textContent = message.file ? "Ready to play this file." : "Open a code file and choose Leitmotif: Play.";
+    }
+    return;
+  }
   if (message.type === "stop") {
     if (current?.request.id === message.id) reset("Playback stopped.");
     return;
   }
   if (message.type !== "play") return;
   reset("Getting playback ready…");
-  track.textContent = message.label;
-  track.hidden = false;
-  styleLabel.textContent = message.style === "piano" ? "Piano" : "Ambient";
-  styleLabel.hidden = false;
-  elapsed.hidden = true;
+  showFile(message);
   stopButton.hidden = false;
   current = { request: message, phase: "waiting" };
   resume(current);

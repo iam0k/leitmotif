@@ -1,7 +1,8 @@
 export type StyleName = "ambient" | "piano";
 export type Voice = "name" | "call" | "type" | "kw" | "ctrl" | "str" | "num" | "com" | "punct" | "op";
-export type PlayMessage = { type: "play"; id: number; text: string; style: StyleName; label: string };
-export type HostMessage = PlayMessage | { type: "stop"; id: number };
+export type PlayerFile = { label: string; style: StyleName };
+export type PlayMessage = PlayerFile & { type: "play"; id: number; text: string };
+export type HostMessage = PlayMessage | { type: "stop"; id: number } | { type: "idle"; file: PlayerFile | null };
 export type WebviewMessage =
   | { type: "ready" }
   | { type: "needsGesture" | "loading" | "stopped" | "ended"; id: number }
