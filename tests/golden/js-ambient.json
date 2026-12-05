@@ -10,7 +10,7 @@
     "truncated": false,
     "arrangement": null
   },
-  "audioFingerprint": "2bb1439ea8222cf0609baf08ff22f07bd1b22e856862937aceefa6114e5d7943",
+  "audioFingerprint": "92f32a8b2e2a582b6af617be07f2605e0a144c3227b378b2191bb9750439b013",
   "events": [
     "0 bell \"// Check a few services without giving …\" -> com:78",
     "2.5 bass \"const\" -> kw:54",

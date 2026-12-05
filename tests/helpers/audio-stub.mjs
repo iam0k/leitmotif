@@ -53,6 +53,8 @@ export function createRecordingContext({ sampleRate = 44100 } = {}) {
     const id = `${owner}.${name}`;
     let current = initial;
     const param = {
+      // Connections identify the destination independently of its current value.
+      __id: id,
       get value() { return current; },
       set value(next) {
         checkNumbers(`${id}.value`, [next]);
