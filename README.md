@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/iam0k/leitmotif/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/iam0k/leitmotif/actions/workflows/checks.yml)
 
-Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style always plays the same notes and rhythm.
+Leitmotif is an open-source code sonification tool for your browser and VS Code. Press **Play** to hear your code as music. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style always plays the same notes and rhythm.
 
 **[Try Leitmotif in your browser](https://iam0k.github.io/leitmotif/)** · [Install in VS Code](#leitmotif-for-vs-code) · [Read the documentation](https://iam0k.github.io/leitmotif/docs/site/)
 
@@ -19,13 +19,17 @@ Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-i
 
 ## Leitmotif for VS Code
 
-Open a file you know well and press **Play** in the status bar. Listen for familiar names coming back as notes, and watch the highlight follow the music. Play a selection or the whole file in Ambient or Piano. Playback happens locally in desktop VS Code 1.96 or later.
+Open a file you know well and listen for familiar names coming back as notes. Leitmotif plays a selection or the whole file in Ambient or Piano and highlights the sounding tokens. Playback happens locally in desktop VS Code 1.96 or later.
 
-Install `leitmotif.vsix` with **Extensions: Install from VSIX...**. The [extension guide](docs/overview.md#how-do-i-use-leitmotif-in-vs-code) shows where to get the installer and how to start playback.
+1. Sign into GitHub and open the latest successful **VS Code Checks** run on `main`. Download `leitmotif.vsix` from **Artifacts**. [GitHub Actions](https://github.com/iam0k/leitmotif/actions)
+2. In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, and select the downloaded file.
+3. Open one of your source files and click **Play** in the status bar. If prompted, click **Enable Sound** in the **Leitmotif** view beside Terminal.
+
+You can also [build the VSIX locally](docs/development.md#how-do-i-build-and-test-the-vs-code-extension).
 
 ## How it works
 
-A regular-expression tokenizer turns source text into a score. Each identifier gets a repeatable note, the melody picks the chords, and a Web Audio engine plays the score live or renders it to a stereo WAV file. The app is plain HTML, CSS, and JavaScript with no libraries.
+A regular-expression tokenizer turns source text into a score. Each identifier gets a repeatable note, the melody picks the chords, and a shared Web Audio engine plays the score live. The browser app also exports stereo WAV files and runs on plain HTML, CSS, and JavaScript.
 
 Run `node --test` with Node.js 22 to check the engine. Golden-master tests replay every built-in example through a recording `AudioContext` stub and compare its notes, chords, and audio calls with stored snapshots, so a refactor can't change the sound unnoticed. The [development guide](docs/development.md#how-do-i-run-the-tests) explains the suite.
 
