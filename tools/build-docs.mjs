@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +34,10 @@ const SITE = "https://iam0k.github.io/leitmotif/";
 const REPO = "https://github.com/iam0k/leitmotif";
 const LINKEDIN = "https://www.linkedin.com/in/kharchenko-bogdan/";
 const OUT_DIR = "docs/site";
+// A changed stylesheet gets a fresh URL so it loads with the new HTML.
+const DOCS_CSS_VERSION = createHash("sha256")
+  .update(readFileSync(resolve(root, OUT_DIR, "docs.css"), "utf8").replace(/\r\n/g, "\n"))
+  .digest("hex").slice(0, 12);
 // The documentation text and images use CC BY 4.0; the code stays under MIT.
 const DOCS_LICENSE = "https://creativecommons.org/licenses/by/4.0/";
 const PAGES = [
@@ -456,7 +461,7 @@ function pageHtml(page, pages){
   <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>${usesMono ? `
   <link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>` : ""}
   <link rel="stylesheet" href="../../styles/fonts.css">
-  <link rel="stylesheet" href="docs.css">
+  <link rel="stylesheet" href="docs.css?v=${DOCS_CSS_VERSION}">
   <link rel="stylesheet" href="../../styles/site-footer.css">
   <script src="docs-menu.js" defer></script>
   <script src="../../scripts/share-page.js" defer></script>${article.includes('class="code-copy-button"') ? `
