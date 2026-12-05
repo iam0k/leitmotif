@@ -18,6 +18,8 @@ Leitmotif processes source text in your editor and player. It never executes you
 
 With Node.js 22, run `npm ci`, `npm run typecheck`, `npm test`, and `npm run test:integration` from this directory. Run `npm run package` to build an installable `.vsix`. In VS Code, use **Extensions: Install from VSIX...** to try it locally.
 
+On headless Linux, run the integration suite with `xvfb-run -a npm run test:integration`. The suite launches a desktop VS Code instance in a virtual display.
+
 ## Credits
 
 Piano uses [Salamander Grand Piano V3](https://sfzinstruments.github.io/pianos/salamander/) recorded by Alexander Holm, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Leitmotif bundles selected recordings from the [Tone.js MP3 archive](https://github.com/Tonejs/audio/tree/master/salamander), preserves the MP3 data, and transposes the samples during playback.

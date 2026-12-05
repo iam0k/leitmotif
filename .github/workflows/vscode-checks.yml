@@ -22,8 +22,8 @@ permissions:
 
 jobs:
   extension:
-    name: Extension type check and unit tests
-    runs-on: ubuntu-latest
+    name: Extension checks and tests
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
@@ -43,3 +43,5 @@ jobs:
         run: npm run typecheck
       - name: Run extension unit tests
         run: npm test
+      - name: Run VS Code integration tests
+        run: xvfb-run -a npm run test:integration -- --code-version 1.148.0 --fail-zero
