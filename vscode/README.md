@@ -20,6 +20,8 @@ With Node.js 22, run `npm ci`, `npm run typecheck`, `npm test`, and `npm run tes
 
 On headless Linux, run the integration suite with `xvfb-run -a npm run test:integration`. The suite launches a desktop VS Code instance in a virtual display.
 
+To try a CI build, sign into GitHub, open a successful **VS Code Checks** run under **Actions**, and download `leitmotif.vsix` from **Artifacts**. Install it with **Extensions: Install from VSIX...**.
+
 ## Credits
 
 Piano uses [Salamander Grand Piano V3](https://sfzinstruments.github.io/pianos/salamander/) recorded by Alexander Holm, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Leitmotif bundles selected recordings from the [Tone.js MP3 archive](https://github.com/Tonejs/audio/tree/master/salamander), preserves the MP3 data, and transposes the samples during playback.

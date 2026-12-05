@@ -45,3 +45,11 @@ jobs:
         run: npm test
       - name: Run VS Code integration tests
         run: xvfb-run -a npm run test:integration -- --code-version 1.148.0 --fail-zero
+      - name: Build the VSIX package
+        run: npm run package -- --out leitmotif.vsix
+      - name: Upload the VSIX package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: vscode/leitmotif.vsix
+          archive: false
+          if-no-files-found: error
