@@ -6,7 +6,7 @@ og-description: Set up Leitmotif locally, test its editor and Web Audio features
 twitter-description: Set up Leitmotif locally, test its editor and Web Audio features, and regenerate the sampled piano bank.
 proficiency: Expert
 published: 2026-11-30
-modified: 2026-12-01
+modified: 2026-12-05
 -->
 
 # Leitmotif development guide: Run and test the app locally
@@ -32,8 +32,8 @@ Open `http://127.0.0.1:8000/`. The local server keeps the page and its relative 
 | --- | --- |
 | Controls, page text, or editor markup | [index.html](../index.html) |
 | Layout, themes, or shared voice colors | [styles/code-sound.css](../styles/code-sound.css) |
-| Token rules, score data, styles, harmony, or voices | [scripts/core.js](../scripts/core.js) |
-| Editor, playback, visualizers, WAV export, or the legend | [scripts/code-sound.js](../scripts/code-sound.js) |
+| Token rules, score data, token positions, dedent, audio scheduling, voices, Piano decoding, or offline rendering and WAV encoding | [scripts/core.js](../scripts/core.js) |
+| Editor, transport timers, visualizers, sample-script loading, downloads, or the legend | [scripts/code-sound.js](../scripts/code-sound.js) |
 | Automated tests and golden snapshots | [tests/](../tests/) |
 | Theme choice before the first render | [scripts/theme-init.js](../scripts/theme-init.js) |
 | Piano sample selection | [tools/bundle-piano-samples.mjs](../tools/bundle-piano-samples.mjs) |
@@ -51,10 +51,12 @@ Run the suite from the repository root with Node.js 22. There are no packages to
 node --test
 ```
 
-The tests load [`scripts/core.js`](../scripts/core.js), which holds the tokenizer, score builder, harmony, and audio engine, in Node. A stand-in `AudioContext` records every node, connection, and parameter change instead of making sound. That makes the following checks possible without a browser:
+The tests load [`scripts/core.js`](../scripts/core.js) in Node. A stand-in `AudioContext` records every node, connection, and parameter change instead of making sound. That makes the following checks possible without a browser:
 
 - **Golden master.** Each built-in example, in Ambient and Piano, must reproduce the snapshot stored in `tests/golden/`: the notes of every event, the chords of every bar, and a fingerprint of the full Web Audio output. A refactor should leave these files untouched.
 - **Audio invariants.** Every run fails if a parameter is not a finite number, an exponential ramp targets zero, or a node connects to nothing.
+- **Playback and export.** The tests check live cue timing and order, lookahead windows and tempo changes, offline audio calls, Piano decoding, and RIFF headers and PCM samples.
+- **Source positions.** The tests check multiline token ranges and UTF-16 columns, line-ending normalization, and how dedenting maps back to source columns.
 - **Unit tests.** Token rules, beat lengths, nesting depth, limits, the Jingle Bells table, note hashing, panning, scales, swing, chord choice, paste formatting, and snippet links: round trips, malformed and oversized links, and browsers without `CompressionStream`, plus the hidden-character check.
 
 When you change the music on purpose, regenerate the snapshots and review the diff before you commit it:
@@ -68,7 +70,7 @@ Keep `scripts/core.js` free of `document` and `window` so it still loads in Node
 <!-- section: verification | Browser checklist -->
 ## How do I verify a change in the browser?
 
-The automated tests cover the score and the sound, not the page. Use this manual checklist for the editor, playback, and layout.
+The automated tests cover the engine and its scheduling and export helpers. Use this manual checklist for browser audio, the editor, and layout.
 
 1. Open `index.html` directly. Play and stop the C# and JavaScript examples in Ambient and Piano. Confirm that Piano loads on first use and that **Play** keeps keyboard focus while it loads.
 2. Try **Python · Twinkle** and **Jingle Bells**. Check that Jingle Bells plays the written tune in both Ambient and Piano.

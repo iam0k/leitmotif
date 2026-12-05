@@ -47,7 +47,7 @@ Sound while typing, terminal or diagnostics sonification, user-editable mapping 
 
 ## 4. Phase 0: prepare the engine (site repository, no build step)
 
-All Phase 0 work happens in `scripts/core.js` and `scripts/code-sound.js`. The page keeps working from disk and on GitHub Pages, and `node --test` passes with **unchanged golden snapshots** after every step.
+Phase 0 updates `scripts/core.js`, `scripts/code-sound.js`, and their tests and docs. The page keeps working from disk and on GitHub Pages, and `node --test` passes with **unchanged golden snapshots** after every step.
 
 ### 4.1. Move the live scheduler into the core
 
@@ -57,28 +57,29 @@ All Phase 0 work happens in `scripts/core.js` and `scripts/code-sound.js`. The p
 // core.js
 createScheduler(engine, score, style, startTime)
 // -> { fill(until, stepSeconds) -> Cue[], done(): boolean, scoreEnd(): number | null }
-// Cue: { t, tok, notes, motif }   // tok is null for harmony cues
+// Cue: { t, tok, notes, motif }   // tok is null for harmony and rest cues
 ```
 
-- `fill()` contains the loop body of today's `schedule()` exactly: the token loop, then the sixteenth-note harmony clock. It returns the new cues sorted by time; the page merges them into its visual queue. It takes the step length as a parameter, so live tempo changes keep working.
+- The caller initializes the engine with `begin()`. `fill()` schedules token events, then advances the sixteenth-note harmony clock. The `until` time is exclusive. The page merges the sorted cues into its visual queue. The caller supplies the current step length on every fill to support live tempo changes.
+- `scoreEnd()` returns the absolute audio-clock time at the end of the token stream once the last event is scheduled. Until then it returns `null`. `done()` also waits for all eligible harmony ticks to be scheduled. The host handles the effects tail.
 - The page keeps everything that touches the page: timers, `document.hidden`, the visual queue, `skipHiddenFrames()`, the finale, and `stop()`.
-- **New test:** for every golden example in both styles, `fill(Infinity)` on a recording context produces the same multiset of notes as the existing offline `renderScore()` helper. This is the first automated test of the live path.
+- **Tests:** compare the live scheduler's token and harmony cues against the offline reference for each example in both styles. Check cue order, times, and note details, plus consecutive lookahead windows and a tempo change.
 
 ### 4.2. Move the WAV pipeline into the core
 
-- Move `renderScore()` into the core and have it take an `OfflineAudioContext` (or a factory for one) as a parameter. Keep its call order, so WAV output does not change.
+- `renderScore(audio, score, stepSeconds, style, pianoSamples)` takes a host-created `OfflineAudioContext` and accepts a decoded Piano bank or its promise. It schedules events and accompaniment in the original order and returns the rendered audio buffer.
 - Move `encodeWav()` into the core and have it return a `Uint8Array`. The page wraps that in a `Blob`; the extension writes it with `workspace.fs.writeFile`.
-- Move the decoding part of `loadPiano()` into the core as `decodePianoBank(source, decoderContext)`. Loading the sample script stays on each host, because it uses `document`.
+- `decodePianoBank(source, decoderContext)` decodes the bundled data. The host loads the sample script and supplies a decoder at `WAV_SAMPLE_RATE` (44,100 Hz).
 
 ### 4.3. Token positions
 
 Tokens store `type` and `text` but no offsets. Add:
 
 ```js
-tokenPositions(toks)  // -> [{ line, column, length }] in the normalized text, one per token
+tokenPositions(toks)  // -> [{ start: { line, column }, end: { line, column } }]
 ```
 
-Lines and columns in the normalized text match the lines and columns VS Code reports, whatever the file's line endings, because normalization only touches line breaks. The extension never needs character offsets, so CRLF needs no engine change. **Test:** the same snippet with `\n` and `\r\n` yields identical scores and identical positions.
+Positions are zero-based UTF-16 coordinates in the text normalized by `build()`. The end is exclusive and can be on a later line. Line-ending normalization keeps those coordinates aligned with VS Code. **Tests:** the same snippet with LF, CRLF, or CR yields identical scores and positions. Include emoji and multiline tokens.
 
 ### 4.4. Dedent without losing positions
 
@@ -88,8 +89,9 @@ Indentation feeds `depth`, which raises the melody and opens the filter. Remove 
 dedentForPlayback(text, { firstLinePartial })  // -> { text, removed: number[] }
 ```
 
-- Removes the longest common leading run of whitespace (`removed[line]` characters per line). Blank lines don't count.
-- When the selection starts after the first line's indentation, `firstLinePartial` leaves the first line out of the calculation.
+- Normalizes line endings to LF and removes the longest shared prefix of spaces and tabs. Blank lines do not constrain the prefix. `removed[line]` records the number of UTF-16 code units removed on each line.
+- When the selection starts after the first line's indentation, `firstLinePartial` excludes the first line from the calculation and leaves its contents intact.
+- To recover each endpoint in the document, add `removed[line]` to its column. Add the selection's starting column on the first line and its starting line to every line number.
 - Dedenting preserves tabs and trailing whitespace outside the removed indentation. The site's `beautify()` expands tabs and trims trailing whitespace on paste. These differences can affect indentation depth, comment pitches, and string arpeggios.
 - **Test:** add four leading spaces to each nonblank line of a built-in example and verify that dedenting restores the example and reports the number of characters removed on each line. Cover a partial first line and verify that tabs and trailing whitespace are preserved outside the removed indentation.
 

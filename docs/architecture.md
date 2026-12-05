@@ -6,7 +6,7 @@ og-description: Follow Leitmotif’s pipeline from source-code tokens to a timed
 twitter-description: Follow the pipeline from source-code tokens to a timed score, live Web Audio, visualizations, and WAV export.
 proficiency: Expert
 published: 2026-11-30
-modified: 2026-12-01
+modified: 2026-12-05
 -->
 
 # Leitmotif architecture: From source text to Web Audio
@@ -25,17 +25,19 @@ The live audio engine supplies spectrogram data. The scheduler sends token and n
 | --- | --- | --- |
 | Startup | `index.html`, `theme-init.js` | Apply the saved theme before CSS. Load the app script; the Piano sample bank loads the first time Piano is chosen, played, or exported. |
 | Score | `tokenize()`, `build()` | Turn text into tokens and a score of notes and rests. Keep token indexes for the visualizer. |
-| Live transport | `play()`, `schedule()`, `stop()` | Start audio, queue events, and stop playback. |
+| Live transport | `play()`, `schedule()`, `createScheduler()`, `stop()` | Start audio, fill the lookahead window, and stop playback. |
 | Audio engine | `createAudioEngine()`, `playEvent()`, `playHarmony()` | Play the notes, choose chords, and add accompaniment. |
 | Editor and visuals | `refreshEditor()`, `light()`, `frame()` | Color tokens with highlight ranges, highlight the active token, and draw the current view. |
 | Export | `renderScore()`, `encodeWav()` | Render the score and effects tail. Encode 44.1 kHz, 16-bit stereo PCM. |
 
-The [core script](../scripts/core.js) hosts the tokenizer, score builder, harmony, and audio engine. It touches no page elements, so the [automated tests](development.md#how-do-i-run-the-tests) run it in Node. The [page script](../scripts/code-sound.js) hosts the editor, transport, visualizers, and WAV export. The [sonification guide](sonification.md) explains the event format and pitch rules.
+The [core script](../scripts/core.js) hosts the tokenizer, score builder, harmony, audio engine, scheduler, and offline rendering helpers. It touches no page elements, so the [automated tests](development.md#how-do-i-run-the-tests) run it in Node. The [page script](../scripts/code-sound.js) handles the editor, live timers, visualizers, sample-script loading, and downloads. The [sonification guide](sonification.md) explains the event format and pitch rules.
+
+Other hosts can call `dedentForPlayback()` to normalize line endings and remove shared indentation while retaining the removed prefix length for each line. `tokenPositions()` gives each score token a start and an exclusive end in zero-based UTF-16 line and column coordinates. The host can use both results to highlight the token in the original document.
 
 <!-- section: sync | Live playback and visuals -->
 ## How does live playback stay in sync?
 
-The scheduler checks the audio clock every 25 ms and queues audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so while the tab is hidden it queues up to 2 seconds ahead. A hidden tab draws nothing, so the scheduler skips the visual cues that have already played and ends playback once the finale reaches its time limit. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add gentle swing.
+The page checks the audio clock every 25 ms and asks the core scheduler to queue audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so the page uses a 2-second window while hidden. It also skips visual cues that have already played and ends playback once the finale reaches its time limit. The scheduler advances a separate sixteenth-note clock for accompaniment. Piano delays some offbeats to add gentle swing.
 
 Each animation frame checks the same audio clock, draws notes whose start times have arrived, and highlights the active token. When the window is too short to show the visualizer and the code together, **Play** scrolls the visualizer to the top, and the editor keeps the active token in the part of the code that is on screen. The spectrogram shows eight seconds of frequency history from a Web Audio analyser.
 
@@ -58,7 +60,7 @@ The site hosts its fonts and Piano samples itself, so the page makes no requests
 <!-- section: wav | WAV export -->
 ## How does WAV export work?
 
-An `OfflineAudioContext` renders the score and sixteenth-note accompaniment. The output includes the effects tail. The export accepts scores up to five minutes and rejects scores that reach the event cap before the end. The app decodes the Piano samples once at 44.1 kHz, the export rate, so a WAV comes out the same whether or not you played the snippet first.
+The page creates an `OfflineAudioContext` with room for the score and the effects tail. The core's `renderScore()` schedules the score and accompaniment, and `encodeWav()` returns the PCM bytes for the page to download. The export accepts scores up to five minutes and rejects truncated scores. The page caches the Piano buffers from `decodePianoBank()` at 44.1 kHz, so playback and export use the same decoded samples.
 
 <!-- read-next -->
 - [Code sonification](sonification.md): See how the app assigns pitches and rests.

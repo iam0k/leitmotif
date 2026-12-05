@@ -1,4 +1,4 @@
-// Leitmotif core: the tokenizer, score builder, music styles, and Web Audio engine.
+// Leitmotif core: source text, scores, music styles, and live and offline Web Audio.
 // It reads no page elements, so the tests in tests/ load it in Node with a stub AudioContext.
 // code-sound.js reads what it needs from window.LeitmotifCore.
 (function(){
@@ -205,6 +205,7 @@ var BAR = 8; // steps (eighth notes) per bar
 var MAX_STACKED_OPERATORS = 4;
 // The kick ducks the pad and bass drone, which recover over this many seconds.
 var DUCK_SECONDS = 0.34;
+const WAV_SAMPLE_RATE = 44100;
 // The decibel range of the spectrogram analyser.
 var SPECTROGRAM_MIN_DB = -96, SPECTROGRAM_MAX_DB = -24;
 // Snippet links keep the code in the URL fragment as "#code=<token>". The token
@@ -245,6 +246,21 @@ function tokenize(src){
     }
   }
   return out;
+}
+
+// Positions are zero-based UTF-16 coordinates in the LF-normalized score text.
+function tokenPositions(toks){
+  let line = 0, column = 0;
+  return toks.map(({text}) => {
+    const start = {line, column};
+    let lastBreak = -1;
+    for (let index = text.indexOf("\n"); index !== -1; index = text.indexOf("\n", index + 1)){
+      line++;
+      lastBreak = index;
+    }
+    column = lastBreak === -1 ? column + text.length : text.length - lastBreak - 1;
+    return {start, end:{line, column}};
+  });
 }
 
 function widthOf(s){ return s.replace(/\t/g, "    ").length; }
@@ -962,6 +978,102 @@ function createAudioEngine(a, monitor){
     playHarmony:playHarmony, setDelayTime:setDelayTime, fadeOut:fadeOut};
 }
 
+/* ---------- live scheduling ---------- */
+// The caller begins the engine and supplies the lookahead and current tempo.
+function createScheduler(engine, score, style, startTime){
+  let eventIndex = 0, nextTime = startTime;
+  let clockIndex = 0, clockTime = startTime;
+
+  function scoreEnd(){ return eventIndex === score.ev.length ? nextTime : null; }
+  function harmonyPending(){ return clockIndex / 2 < score.steps && clockTime < (scoreEnd() ?? Infinity); }
+  function done(){ return scoreEnd() !== null && !harmonyPending(); }
+
+  function fill(until, stepSeconds){
+    const cues = [];
+    while (eventIndex < score.ev.length && nextTime < until){
+      const event = score.ev[eventIndex];
+      const notes = event.kind === "rest" ? [] : engine.playEvent(event, nextTime, stepSeconds);
+      const named = event.kind === "lead" || event.kind === "call" || event.kind === "type";
+      const motif = named ? score.toks[event.tok].text : null;
+      cues.push({t:nextTime, tok:event.tok, notes, motif});
+      nextTime += (swingStep(event.pos + event.delta, style) - swingStep(event.pos, style)) * stepSeconds;
+      eventIndex++;
+    }
+    while (clockTime < until && harmonyPending()){
+      const notes = engine.playHarmony(clockIndex, clockTime, stepSeconds);
+      if (notes.length) cues.push({t:clockTime, tok:null, notes, motif:null});
+      const clockStep = clockIndex / 2;
+      clockIndex++;
+      clockTime += (swingStep(clockStep + 0.5, style) - swingStep(clockStep, style)) * stepSeconds;
+    }
+    return cues.sort((left, right) => left.t - right.t);
+  }
+
+  return {fill, done, scoreEnd};
+}
+
+/* ---------- offline rendering and Piano decoding ---------- */
+function decodePianoBank(source, decoderContext){
+  return Promise.all(source.map(async ([midi, data]) => {
+    const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+    return {midi, buffer:await decoderContext.decodeAudioData(bytes.buffer)};
+  }));
+}
+
+// The host chooses the offline buffer length and supplies the Piano bank or its promise.
+async function renderScore(audio, score, stepSeconds, style, pianoSamples = null){
+  const engine = createAudioEngine(audio, false);
+  const samples = style.name === "piano" ? await pianoSamples : null;
+  engine.begin(score, stepSeconds, style, samples);
+  for (const event of score.ev){
+    if (event.kind !== "rest") engine.playEvent(event, swingStep(event.pos, style) * stepSeconds, stepSeconds);
+  }
+  for (let tick = 0; tick / 2 < score.steps; tick++){
+    engine.playHarmony(tick, swingStep(tick / 2, style) * stepSeconds, stepSeconds);
+  }
+  return audio.startRendering();
+}
+
+function encodeWav(audio, scoreSeconds){
+  const left = audio.getChannelData(0), right = audio.getChannelData(1);
+  const scoreFrames = Math.ceil(scoreSeconds * audio.sampleRate);
+  let frames = audio.length;
+  const silence = 0.0003;
+  while (frames > scoreFrames && Math.abs(left[frames - 1]) < silence && Math.abs(right[frames - 1]) < silence) frames--;
+  frames = Math.min(audio.length, frames + Math.round(audio.sampleRate * 0.15));
+
+  const bytes = new Uint8Array(44 + frames * 4);
+  const view = new DataView(bytes.buffer);
+  function tag(offset, name){
+    for (let i = 0; i < name.length; i++) view.setUint8(offset + i, name.charCodeAt(i));
+  }
+  tag(0, "RIFF");
+  view.setUint32(4, bytes.byteLength - 8, true);
+  tag(8, "WAVE");
+  tag(12, "fmt ");
+  view.setUint32(16, 16, true); // PCM format chunk size.
+  view.setUint16(20, 1, true);  // Linear PCM.
+  view.setUint16(22, 2, true);  // Stereo.
+  view.setUint32(24, audio.sampleRate, true);
+  view.setUint32(28, audio.sampleRate * 4, true);
+  view.setUint16(32, 4, true);  // Bytes per stereo frame.
+  view.setUint16(34, 16, true);
+  tag(36, "data");
+  view.setUint32(40, frames * 4, true);
+
+  function pcm(sample){
+    const clamped = Math.max(-1, Math.min(1, sample));
+    return Math.round(clamped * (clamped < 0 ? 32768 : 32767));
+  }
+  const fadeFrames = Math.round(audio.sampleRate * 0.03);
+  for (let frame = 0, offset = 44; frame < frames; frame++, offset += 4){
+    const fade = Math.min(1, (frames - 1 - frame) / fadeFrames);
+    view.setInt16(offset, pcm(left[frame] * fade), true);
+    view.setInt16(offset + 2, pcm(right[frame] * fade), true);
+  }
+  return bytes;
+}
+
 /* ---------- paste formatting ---------- */
 function beautify(raw){
   var lines = raw.replace(/\r\n?/g, "\n").split("\n").map(function(line){
@@ -975,6 +1087,36 @@ function beautify(raw){
   var common = indents.length ? Math.min.apply(Math, indents) : 0;
   if (common) lines = lines.map(function(line){ return line.slice(Math.min(common, (line.match(/^ */) || [""])[0].length)); });
   return lines.join("\n");
+}
+
+// Match build's line endings and report the source columns removed on each line.
+function dedentForPlayback(text, {firstLinePartial = false} = {}){
+  const normalized = text.replace(/\r\n?/g, "\n");
+  const lines = normalized.split("\n");
+  const first = firstLinePartial ? 1 : 0;
+  const removed = new Array(lines.length).fill(0);
+  let common = null;
+
+  function sharedLength(prefix, line){
+    let length = 0;
+    while (length < prefix.length && prefix[length] === line[length]) length++;
+    return length;
+  }
+
+  for (let i = first; i < lines.length; i++){
+    const line = lines[i];
+    const indent = line.match(/^[ \t]*/)[0];
+    if (indent.length === line.length) continue;
+    common = common === null ? indent : common.slice(0, sharedLength(common, indent));
+    if (!common) break;
+  }
+  if (!common) return {text:normalized, removed};
+
+  for (let i = first; i < lines.length; i++){
+    removed[i] = sharedLength(common, lines[i]);
+    lines[i] = lines[i].slice(removed[i]);
+  }
+  return {text:lines.join("\n"), removed};
 }
 
 /* ---------- snippet links ---------- */
@@ -1083,8 +1225,9 @@ function hiddenDirectionLines(text){
 globalThis.LeitmotifCore = Object.freeze({
   JINGLE_HEADER, SAMPLES, CONTROL, KEYWORDS, CONTEXTUAL_KEYWORDS, MAX_CODE_LENGTH, MAX_EVENTS,
   BAR, MAX_STACKED_OPERATORS, DUCK_SECONDS, SPECTROGRAM_MIN_DB, SPECTROGRAM_MAX_DB, tokenize,
-  indentUnit, hash, panOf, build, STYLES, F_MINOR, JINGLE_BPM, mtof, inRange, swingStep,
-  createAudioEngine, beautify, MAX_SNIPPET_TOKEN_LENGTH, SnippetLinkError, encodeSnippetLink,
+  tokenPositions, indentUnit, hash, panOf, build, STYLES, F_MINOR, JINGLE_BPM, mtof, inRange, swingStep,
+  createAudioEngine, createScheduler, WAV_SAMPLE_RATE, decodePianoBank, renderScore, encodeWav,
+  beautify, dedentForPlayback, MAX_SNIPPET_TOKEN_LENGTH, SnippetLinkError, encodeSnippetLink,
   decodeSnippetLink, readSnippetHash, snippetHash, hiddenDirectionLines
 });
 })();

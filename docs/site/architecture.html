@@ -44,7 +44,7 @@
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
         "inLanguage": "en",
         "datePublished": "2026-11-30",
-        "dateModified": "2026-12-01",
+        "dateModified": "2026-12-05",
         "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Expert",
         "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -146,8 +146,8 @@
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Live transport</th>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>play()</code>, <code>schedule()</code>, <code>stop()</code></td>
-                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Start audio, queue events, and stop playback.</td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Code</span><code>play()</code>, <code>schedule()</code>, <code>createScheduler()</code>, <code>stop()</code></td>
+                  <td role="cell"><span class="table-field" aria-hidden="true">Role</span>Start audio, fill the lookahead window, and stop playback.</td>
                 </tr>
                 <tr role="row">
                   <th scope="row" role="rowheader">Audio engine</th>
@@ -167,12 +167,13 @@
               </tbody>
             </table>
           </div>
-          <p>The <a href="../../scripts/core.js">core script</a> hosts the tokenizer, score builder, harmony, and audio engine. It touches no page elements, so the <a href="development.html#tests">automated tests</a> run it in Node. The <a href="../../scripts/code-sound.js">page script</a> hosts the editor, transport, visualizers, and WAV export. The <a href="sonification.html">sonification guide</a> explains the event format and pitch rules.</p>
+          <p>The <a href="../../scripts/core.js">core script</a> hosts the tokenizer, score builder, harmony, audio engine, scheduler, and offline rendering helpers. It touches no page elements, so the <a href="development.html#tests">automated tests</a> run it in Node. The <a href="../../scripts/code-sound.js">page script</a> handles the editor, live timers, visualizers, sample-script loading, and downloads. The <a href="sonification.html">sonification guide</a> explains the event format and pitch rules.</p>
+          <p>Other hosts can call <code>dedentForPlayback()</code> to normalize line endings and remove shared indentation while retaining the removed prefix length for each line. <code>tokenPositions()</code> gives each score token a start and an exclusive end in zero-based UTF-16 line and column coordinates. The host can use both results to highlight the token in the original document.</p>
         </section>
 
         <section id="sync">
           <h2>How does live playback stay in sync?</h2>
-          <p>The scheduler checks the audio clock every 25 ms and queues audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so while the tab is hidden it queues up to 2 seconds ahead. A hidden tab draws nothing, so the scheduler skips the visual cues that have already played and ends playback once the finale reaches its time limit. A separate sixteenth-note clock supplies accompaniment. Piano delays some offbeats to add gentle swing.</p>
+          <p>The page checks the audio clock every 25 ms and asks the core scheduler to queue audio events up to 150 ms ahead. Browsers slow timers in hidden tabs, so the page uses a 2-second window while hidden. It also skips visual cues that have already played and ends playback once the finale reaches its time limit. The scheduler advances a separate sixteenth-note clock for accompaniment. Piano delays some offbeats to add gentle swing.</p>
           <p>Each animation frame checks the same audio clock, draws notes whose start times have arrived, and highlights the active token. When the window is too short to show the visualizer and the code together, <strong>Play</strong> scrolls the visualizer to the top, and the editor keeps the active token in the part of the code that is on screen. The spectrogram shows eight seconds of frequency history from a Web Audio analyser.</p>
         </section>
 
@@ -191,7 +192,7 @@
 
         <section id="wav">
           <h2>How does WAV export work?</h2>
-          <p>An <code>OfflineAudioContext</code> renders the score and sixteenth-note accompaniment. The output includes the effects tail. The export accepts scores up to five minutes and rejects scores that reach the event cap before the end. The app decodes the Piano samples once at 44.1 kHz, the export rate, so a WAV comes out the same whether or not you played the snippet first.</p>
+          <p>The page creates an <code>OfflineAudioContext</code> with room for the score and the effects tail. The core's <code>renderScore()</code> schedules the score and accompaniment, and <code>encodeWav()</code> returns the PCM bytes for the page to download. The export accepts scores up to five minutes and rejects truncated scores. The page caches the Piano buffers from <code>decodePianoBank()</code> at 44.1 kHz, so playback and export use the same decoded samples.</p>
           <div class="read-next">
             <a href="sonification.html"><strong>Code sonification</strong><span>See how the app assigns pitches and rests.</span></a>
             <a href="development.html"><strong>Development guide</strong><span>Run the app and verify playback or export.</span></a>
