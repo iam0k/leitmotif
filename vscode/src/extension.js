@@ -19,6 +19,16 @@ const STYLE_OPTIONS = /** @type {const} */ ([
   { label: "Piano", description: "Sampled grand piano", style: "piano" },
 ]);
 
+/** @param {vscode.Tab} tab @param {string} sourceUri */
+function showsSource(tab, sourceUri) {
+  const input = tab.input;
+  if (input instanceof vscode.TabInputText) return input.uri.toString() === sourceUri;
+  if (input instanceof vscode.TabInputTextDiff) {
+    return input.original.toString() === sourceUri || input.modified.toString() === sourceUri;
+  }
+  return false;
+}
+
 /** @param {vscode.ExtensionContext} context */
 export function activate(context) {
   const decorations = createHighlighter(context);
@@ -167,6 +177,13 @@ export function activate(context) {
     vscode.commands.registerCommand("leitmotif.showPanel", () => getPlayer().panel.reveal()),
     vscode.window.onDidChangeActiveTextEditor((editor) => { if (editor && editor !== active?.editor) decorations.clear(); }),
     vscode.window.onDidChangeVisibleTextEditors((editors) => { if (active && !editors.includes(active.editor)) decorations.clear(); }),
+    vscode.window.tabGroups.onDidChangeTabs(({ closed }) => {
+      if (!active || closed.length === 0) return;
+      const sourceUri = active.editor.document.uri.toString();
+      if (!closed.some((tab) => showsSource(tab, sourceUri))) return;
+      const stillOpen = vscode.window.tabGroups.all.some(({ tabs }) => tabs.some((tab) => showsSource(tab, sourceUri)));
+      if (!stillOpen) stop();
+    }),
     vscode.workspace.onDidChangeTextDocument((event) => {
       if (event.contentChanges.length && event.document === active?.editor.document) {
         stop();

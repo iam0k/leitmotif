@@ -251,7 +251,8 @@ Phase 1 starts with a short spike to see whether VS Code's webview allows audio 
 - One `TextEditorDecorationType` per voice class (`name`, `call`, `type`, `kw`, `ctrl`, `str`, `num`, `com`, `punct`, `op`): a translucent background in the voice color plus a thin border, so text keeps its theme color and contrast.
 - Colors are contributed in `contributes.colors` (`leitmotif.voice.name`, …) with light, dark, and high-contrast defaults derived from the site's `--c-*` values, so themes and users can override them.
 - One range is lit at a time. With `highlight.follow`, `revealRange(range, InCenterIfOutsideViewport)`.
-- The highlight clears on `ended`, Stop, panel close, and when the playing editor is closed or a different document becomes active. Switching editor tabs keeps the sound and drops the highlight.
+- Closing the last tab of the playing document stops playback. Switching to a different document clears the highlight and keeps the sound playing.
+- The highlight also clears on `ended`, Stop, and panel close.
 - An edit to the playing document stops playback with a status bar message. Token ranges refer to a snapshot of the source.
 
 ### 9.4. Status bar

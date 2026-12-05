@@ -10,12 +10,18 @@ async function eventually(predicate) {
   assert.fail("Timed out waiting for the player");
 }
 
+function tabsFor(document) {
+  return vscode.window.tabGroups.all.flatMap(({ tabs }) => tabs).filter(({ input }) =>
+    input instanceof vscode.TabInputText && input.uri.toString() === document.uri.toString());
+}
+
 suite("Leitmotif in VS Code", () => {
-  let api;
+  let api, extensionUri;
 
   suiteSetup(async () => {
     const extension = vscode.extensions.getExtension("iam0k.leitmotif");
     assert.ok(extension);
+    extensionUri = extension.extensionUri;
     api = await extension.activate();
   });
 
@@ -99,5 +105,43 @@ suite("Leitmotif in VS Code", () => {
     assert.ok(api.range);
     close();
     assert.equal(api.range, undefined);
+  });
+
+  test("stops only when the last tab of the playing file closes", async () => {
+    let receive;
+    const sent = [];
+    api.usePanel((_extensionUri, onMessage, onClose) => {
+      receive = onMessage;
+      return { reveal() {}, dispose: onClose, send: (message) => sent.push(message) };
+    });
+    const source = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(extensionUri, "src", "playback.js"));
+    const other = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(extensionUri, "README.md"));
+    try {
+      await vscode.window.showTextDocument(source, { viewColumn: vscode.ViewColumn.One, preview: false });
+      await vscode.commands.executeCommand("leitmotif.play");
+      receive({ type: "ready" });
+      const [request] = sent;
+      assert.equal(request.type, "play");
+
+      await vscode.window.showTextDocument(other, { viewColumn: vscode.ViewColumn.One, preview: false });
+      const [otherTab] = tabsFor(other);
+      assert.ok(otherTab);
+      assert.equal(await vscode.window.tabGroups.close(otherTab), true);
+      assert.deepEqual(sent, [request]);
+
+      await vscode.window.showTextDocument(source, { viewColumn: vscode.ViewColumn.Beside, preview: false });
+      const [firstTab, secondTab] = tabsFor(source);
+      assert.ok(firstTab && secondTab);
+      assert.equal(await vscode.window.tabGroups.close(secondTab), true);
+      await eventually(() => tabsFor(source).length === 1);
+      assert.deepEqual(sent, [request]);
+
+      assert.equal(await vscode.window.tabGroups.close(firstTab), true);
+      await eventually(() => sent.length === 2);
+      assert.deepEqual(sent, [request, { type: "stop", id: request.id }]);
+      assert.equal(api.range, undefined);
+    } finally {
+      await vscode.window.tabGroups.close([...tabsFor(source), ...tabsFor(other)]);
+    }
   });
 });
