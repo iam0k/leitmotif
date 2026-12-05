@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 //                                     (YYYY-MM-DD; update "modified" with the content),
 //                                     and optional proficiency, h1 (visible heading),
 //                                     and schema (WebPage for pages that aren't articles)
-//   <!-- section: id | Label -->      anchor id and sidebar label for the next ## heading
+//   <!-- section: id [| Label] -->    anchor id and optional sidebar label for the next ## heading
 //   <!-- table: Label[; stack] -->    accessible name for the next table; "stack"
 //                                     turns rows into cards on narrow screens
 //   <!-- read-next -->                render the next list as link cards
@@ -138,7 +138,7 @@ function parseBlocks(lines, src, base = 0){
     const line = lines[i];
     let m;
     if (!line.trim()) { i++; continue; }
-    if ((m = line.match(/^<!-- section: ([\w-]+) \| (.+?) -->$/))) { pending.section = { id: m[1], label: m[2] }; i++; continue; }
+    if ((m = line.match(/^<!-- section: ([\w-]+)(?: \| (.+?))? -->$/))) { pending.section = { id: m[1], label: m[2] }; i++; continue; }
     if ((m = line.match(/^<!-- table: (.+?)(; stack)? -->$/))) { pending.table = { label: m[1], stack: !!m[2] }; i++; continue; }
     if (line === "<!-- read-next -->") { pending.readNext = true; i++; continue; }
     if (line === "<!-- experiment -->") {
@@ -336,8 +336,23 @@ function render(blocks, page, pages, pad){
       case "experiment": {
         const code = block.blocks.find((b) => b.type === "code");
         const copy = block.blocks.filter((b) => b !== code);
-        return [`${pad}<div class="experiment">`, `${pad}  <div class="experiment-copy">`, render(copy, page, pages, pad + "    "), `${pad}  </div>`,
-          `${pad}  <pre><code>${highlight(code.text, code.lang)}</code></pre>`, `${pad}</div>`].join("\n");
+        return [
+          `${pad}<div class="experiment">`,
+          `${pad}  <div class="experiment-copy">`,
+          render(copy, page, pages, pad + "    "),
+          `${pad}  </div>`,
+          `${pad}  <div class="experiment-code">`,
+          `${pad}    <pre><code>${highlight(code.text, code.lang)}</code></pre>`,
+          `${pad}    <button class="code-copy-button" type="button" aria-label="Copy code" title="Copy code" hidden>`,
+          `${pad}      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
+          `${pad}        <g class="code-copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g>`,
+          `${pad}        <path class="code-copied-icon" d="m5 12 4 4L19 6"/>`,
+          `${pad}      </svg>`,
+          `${pad}    </button>`,
+          `${pad}    <span class="code-copy-status" role="status"></span>`,
+          `${pad}  </div>`,
+          `${pad}</div>`,
+        ].join("\n");
       }
       default: throw new Error(`${page.src}: unexpected ${block.type} block`);
     }
@@ -444,7 +459,8 @@ function pageHtml(page, pages){
   <link rel="stylesheet" href="docs.css">
   <link rel="stylesheet" href="../../styles/site-footer.css">
   <script src="docs-menu.js" defer></script>
-  <script src="../../scripts/share-page.js" defer></script>
+  <script src="../../scripts/share-page.js" defer></script>${article.includes('class="code-copy-button"') ? `
+  <script src="docs-copy-code.js" defer></script>` : ""}
 </head>
 <body>
   <a class="skip-link" href="#${mainId}">${caseStudy ? "Skip to the case study" : "Skip to the guide"}</a>
