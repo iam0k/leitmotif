@@ -1,0 +1,191 @@
+// @ts-check
+import * as vscode from "vscode";
+import { createHighlighter } from "./decorations.js";
+import { createPlayerPanel } from "./panel.js";
+import { createPlaybackChannel, firstPart, preparePlayback } from "./playback.js";
+
+/** @typedef {import('./protocol.js').WebviewMessage} WebviewMessage */
+/** @typedef {NonNullable<ReturnType<typeof preparePlayback>>} Prepared */
+
+const { SAMPLES, MAX_CODE_LENGTH, MAX_EVENTS, beautify } = globalThis.LeitmotifCore;
+const EXAMPLES = /** @type {const} */ ([
+  { label: "C# Counter", detail: "Listen for count coming back.", key: "cs", language: "csharp" },
+  { label: "JavaScript Retry", key: "js", language: "javascript" },
+  { label: "Python · Twinkle", key: "twinkle", language: "python" },
+  { label: "Jingle Bells", key: "jingle", language: "python" },
+]);
+const STYLE_OPTIONS = /** @type {const} */ ([
+  { label: "Ambient", description: "Layered synths and soft percussion", style: "ambient" },
+  { label: "Piano", description: "Sampled grand piano", style: "piano" },
+]);
+
+/** @param {vscode.ExtensionContext} context */
+export function activate(context) {
+  const decorations = createHighlighter(context);
+  /** @type {WebviewMessage[] | null} */
+  const testMessages = context.extensionMode === vscode.ExtensionMode.Test ? [] : null;
+  const status = vscode.window.createStatusBarItem("leitmotif.player", vscode.StatusBarAlignment.Left);
+  /** @type {WeakMap<vscode.TextDocument, string>} */
+  const exampleNames = new WeakMap();
+  status.name = "Leitmotif Player";
+  /** @type {typeof createPlayerPanel} */
+  let panelFactory = createPlayerPanel;
+  /** @type {{ panel: ReturnType<typeof createPlayerPanel>, channel: ReturnType<typeof createPlaybackChannel> } | null} */
+  let player = null;
+  /** @type {{ id: number, editor: vscode.TextEditor, tokens: Prepared['tokens'], truncated: boolean, shortened: boolean } | null} */
+  let active = null;
+  let sequence = 0, gestureNoticeShown = false;
+
+  function configuredStyle() {
+    return vscode.workspace.getConfiguration("leitmotif").get("style") === "piano" ? "piano" : "ambient";
+  }
+
+  /** @param {string} [state] */
+  function updateStatus(state) {
+    const style = configuredStyle() === "piano" ? "Piano" : "Ambient";
+    status.text = active ? `$(primitive-square) ${state ?? "Leitmotif"}` : `$(unmute) ${style}`;
+    status.command = active ? "leitmotif.stop" : "leitmotif.selectStyle";
+    status.tooltip = active ? "Stop Leitmotif playback" : `${style}. Choose a music style, then run Leitmotif: Play.`;
+    status.show();
+    void vscode.commands.executeCommand("setContext", "leitmotif.playing", active !== null);
+  }
+
+  function finish() {
+    active = null;
+    decorations.clear();
+    updateStatus();
+  }
+
+  function stop() {
+    sequence++;
+    player?.channel.stop();
+    finish();
+  }
+
+  /** @param {WebviewMessage} message */
+  function receive(message) {
+    testMessages?.push(message);
+    if (message.type === "ready") { player?.channel.ready(); return; }
+    if (!active || active.id !== message.id) return;
+    switch (message.type) {
+      case "needsGesture":
+        updateStatus("Enable sound");
+        if (!gestureNoticeShown) {
+          gestureNoticeShown = true;
+          void vscode.window.showInformationMessage("Click Enable Sound in the Leitmotif panel to hear your code.");
+        }
+        break;
+      case "loading": updateStatus("Loading Piano…"); break;
+      case "started": {
+        if (active.truncated) updateStatus(`Leitmotif · first ${MAX_EVENTS.toLocaleString("en-US")} events`);
+        else updateStatus(active.shortened ? "Leitmotif · first part" : undefined);
+        break;
+      }
+      case "tick": {
+        const { editor, tokens } = active;
+        if (!vscode.window.visibleTextEditors.includes(editor)) break;
+        if (vscode.window.activeTextEditor && vscode.window.activeTextEditor !== editor) break;
+        const config = vscode.workspace.getConfiguration("leitmotif", editor.document.uri);
+        if (!config.get("highlight.enabled", true)) { decorations.clear(); break; }
+        const token = tokens[message.tok];
+        if (!token?.voice) break;
+        const { start, end, voice } = token;
+        decorations.show(editor, new vscode.Range(start.line, start.column, end.line, end.column), voice, config.get("highlight.follow", true));
+        break;
+      }
+      case "error":
+        void vscode.window.showWarningMessage(message.message);
+        // Fall through to the normal cleanup.
+      case "stopped":
+      case "ended":
+        player?.channel.finish(message.id);
+        finish();
+        break;
+    }
+  }
+
+  function getPlayer() {
+    if (!player) {
+      const panel = panelFactory(context.extensionUri, receive, () => {
+        player = null;
+        stop();
+      });
+      const channel = createPlaybackChannel((message) => panel.send(message));
+      player = { panel, channel };
+    }
+    return player;
+  }
+
+  async function play() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) { void vscode.window.showInformationMessage("Open a code file to play it."); return; }
+    const request = ++sequence;
+    const { document, selection } = editor;
+    const version = document.version;
+    const start = selection.isEmpty ? new vscode.Position(0, 0) : selection.start;
+    const indentation = document.lineAt(start).firstNonWhitespaceCharacterIndex;
+    let raw = document.getText(selection.isEmpty ? undefined : selection);
+    let shortened = false;
+    if (raw.length > MAX_CODE_LENGTH) {
+      const choice = await vscode.window.showWarningMessage("This code is longer than Leitmotif can play.", "Play the first part");
+      if (request !== sequence || choice !== "Play the first part" || document.isClosed || document.version !== version) return;
+      raw = firstPart(raw);
+      shortened = true;
+    }
+    const prepared = preparePlayback(raw, { line: start.line, column: start.character }, start.character >= indentation && start.character > 0);
+    if (!prepared) { void vscode.window.showInformationMessage("Select some code first."); return; }
+
+    const target = getPlayer();
+    decorations.clear();
+    active = { id: request, editor, tokens: prepared.tokens, truncated: prepared.truncated, shortened };
+    updateStatus(shortened ? "Leitmotif · first part" : "Starting Leitmotif…");
+    target.panel.reveal();
+    const label = exampleNames.get(document) ?? (document.uri.path.split("/").pop() || "Untitled");
+    target.channel.play({ type: "play", id: request, text: prepared.text, style: configuredStyle(), label });
+  }
+
+  async function selectStyle() {
+    const picked = await vscode.window.showQuickPick(STYLE_OPTIONS, { title: "Choose Music Style" });
+    if (picked) await vscode.workspace.getConfiguration("leitmotif").update("style", picked.style, vscode.ConfigurationTarget.Global);
+  }
+
+  async function openExample() {
+    const picked = await vscode.window.showQuickPick(EXAMPLES, { title: "Open a Leitmotif Example" });
+    if (!picked) return;
+    const document = await vscode.workspace.openTextDocument({ language: picked.language, content: beautify(SAMPLES[picked.key]) });
+    exampleNames.set(document, picked.label);
+    await vscode.window.showTextDocument(document);
+  }
+
+  context.subscriptions.push(
+    status,
+    { dispose() { player?.panel.dispose(); } },
+    vscode.commands.registerCommand("leitmotif.play", play),
+    vscode.commands.registerCommand("leitmotif.stop", stop),
+    vscode.commands.registerCommand("leitmotif.selectStyle", selectStyle),
+    vscode.commands.registerCommand("leitmotif.openExample", openExample),
+    vscode.commands.registerCommand("leitmotif.showPanel", () => getPlayer().panel.reveal()),
+    vscode.window.onDidChangeActiveTextEditor((editor) => { if (editor && editor !== active?.editor) decorations.clear(); }),
+    vscode.window.onDidChangeVisibleTextEditors((editors) => { if (active && !editors.includes(active.editor)) decorations.clear(); }),
+    vscode.workspace.onDidChangeTextDocument((event) => {
+      if (event.contentChanges.length && event.document === active?.editor.document) {
+        stop();
+        vscode.window.setStatusBarMessage("Leitmotif stopped because the code changed.", 4000);
+      }
+    }),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("leitmotif.style") && !active) updateStatus();
+      if (event.affectsConfiguration("leitmotif.highlight.enabled")) decorations.clear();
+    }),
+  );
+  updateStatus();
+
+  if (testMessages) {
+    return {
+      /** @param {typeof createPlayerPanel} [factory] */
+      usePanel(factory = createPlayerPanel) { player?.panel.dispose(); panelFactory = factory; },
+      get range() { return decorations.range; },
+      get messages() { return [...testMessages]; },
+    };
+  }
+}

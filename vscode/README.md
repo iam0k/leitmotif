@@ -1,0 +1,23 @@
+# Leitmotif for VS Code
+
+Hear your code as music. Play a selection or the whole active file in Ambient or Piano and follow each sounding token in the editor.
+
+1. Run **Leitmotif: Open Example** from the Command Palette and choose **C# Counter**.
+2. Run **Leitmotif: Play**. If the player asks for a click to start audio, choose **Enable Sound**.
+3. Listen for `count` returning. Try Piano through **Leitmotif: Choose Music Style**.
+
+For your own code, select a snippet and choose **Leitmotif: Play** from the editor context menu. With an empty selection, Play uses the file. **Leitmotif: Stop** fades the sound and clears the highlight. You can assign shortcuts to the commands in **Keyboard Shortcuts**.
+
+The active token can follow playback by scrolling into view. Change **Leitmotif: Highlight Enabled** and **Leitmotif: Highlight Follow** in Settings. The player stays in memory while the panel is open. Highlight timing can lag when the panel is hidden.
+
+## Privacy
+
+Leitmotif processes source text in your editor and player. It never executes your code or sends it to a service. The extension works offline and collects no telemetry.
+
+## Development
+
+With Node.js 22, run `npm ci`, `npm run typecheck`, `npm test`, and `npm run test:integration` from this directory. Run `npm run package` to build an installable `.vsix`. In VS Code, use **Extensions: Install from VSIX...** to try it locally.
+
+## Credits
+
+Piano uses [Salamander Grand Piano V3](https://sfzinstruments.github.io/pianos/salamander/) recorded by Alexander Holm, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Leitmotif bundles selected recordings from the [Tone.js MP3 archive](https://github.com/Tonejs/audio/tree/master/salamander), preserves the MP3 data, and transposes the samples during playback.

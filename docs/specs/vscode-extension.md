@@ -18,6 +18,8 @@ The extension must:
 
 ### Out of scope
 
+Recording or saving playback in any file format, including WAV and MIDI. The site's WAV download remains a website feature.
+
 Sound while typing, terminal or diagnostics sonification, user-editable mapping rules, localization (the UI is English-only, per AGENTS.md), and multi-user features.
 
 ## 2. Decisions that differ from the earlier draft
@@ -33,7 +35,7 @@ Sound while typing, terminal or diagnostics sonification, user-editable mapping 
 | Tempo and volume commands and settings | Not in v1 | The site hides its tempo control, and system volume works. Both can come later |
 | `maxCharacters` setting | The engine's own limits: `MAX_CODE_LENGTH` (64,000) and `MAX_EVENTS` (4,000) | One limit, shared with the site |
 | Semantic roles in the public release | Deferred to Phase 3, with a corrected invariant (§11.1) | Less value than expected, and the earlier invariant was wrong |
-| WAV export in Phase 3 | Phase 2 | The offline renderer already exists |
+| WAV export in Phase 3 | Out of scope | The extension focuses on live playback in the editor |
 | `@vscode/test-electron` plus Vitest | `node --test` for pure modules; `@vscode/test-cli` for integration | Matches the site's test runner and needs no new framework for the core |
 
 ## 3. User scenarios
@@ -42,8 +44,7 @@ Sound while typing, terminal or diagnostics sonification, user-editable mapping 
 2. **Play a file.** With nothing selected, the same command plays the whole file, within the engine limits.
 3. **First run.** A walkthrough opens the C# counter example, plays it, switches to Piano, and then asks the developer to play their own code.
 4. **Switch styles.** Click the status bar item and pick Ambient or Piano.
-5. **Save the sound** (Phase 2). Export the selection as a WAV file.
-6. **Play a function** (Phase 2). Click a **▶ Play** CodeLens above a function or method.
+5. **Play a function** (Phase 2). Click a **▶ Play** CodeLens above a function or method.
 
 ## 4. Phase 0: prepare the engine (site repository, no build step)
 
@@ -65,11 +66,11 @@ createScheduler(engine, score, style, startTime)
 - The page keeps everything that touches the page: timers, `document.hidden`, the visual queue, `skipHiddenFrames()`, the finale, and `stop()`.
 - **Tests:** compare the live scheduler's token and harmony cues against the offline reference for each example in both styles. Check cue order, times, and note details, plus consecutive lookahead windows and a tempo change.
 
-### 4.2. Move the WAV pipeline into the core
+### 4.2. Offline site rendering and shared Piano decoding
 
-- `renderScore(audio, score, stepSeconds, style, pianoSamples)` takes a host-created `OfflineAudioContext` and accepts a decoded Piano bank or its promise. It schedules events and accompaniment in the original order and returns the rendered audio buffer.
-- Move `encodeWav()` into the core and have it return a `Uint8Array`. The page wraps that in a `Blob`; the extension writes it with `workspace.fs.writeFile`.
-- `decodePianoBank(source, decoderContext)` decodes the bundled data. The host loads the sample script and supplies a decoder at `WAV_SAMPLE_RATE` (44,100 Hz).
+- For the site's WAV download, `renderScore(audio, score, stepSeconds, style, pianoSamples)` takes an `OfflineAudioContext` from the page and accepts a decoded Piano bank or its promise. It schedules events and accompaniment in the original order and returns the rendered audio buffer.
+- `encodeWav()` returns a `Uint8Array`. The site wraps the bytes in a `Blob` for download.
+- `decodePianoBank(source, decoderContext)` decodes the bundled data for both the site and the extension. Each host loads the sample script and supplies a decoder at `WAV_SAMPLE_RATE` (44,100 Hz).
 
 ### 4.3. Token positions
 
@@ -117,7 +118,7 @@ dedentForPlayback(text, { firstLinePartial })  // -> { text, removed: number[] }
 │ 3. build(text) → createAudioEngine(AudioContext) → createScheduler     │
 │ 4. A 25 ms timer fills the 150 ms window and posts a tick for each     │
 │    token cue when it sounds (cue time + outputLatency)                 │
-│    Panel UI: Enable sound button, now playing, Stop, simple piano roll │
+│    Panel UI: Enable Sound button, now playing, elapsed time, Stop     │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -146,11 +147,9 @@ vscode/
 │   ├── protocol.d.ts        # message types shared by host and webview
 │   ├── playback.js          # selection → dedent → ranges; request ids
 │   ├── decorations.js
-│   ├── statusBar.js
-│   └── export.js            # Phase 2
+│   └── statusBar.js
 ├── webview/
 │   ├── main.js              # audio, scheduler, gesture, ticks
-│   ├── roll.js              # small piano roll fed by cue notes
 │   └── styles.css
 ├── media/
 │   ├── icon.png             # 128×128, from assets/icons/favicon.svg
@@ -168,7 +167,7 @@ vscode/
 
 ### 5.3. Build
 
-- esbuild: `dist/extension.js` (`platform: node`, `format: cjs`, `external: ['vscode']`) and `dist/webview.js` (`platform: browser`, `format: iife`).
+- esbuild: `dist/extension.cjs` (`platform: node`, `format: cjs`, `external: ['vscode']`) and `dist/webview.js` (`platform: browser`, `format: iife`).
 - `.vscodeignore` keeps only `dist/`, `media/`, `package.json`, `README.md`, `CHANGELOG.md`, and `LICENSE`. Expected `.vsix` size: about 1.5 MB, mostly the Piano bank.
 
 ## 6. Commands, menus, and keys
@@ -180,7 +179,6 @@ vscode/
 | `leitmotif.selectStyle` | Leitmotif: Choose Music Style | 1 | Quick Pick with Ambient and Piano and a one-line description of each |
 | `leitmotif.openExample` | Leitmotif: Open Example | 1 | Quick Pick of `SAMPLES`; opens an untitled document with the right language and `beautify()`'d text |
 | `leitmotif.showPanel` | Leitmotif: Show Player | 1 | Opens the panel without playing |
-| `leitmotif.exportWav` | Leitmotif: Save as WAV | 2 | Renders offline and saves through a dialog |
 | `leitmotif.playRange` | (internal) | 2 | CodeLens target: `uri`, `range` |
 
 - `editor/context`: **Play** always, **Stop** when `leitmotif.playing`.
@@ -206,27 +204,26 @@ The types live in `src/protocol.d.ts` and are checked on both sides.
 ```ts
 // Host → webview
 type HostMessage =
-  | { type: 'play'; id: number; text: string; style: 'ambient' | 'piano' }
-  | { type: 'stop' }
-  | { type: 'export'; id: number; text: string; style: 'ambient' | 'piano' }   // Phase 2
+  | { type: 'play'; id: number; text: string; style: 'ambient' | 'piano'; label: string }
+  | { type: 'stop'; id: number }
 
 // Webview → host
 type WebviewMessage =
   | { type: 'ready' }
-  | { type: 'needsGesture' }
+  | { type: 'needsGesture'; id: number }
   | { type: 'loading'; id: number }                       // Piano samples
-  | { type: 'started'; id: number; seconds: number; truncated: boolean }
+  | { type: 'started'; id: number; seconds: number }
   | { type: 'tick'; id: number; tok: number }
   | { type: 'ended'; id: number }                         // after the finale
-  | { type: 'error'; id?: number; message: string }
-  | { type: 'exported'; id: number; wav: Uint8Array }     // Phase 2, transferred, not base64
+  | { type: 'stopped'; id: number }                       // Stop in the player
+  | { type: 'error'; id: number; message: string }
 ```
 
 Rules:
 
 - The host queues messages until `ready`. A new `play` replaces any queued one.
-- Every reply carries the request `id`; the host ignores replies for an old `id`.
-- `tick` is sent once per token cue, when `currentTime >= cue.t + outputLatency`. Target: the highlight lags the sound by no more than about 50 ms.
+- Replies about playback carry the request `id`. The host ignores replies for an old `id`.
+- `tick` is sent once per token cue when the audio output clock reaches `cue.t`. Target: the highlight lags the sound by no more than about 50 ms.
 - The protocol is covered by unit tests: queueing before `ready`, stale ids, and replacing a queued play.
 
 ## 9. Modules
@@ -236,7 +233,7 @@ Rules:
 - `createWebviewPanel('leitmotif.player', 'Leitmotif', { viewColumn: Beside, preserveFocus: true })`, with `enableScripts: true`, `retainContextWhenHidden: true` (so a hidden panel keeps playing; the README mentions the memory cost), and `localResourceRoots` limited to `dist/` and `media/`.
 - One panel per window, reused by every command. Closing it during playback works like **Stop**.
 - **CSP:** `default-src 'none'; script-src 'nonce-…'; style-src ${cspSource}; img-src ${cspSource}`. No inline styles or handlers, no external resources, no web fonts: the panel uses `--vscode-font-family` and the theme's CSS variables.
-- The panel shows: the Enable sound button when needed, the example or file name, style, elapsed time, **Stop**, and a small piano roll drawn from the `notes` that each cue carries, using the site's voice colors. It respects `prefers-reduced-motion` (no scrolling roll; a static summary instead).
+- The panel shows the **Enable Sound** button when needed, the example or file name, style, elapsed time, and **Stop**.
 - Every control works from the keyboard, has an accessible name, and shows visible focus. Decorative glyphs are `aria-hidden`, as on the site.
 
 ### 9.2. First gesture
@@ -255,7 +252,7 @@ Phase 1 starts with a short spike to see whether VS Code's webview allows audio 
 - Colors are contributed in `contributes.colors` (`leitmotif.voice.name`, …) with light, dark, and high-contrast defaults derived from the site's `--c-*` values, so themes and users can override them.
 - One range is lit at a time. With `highlight.follow`, `revealRange(range, InCenterIfOutsideViewport)`.
 - The highlight clears on `ended`, Stop, panel close, and when the playing editor is closed or a different document becomes active. Switching editor tabs keeps the sound and drops the highlight.
-- An edit inside the played range stops playback with a status bar message, because the token ranges are no longer valid. An edit elsewhere in the document shifts the ranges with it.
+- An edit to the playing document stops playback with a status bar message. Token ranges refer to a snapshot of the source.
 
 ### 9.4. Status bar
 
@@ -268,11 +265,7 @@ Phase 1 starts with a short spike to see whether VS Code's webview allows audio 
 - Over 4,000 events: the score plays truncated, as on the site, and the status bar says so.
 - No notes (only blank lines or commas): "Select some code first."
 
-### 9.6. WAV export (Phase 2)
-
-The webview renders with the core's offline renderer and encoder and transfers the bytes. The host asks for a path with `showSaveDialog` (default `leitmotif.wav` next to the file) and writes with `workspace.fs.writeFile`. The site's rules apply: at most five minutes of score, no truncated scores, and the same message when a rule blocks the export.
-
-### 9.7. CodeLens (Phase 2)
+### 9.6. CodeLens (Phase 2)
 
 - One provider for all languages, using `vscode.executeDocumentSymbolProvider`. **▶ Play** above `Function`, `Method`, `Constructor`, and `Class` symbols, running `leitmotif.playRange`.
 - Debounced on edits; off with `leitmotif.codeLens.enabled`. Without a symbol provider, no lenses and no error.
@@ -302,7 +295,6 @@ Language servers can refine roles where the regex tokenizer guesses, for example
 
 ### 11.2. Others
 
-- MIDI export from the score (tracks by voice).
 - Web extension for vscode.dev and github.dev (`browser` entry, `@vscode/test-web`).
 - Playing a file's changes against `HEAD`. This changes the music rules, so it needs its own design first.
 
@@ -346,7 +338,7 @@ Audio isn't checked in integration tests.
 1. **Name:** "Leitmotif" or something else? Check that the Marketplace and Open VSX names are free.
 2. **Publisher ID** for the Marketplace and the Open VSX namespace.
 3. **Marketplace at all,** or GitHub Releases with a `.vsix` first?
-4. **Piano roll in the panel** in Phase 1, or a simpler "now playing" panel first?
+4. **Piano roll in the panel** after the MVP?
 
 ## 16. Phases, effort, and done criteria
 
@@ -354,9 +346,9 @@ A session is about 2–3 hours of joint work. Author time is listed separately.
 
 | Phase | Scope | Sessions | Author time |
 |---|---|---|---|
-| 0. Engine | §4: scheduler, WAV pipeline, positions, dedent, docs | 1–2 | Listen to the site, review |
+| 0. Engine | §4: scheduler, Piano decoding, site WAV pipeline, positions, dedent, docs | 1–2 | Listen to the site, review |
 | 1. MVP from `.vsix` | Scaffold and panel; protocol and playback; gesture; decorations; status bar, settings, examples; unit and integration tests | 4–5 | Listening and testing on your machine |
-| 2. Public 0.x | WAV export, CodeLens, walkthrough, icon, README with GIF, CI and publishing | 3–4 | Accounts and tokens, GIF and images, checklist §13.1 on three operating systems |
+| 2. Public 0.x | CodeLens, walkthrough, icon, README with GIF, CI and publishing | 3–4 | Accounts and tokens, GIF and images, checklist §13.1 on three operating systems |
 | 3. Later | §11, one feature per session | 1–2 each | Design approval for anything that changes the music |
 
 - **Phase 0 is done when** the golden snapshots are unchanged and the new core tests pass.

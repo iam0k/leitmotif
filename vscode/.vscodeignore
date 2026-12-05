@@ -1,0 +1,11 @@
+**
+!dist/extension.cjs
+!dist/webview.js
+!dist/styles.css
+!dist/piano-samples.js
+!dist/icon.png
+!dist/LEITMOTIF-LICENSE.txt
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
