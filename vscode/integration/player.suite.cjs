@@ -2,12 +2,12 @@ const assert = require("node:assert/strict");
 const { setTimeout } = require("node:timers/promises");
 const vscode = require("vscode");
 
-async function eventually(predicate) {
+async function eventually(predicate, message = "Timed out waiting for the player") {
   for (let i = 0; i < 100; i++) {
     if (predicate()) return;
     await setTimeout(50);
   }
-  assert.fail("Timed out waiting for the player");
+  assert.fail(message);
 }
 
 function tabsFor(document) {
@@ -147,6 +147,56 @@ suite("Leitmotif in VS Code", () => {
       assert.equal(sent.filter(({ type }) => type === "play").length, 1);
     } finally {
       await vscode.window.tabGroups.close([...tabsFor(source), ...tabsFor(other)]);
+    }
+  });
+
+  test("panel Play uses the visible selection when the panel takes focus", async () => {
+    let receive, view;
+    const sent = [];
+    api.usePanel((_extensionUri, onMessage, onClose, onViewChange) => {
+      receive = onMessage;
+      view = vscode.window.createWebviewPanel("leitmotif.test", "Test Player", {
+        viewColumn: vscode.ViewColumn.Beside,
+        preserveFocus: true,
+      });
+      const viewState = view.onDidChangeViewState(onViewChange);
+      view.onDidDispose(() => { viewState.dispose(); onClose(); });
+      return {
+        get visible() { return view.visible; },
+        reveal: () => view.reveal(view.viewColumn, true),
+        dispose: () => view.dispose(),
+        send: (message) => sent.push(message),
+      };
+    });
+
+    const source = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(extensionUri, "README.md"));
+    try {
+      const editor = await vscode.window.showTextDocument(source, { viewColumn: vscode.ViewColumn.One, preview: false });
+      const offset = source.getText().indexOf("Leitmotif");
+      assert.ok(offset >= 0);
+      editor.selection = new vscode.Selection(source.positionAt(offset), source.positionAt(offset + "Leitmotif".length));
+
+      await vscode.commands.executeCommand("leitmotif.showPanel");
+      receive({ type: "ready" });
+      view.reveal(view.viewColumn, false);
+      await eventually(() => view.active, "The player panel did not take focus");
+      assert.equal(sent.at(-1).file?.label, "README.md");
+
+      receive({ type: "play" });
+      const started = sent.at(-1);
+      assert.equal(started.type, "play");
+      assert.equal(started.text, "Leitmotif");
+      receive({ type: "stopped", id: started.id });
+      assert.equal(sent.at(-1).file?.label, "README.md");
+
+      const [tab] = tabsFor(source);
+      assert.ok(tab);
+      assert.equal(await vscode.window.tabGroups.close(tab, true), true);
+      await eventually(() => sent.at(-1)?.type === "idle" && sent.at(-1).file === null, "The player still showed a file after its tab closed");
+      receive({ type: "play" });
+      assert.equal(sent.filter(({ type }) => type === "play").length, 1);
+    } finally {
+      await vscode.window.tabGroups.close(tabsFor(source));
     }
   });
 });

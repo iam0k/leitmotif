@@ -28,7 +28,7 @@ const styleLabel = element("style");
 const status = element("status");
 const elapsed = element("elapsed");
 const enable = element("enable");
-const stopButton = element("stop");
+const transport = element("transport");
 
 /** @type {AudioContext | null} */
 let audio = null;
@@ -72,7 +72,7 @@ function reset(text) {
   elapsed.textContent = "";
   elapsed.hidden = true;
   enable.hidden = true;
-  stopButton.hidden = true;
+  transport.textContent = "Play";
   status.textContent = text;
   idleTimer = window.setTimeout(() => {
     if (!current && audio?.state === "running") void audio.suspend().catch(() => {});
@@ -216,6 +216,7 @@ window.addEventListener("message", (event) => {
   if (message.type === "idle") {
     if (!current) {
       showFile(message.file);
+      transport.hidden = message.file === null;
       status.textContent = message.file ? "Ready to play this file." : "Open a code file and choose Leitmotif: Play.";
     }
     return;
@@ -227,7 +228,8 @@ window.addEventListener("message", (event) => {
   if (message.type !== "play") return;
   reset("Getting playback ready…");
   showFile(message);
-  stopButton.hidden = false;
+  transport.textContent = "Stop";
+  transport.hidden = false;
   current = { request: message, phase: "waiting" };
   resume(current);
 });
@@ -235,8 +237,11 @@ window.addEventListener("message", (event) => {
 enable.addEventListener("click", () => {
   if (current?.phase === "waiting") resume(current);
 });
-stopButton.addEventListener("click", () => {
-  if (!current) return;
+transport.addEventListener("click", () => {
+  if (!current) {
+    if (!track.hidden) vscode.postMessage({ type: "play" });
+    return;
+  }
   const { id } = current.request;
   reset("Playback stopped.");
   vscode.postMessage({ type: "stopped", id });

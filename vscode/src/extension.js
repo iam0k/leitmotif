@@ -44,6 +44,7 @@ export function activate(context) {
   let player = null;
   /** @type {{ id: number, editor: vscode.TextEditor, tokens: Prepared['tokens'], truncated: boolean, shortened: boolean } | null} */
   let active = null;
+  let lastTextEditor = vscode.window.activeTextEditor;
   let sequence = 0, gestureNoticeShown = false;
 
   function configuredStyle() {
@@ -56,13 +57,22 @@ export function activate(context) {
     return { label, style: configuredStyle() };
   }
 
+  function playerEditor() {
+    const editor = vscode.window.activeTextEditor ?? (
+      player?.panel.visible && lastTextEditor && vscode.window.visibleTextEditors.includes(lastTextEditor)
+        ? lastTextEditor : undefined
+    );
+    if (!editor || editor.document.isClosed) return undefined;
+    const uri = editor.document.uri.toString();
+    // Tab closure and active-editor changes can arrive in either order.
+    const open = vscode.window.tabGroups.all.some(({ tabs }) => tabs.some((tab) => showsSource(tab, uri)));
+    return open ? editor : undefined;
+  }
+
   function updateIdlePlayer() {
     if (!player || active) return;
-    const document = vscode.window.activeTextEditor?.document;
-    const uri = document?.uri.toString();
-    // Tab closure and active-editor changes can arrive in either order.
-    const open = uri && vscode.window.tabGroups.all.some(({ tabs }) => tabs.some((tab) => showsSource(tab, uri)));
-    player.channel.showIdle(document && open ? describeFile(document) : null);
+    const editor = playerEditor();
+    player.channel.showIdle(editor ? describeFile(editor.document) : null);
   }
 
   /** @param {string} [state] */
@@ -94,6 +104,14 @@ export function activate(context) {
     if (message.type === "ready") {
       player?.channel.ready();
       updateIdlePlayer();
+      return;
+    }
+    if (message.type === "play") {
+      if (!active) {
+        const editor = playerEditor();
+        if (editor) void playInEditor(editor);
+        else updateIdlePlayer();
+      }
       return;
     }
     if (!active || active.id !== message.id) return;
@@ -139,7 +157,7 @@ export function activate(context) {
       const panel = panelFactory(context.extensionUri, receive, () => {
         player = null;
         stop();
-      });
+      }, updateIdlePlayer);
       const channel = createPlaybackChannel((message) => panel.send(message));
       player = { panel, channel };
     }
@@ -149,6 +167,11 @@ export function activate(context) {
   async function play() {
     const editor = vscode.window.activeTextEditor;
     if (!editor) { void vscode.window.showInformationMessage("Open a code file to play it."); return; }
+    await playInEditor(editor);
+  }
+
+  /** @param {vscode.TextEditor} editor */
+  async function playInEditor(editor) {
     const request = ++sequence;
     const { document, selection } = editor;
     const version = document.version;
@@ -195,10 +218,16 @@ export function activate(context) {
     vscode.commands.registerCommand("leitmotif.openExample", openExample),
     vscode.commands.registerCommand("leitmotif.showPanel", () => getPlayer().panel.reveal()),
     vscode.window.onDidChangeActiveTextEditor((editor) => {
-      if (editor && editor !== active?.editor) decorations.clear();
+      if (editor) {
+        lastTextEditor = editor;
+        if (editor !== active?.editor) decorations.clear();
+      }
       updateIdlePlayer();
     }),
-    vscode.window.onDidChangeVisibleTextEditors((editors) => { if (active && !editors.includes(active.editor)) decorations.clear(); }),
+    vscode.window.onDidChangeVisibleTextEditors((editors) => {
+      if (active && !editors.includes(active.editor)) decorations.clear();
+      updateIdlePlayer();
+    }),
     vscode.window.tabGroups.onDidChangeTabs(({ closed, opened }) => {
       if (!active) {
         if (closed.length || opened.length) updateIdlePlayer();

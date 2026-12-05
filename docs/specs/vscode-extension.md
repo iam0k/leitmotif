@@ -211,6 +211,7 @@ type HostMessage =
 // Webview → host
 type WebviewMessage =
   | { type: 'ready' }
+  | { type: 'play' }                                      // Play in the idle player
   | { type: 'needsGesture'; id: number }
   | { type: 'loading'; id: number }                       // Piano samples
   | { type: 'started'; id: number; seconds: number }
@@ -235,7 +236,8 @@ Rules:
 - `createWebviewPanel('leitmotif.player', 'Leitmotif', { viewColumn: Beside, preserveFocus: true })`, with `enableScripts: true`, `retainContextWhenHidden: true` (so a hidden panel keeps playing; the README mentions the memory cost), and `localResourceRoots` limited to `dist/` and `media/`.
 - One panel per window, reused by every command. Closing it during playback works like **Stop**.
 - **CSP:** `default-src 'none'; script-src 'nonce-…'; style-src ${cspSource}; img-src ${cspSource}`. No inline styles or handlers, no external resources, no web fonts: the panel uses `--vscode-font-family` and the theme's CSS variables.
-- During playback the panel shows the sounding file, style, elapsed time, and **Stop**. **Enable Sound** appears when needed. After playback stops the elapsed time clears, and the idle panel follows the active file without starting audio.
+- The idle panel shows **Play** when a code file is available. The button plays its selection or the whole file and becomes **Stop** during playback. The panel keeps its source when focused beside the editor. When there is no source available and playback is idle, the button is hidden.
+- During playback the panel shows the sounding file, style, and elapsed time. **Enable Sound** appears when needed. After playback stops the elapsed time clears, and the idle panel follows the active file.
 - Every control works from the keyboard, has an accessible name, and shows visible focus. Decorative glyphs are `aria-hidden`, as on the site.
 
 ### 9.2. First gesture

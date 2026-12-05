@@ -5,14 +5,15 @@ import { randomBytes } from "node:crypto";
 /** @typedef {import('./protocol.js').HostMessage} HostMessage */
 /** @typedef {import('./protocol.js').WebviewMessage} WebviewMessage */
 
-/** @param {vscode.Uri} extensionUri @param {(message: WebviewMessage) => void} receive @param {() => void} onClose */
-export function createPlayerPanel(extensionUri, receive, onClose) {
+/** @param {vscode.Uri} extensionUri @param {(message: WebviewMessage) => void} receive @param {() => void} onClose @param {() => void} onViewChange */
+export function createPlayerPanel(extensionUri, receive, onClose, onViewChange) {
   const dist = vscode.Uri.joinPath(extensionUri, "dist");
   const panel = vscode.window.createWebviewPanel("leitmotif.player", "Leitmotif",
     { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
     { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [dist] });
-  const listener = panel.webview.onDidReceiveMessage(receive);
-  panel.onDidDispose(() => { listener.dispose(); onClose(); });
+  const messages = panel.webview.onDidReceiveMessage(receive);
+  const viewState = panel.onDidChangeViewState(onViewChange);
+  panel.onDidDispose(() => { messages.dispose(); viewState.dispose(); onClose(); });
 
   const nonce = randomBytes(24).toString("base64");
   /** @param {string} file */
@@ -35,7 +36,7 @@ export function createPlayerPanel(extensionUri, receive, onClose) {
     <p id="elapsed" hidden></p>
     <div class="actions">
       <button id="enable" type="button" hidden>Enable Sound</button>
-      <button id="stop" type="button" hidden>Stop</button>
+      <button id="transport" type="button" hidden>Play</button>
     </div>
   </main>
   <script nonce="${nonce}" src="${resource("webview.js")}" data-piano="${resource("piano-samples.js")}"></script>
@@ -43,6 +44,7 @@ export function createPlayerPanel(extensionUri, receive, onClose) {
 </html>`;
 
   return {
+    get visible() { return panel.visible; },
     reveal() { panel.reveal(panel.viewColumn, true); },
     dispose() { panel.dispose(); },
     /** @param {HostMessage} message */

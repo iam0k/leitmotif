@@ -21,8 +21,8 @@ function makePlayer(initialState = "running") {
     resume: () => new Promise((resolve) => { resolveResume = resolve; }),
     suspend: async () => { clock.state = "suspended"; },
   };
-  for (const id of ["enable", "stop", "track", "style", "status", "elapsed"]) {
-    nodes.set(id, { addEventListener(_event, listener) { this.click = listener; } });
+  for (const id of ["enable", "transport", "track", "style", "status", "elapsed"]) {
+    nodes.set(id, { hidden: true, textContent: id === "transport" ? "Play" : "", addEventListener(_event, listener) { this.click = listener; } });
   }
   const window = {
     addEventListener(_type, handler) { receive = handler; },
@@ -129,7 +129,7 @@ test("the idle panel follows the editor and a new Play replaces the active file"
   player.send(secondIdle);
   assert.equal(track.textContent, "Second.js");
   assert.equal(elapsed.hidden, true);
-  assert.equal(player.nodes.get("stop").hidden, true);
+  assert.equal(player.nodes.get("transport").textContent, "Play");
   player.send({ type: "idle", file: null });
   assert.equal(track.hidden, true);
 });
@@ -147,7 +147,34 @@ test("Stop and Play replacement invalidate requests waiting for Piano decoding",
   await setImmediate();
   assert.deepEqual(player.begins, ["third"]);
   assert.deepEqual(player.messages.filter(({ type }) => type === "started").map(({ id }) => id), [3]);
-  player.nodes.get("stop").click();
+  player.nodes.get("transport").click();
   assert.deepEqual(player.messages.at(-1), { type: "stopped", id: 3 });
   assert.equal(player.faded, 1);
+});
+
+test("the panel transport offers Play, switches to Stop, and hides without a file", () => {
+  const player = makePlayer();
+  const button = player.nodes.get("transport");
+  const ready = { type: "idle", file: { label: "Counter.cs", style: "ambient" } };
+
+  assert.equal(button.hidden, true);
+  player.send(ready);
+  assert.equal(button.hidden, false);
+  assert.equal(button.textContent, "Play");
+  button.click();
+  assert.deepEqual(player.messages.at(-1), { type: "play" });
+
+  player.play(1);
+  assert.equal(button.hidden, false);
+  assert.equal(button.textContent, "Stop");
+  button.click();
+  assert.deepEqual(player.messages.at(-1), { type: "stopped", id: 1 });
+  player.send(ready);
+  assert.equal(button.textContent, "Play");
+  assert.equal(button.hidden, false);
+
+  player.send({ type: "idle", file: null });
+  assert.equal(button.hidden, true);
+  button.click();
+  assert.deepEqual(player.messages.at(-1), { type: "stopped", id: 1 });
 });

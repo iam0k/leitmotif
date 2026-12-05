@@ -8,7 +8,7 @@ Hear your code as music. Play a selection or the whole active file in Ambient or
 
 For your own code, select a snippet and choose **Leitmotif: Play** from the editor context menu. With an empty selection, Play uses the file. **Leitmotif: Stop** fades the sound and clears the highlight. You can assign shortcuts to the commands in **Keyboard Shortcuts**.
 
-The player shows the sounding file. You can switch tabs while listening, and playing another file replaces the current playback. Closing the last tab of the playing file stops playback and keeps the panel open. The idle panel shows the active file ready to play.
+The player shows the sounding file. Its **Play** button starts the selected code or file and becomes **Stop** during playback. The idle panel follows the active file and hides the button when there is no file to play. You can switch tabs while listening, and playing another file replaces the current playback. Closing the last tab of the playing file stops playback and keeps the panel open.
 
 The active token can follow playback by scrolling into view. Change **Leitmotif: Highlight Enabled** and **Leitmotif: Highlight Follow** in Settings. The player stays in memory while the panel is open. Highlight timing can lag when the panel is hidden.
 
