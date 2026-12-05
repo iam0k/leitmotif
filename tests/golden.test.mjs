@@ -83,6 +83,18 @@ test("the fingerprint notices a small change to the sound", () => {
   }
 });
 
+test("the fingerprint distinguishes connection targets with the same parameter value", () => {
+  function fingerprint(target) {
+    const context = createRecordingContext();
+    const source = context.createOscillator();
+    const targets = [context.createGain(), context.createGain()];
+    source.connect(targets[target].gain);
+    return context.fingerprint();
+  }
+
+  assert.notEqual(fingerprint(0), fingerprint(1));
+});
+
 test("rendering one score does not change the next one", () => {
   // The engine caches chords per bar. A stale cache would leak one snippet's
   // harmony into the next, which no single snapshot would catch.
