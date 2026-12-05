@@ -219,6 +219,22 @@ GitHub Actions runs `node --test` and `node tools/build-docs.mjs --check` on eve
 
 Manual verification still covers the page: open `index.html`, try every example, paste and edit code in the unified editor, start and stop playback, and check light theme, dark theme, and mobile width.
 
+### Temporary test directories
+
+When a test needs a disposable checkout, profile, or fixture directory, create a fresh directory and register cleanup immediately. Use a shell exit trap or the test runner's teardown hook, such as `t.after()` in Node. Cleanup runs after success or failure and removes only the exact directory created for that run. Wait for processes using it to exit before cleanup. Keep shared caches and deliverables such as `.vsix` packages outside the disposable directory.
+
+For a shell-based check, run the test inside this subshell:
+
+```sh
+(
+  leitmotif_test_dir=$(mktemp -d "${TMPDIR:-/tmp}/leitmotif-test.XXXXXXXX") || exit 1
+  readonly leitmotif_test_dir
+  trap 'rm -rf -- "$leitmotif_test_dir"' EXIT
+
+  # Run the test using "$leitmotif_test_dir" for disposable files.
+)
+```
+
 ## Roadmap
 
 1. **VS Code extension:** play a selection or file in the editor and highlight each token as it sounds, on the same `scripts/core.js`. The plan, phases, and open questions are in `docs/specs/vscode-extension.md`.

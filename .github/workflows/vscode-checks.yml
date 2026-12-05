@@ -1,0 +1,45 @@
+name: VS Code Checks
+
+on:
+  push:
+    branches: [main, vscode-plugin]
+    paths:
+      - '.github/workflows/vscode-checks.yml'
+      - 'vscode/**'
+      - 'scripts/**'
+      - 'assets/icons/icon-192.png'
+      - 'LICENSE'
+  pull_request:
+    paths:
+      - '.github/workflows/vscode-checks.yml'
+      - 'vscode/**'
+      - 'scripts/**'
+      - 'assets/icons/icon-192.png'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    name: Extension type check and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode/package-lock.json
+      - name: Install extension dependencies
+        run: npm ci
+      - name: Check extension types
+        run: npm run typecheck
+      - name: Run extension unit tests
+        run: npm test
