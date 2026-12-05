@@ -99,6 +99,7 @@
         <a href="#local-http">Serve the app over HTTP</a>
         <a href="#file-map">Where to make changes</a>
         <a href="#tests">Automated tests</a>
+        <a href="#vscode">Build and test the VS Code extension</a>
         <a href="#verification">Browser checklist</a>
         <a href="#sample-bank">Regenerate the Piano bank</a>
         <a href="#fonts">Update the fonts</a>
@@ -143,6 +144,7 @@
                 <tr><th scope="row">Token rules, score data, token positions, dedent, audio scheduling, voices, Piano decoding, or offline rendering and WAV encoding</th><td><a href="../../scripts/core.js">scripts/core.js</a></td></tr>
                 <tr><th scope="row">Editor, transport timers, visualizers, sample-script loading, downloads, or the legend</th><td><a href="../../scripts/code-sound.js">scripts/code-sound.js</a></td></tr>
                 <tr><th scope="row">Automated tests and golden snapshots</th><td><a href="https://github.com/iam0k/leitmotif/tree/main/tests">tests/</a></td></tr>
+                <tr><th scope="row">VS Code commands, player, packaging, and extension tests</th><td><a href="https://github.com/iam0k/leitmotif/tree/main/vscode">vscode/</a></td></tr>
                 <tr><th scope="row">Theme choice before the first render</th><td><a href="../../scripts/theme-init.js">scripts/theme-init.js</a></td></tr>
                 <tr><th scope="row">Piano sample selection</th><td><a href="../../tools/bundle-piano-samples.mjs">tools/bundle-piano-samples.mjs</a></td></tr>
                 <tr><th scope="row">Self-hosted fonts</th><td><a href="../../tools/fetch-fonts.mjs">tools/fetch-fonts.mjs</a>, <a href="../../styles/fonts.css">styles/fonts.css</a></td></tr>
@@ -169,6 +171,16 @@
           <p>When you change the music on purpose, regenerate the snapshots and review the diff before you commit it:</p>
           <pre class="code-block"><code>UPDATE_GOLDEN=1 node --test</code></pre>
           <p>Keep <code>scripts/core.js</code> free of <code>document</code> and <code>window</code> so it still loads in Node. GitHub Actions runs the tests and the docs check on every pull request.</p>
+        </section>
+
+        <section id="vscode">
+          <h2>How do I build and test the VS Code extension?</h2>
+          <p>Build the installer from the repository root with Node.js 22.</p>
+          <pre class="code-block"><code>cd vscode
+npm ci
+npm run package -- --out leitmotif.vsix</code></pre>
+          <p>Install <code>vscode/leitmotif.vsix</code> in desktop VS Code with <a href="https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix"><strong>Extensions: Install from VSIX...</strong></a>. The <a href="index.html#vscode">extension quick start</a> walks through the first playback.</p>
+          <p>Run <code>npm run typecheck</code>, <code>npm test</code>, and <code>npm run test:integration</code> from <code>vscode/</code>. On headless Linux, run the integration suite with <code>xvfb-run -a npm run test:integration</code>. The <strong>VS Code Checks</strong> workflow runs these checks and uploads <code>leitmotif.vsix</code> as a workflow artifact.</p>
         </section>
 
         <section id="verification">

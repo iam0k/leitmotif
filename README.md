@@ -4,7 +4,7 @@
 
 Leitmotif is an open-source, browser-based code sonification tool that turns source code into music. Paste a snippet and press **Play**. Repeated names bring back notes, control flow adds rhythm, and deeper nesting pushes the melody higher. The same snippet in the same style always plays the same notes and rhythm.
 
-**[Try Leitmotif in your browser](https://iam0k.github.io/leitmotif/)** · [Read the documentation](https://iam0k.github.io/leitmotif/docs/site/)
+**[Try Leitmotif in your browser](https://iam0k.github.io/leitmotif/)** · [Install in VS Code](#leitmotif-for-vs-code) · [Read the documentation](https://iam0k.github.io/leitmotif/docs/site/)
 
 ![Leitmotif in dark mode, with an Ambient spectrogram above the highlighted JavaScript example.](docs/i/leitmotif-javascript-live-spectrogram.png)
 
@@ -16,6 +16,12 @@ Leitmotif is an open-source, browser-based code sonification tool that turns sou
 4. Select **Share code** to send someone a link that opens your snippet in the same style.
 
 Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-in-under-a-minute): change one name and hear its note move while the rhythm stays the same.
+
+## Leitmotif for VS Code
+
+Play the current selection or file from the status bar in desktop VS Code 1.96 or later. Choose Ambient or Piano and follow the sounding tokens in the editor. Playback and code processing happen locally.
+
+Install `leitmotif.vsix` with **Extensions: Install from VSIX...**. The [extension guide](docs/overview.md#how-do-i-use-leitmotif-in-vs-code) explains how to get the installer and play the C# counter example.
 
 ## How it works
 

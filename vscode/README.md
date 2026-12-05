@@ -2,6 +2,12 @@
 
 Hear your code as music. Play a selection or the whole active file in Ambient or Piano and follow each sounding token in the editor.
 
+## Install from a VSIX
+
+Use desktop VS Code 1.96 or later. Sign into GitHub and open a successful **VS Code Checks** run in [GitHub Actions](https://github.com/iam0k/leitmotif/actions). Download `leitmotif.vsix` under **Artifacts**, then run **Extensions: Install from VSIX...** in the Command Palette and select the file.
+
+## Play your first snippet
+
 1. Run **Leitmotif: Open Example** from the Command Palette and choose **C# Counter**.
 2. Click **Play Ambient** in the status bar. If VS Code asks for an audio gesture, choose **Enable Sound** in the **Leitmotif** view alongside Terminal.
 3. Listen for `count` returning. Try Piano through **Leitmotif: Choose Music Style**.
@@ -18,11 +24,9 @@ Leitmotif processes source text in your editor and player. It never executes you
 
 ## Development
 
-With Node.js 22, run `npm ci`, `npm run typecheck`, `npm test`, and `npm run test:integration` from this directory. Run `npm run package` to build an installable `.vsix`. In VS Code, use **Extensions: Install from VSIX...** to try it locally.
+With Node.js 22, run `npm ci`, `npm run typecheck`, `npm test`, and `npm run test:integration` from this directory. Run `npm run package -- --out leitmotif.vsix` to build the installer locally.
 
 On headless Linux, run the integration suite with `xvfb-run -a npm run test:integration`. The suite launches a desktop VS Code instance in a virtual display.
-
-To try a CI build, sign into GitHub, open a successful **VS Code Checks** run under **Actions**, and download `leitmotif.vsix` from **Artifacts**. Install it with **Extensions: Install from VSIX...**.
 
 ## Credits
 

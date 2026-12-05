@@ -50,8 +50,10 @@ tests/
                            score, music, beautify, links
   golden/                  Snapshots of every example's notes, chords, and audio fingerprint
   helpers/                 Loads core.js in Node; recording AudioContext stub
+vscode/                    Desktop extension, unit and integration tests, VSIX packaging
 .github/workflows/
   checks.yml               Runs the tests and the docs check on pushes to main and pull requests
+  vscode-checks.yml        Checks, tests, and packages the desktop extension
 README.md                  GitHub landing page
 THIRD_PARTY_NOTICES.md     Sample and font credits; also the source of the docs Credits page
 LICENSE                    MIT license for the code; the documentation text and images
@@ -235,19 +237,11 @@ For a shell-based check, run the test inside this subshell:
 )
 ```
 
-## Roadmap
+## VS Code extension
 
-1. **VS Code extension:** play a selection or file in the editor and highlight each token as it sounds, on the same `scripts/core.js`. The plan, phases, and open questions are in `docs/specs/vscode-extension.md`.
-2. **Extend test coverage:** cover live tempo changes and the editor (paste, drop, undo, and the length limit) in a real browser. The Node suite covers the shared scheduler and WAV pipeline from Phase 0.
-3. **Video export:** combine canvas and audio through `MediaRecorder`.
-4. **Real parsing:** tree-sitter WASM for C#, JavaScript/TypeScript, Python, and Java.
-5. **New mapping rules:** function declarations as themes, `return` as a cadence, method complexity as dissonance, and exceptions as sharp accents.
-6. **Comparisons:** sonify the same algorithm across languages or compare open repositories such as `dotnet/winforms` and `dotnet/aspnetcore`.
-7. **Sound:** improve percussion, instruments, and user-configurable mapping rules.
+The desktop extension plays a selection or file through the shared `scripts/core.js` and highlights each sounding token in the editor. Playback controls live in the status bar, and the audio webview lives in the bottom panel. The extension focuses on live playback. Keep WAV export in the website.
 
-## Suggested next request
-
-> Read AGENTS.md and docs/specs/vscode-extension.md. Plan Phase 1 of the extension on the `vscode-plugin` branch, using the existing shared scheduler and source range helpers. Keep `node --test` passing with unchanged golden snapshots after every step.
+Run `npm ci` and `npm run package -- --out leitmotif.vsix` from `vscode/` to build an installer. The **VS Code Checks** workflow also builds the VSIX. See `docs/specs/vscode-extension.md` for the implementation reference and `vscode/README.md` for installation and local testing.
 
 ## Development journal ideas
 
