@@ -7,8 +7,9 @@ import { runInNewContext } from "node:vm";
 const source = readFileSync(new URL("../webview/main.js", import.meta.url), "utf8");
 const playerScript = source.replace(/^import "\.\.\/\.\.\/scripts\/core\.js";$/m, "");
 
-function makePlayer(initialState = "running") {
+function makePlayer(initialState = "running", noteOffset = 0) {
   const messages = [], begins = [], scripts = [], nodes = new Map(), timers = new Map();
+  const lookaheads = [];
   const timeouts = new Map();
   let sequence = 0;
   let resolveResume;
@@ -49,14 +50,16 @@ function makePlayer(initialState = "running") {
       swingStep: (step) => step,
       createAudioEngine: () => ({ begin: (score) => begins.push(score.text), fadeOut: () => { faded++; } }),
       createScheduler(_engine, _score, _style, start) {
+        const cueTime = start + noteOffset;
         let delivered = false;
         return {
           done: () => delivered,
           scoreEnd: () => start + 1,
           fill(until) {
-            if (until < start || delivered) return [];
+            lookaheads.push(until - clock.currentTime);
+            if (until < cueTime || delivered) return [];
             delivered = true;
-            return [{ t: start, tok: 0 }];
+            return [{ t: cueTime, tok: 0 }];
           },
         };
       },
@@ -64,7 +67,7 @@ function makePlayer(initialState = "running") {
     },
   });
   return {
-    messages, scripts, begins, nodes,
+    messages, scripts, begins, nodes, lookaheads,
     get faded() { return faded; },
     send: (data) => receive({ data }),
     play: (id, style = "ambient", text = "count", label = "Counter.cs") => receive({ data: { type: "play", id, text, style, label } }),
@@ -97,6 +100,17 @@ test("the webview waits for a gesture and reports token cues after sound starts"
   assert.equal(player.faded, 1);
   assert.equal(player.nodes.get("track").hidden, true);
   assert.equal(player.nodes.get("elapsed").hidden, true);
+});
+
+test("collapsing the view expands the lookahead and keeps sending token cues", () => {
+  const player = makePlayer("running", 0.2);
+  player.play(1);
+  assert.equal(player.lookaheads.at(-1), 0.15);
+  player.send({ type: "visibility", visible: false });
+  assert.equal(player.lookaheads.at(-1), 2);
+  player.advance(0.5);
+  assert.deepEqual(player.messages.at(-1), { type: "tick", id: 1, tok: 0 });
+  assert.equal(player.faded, 0);
 });
 
 test("the idle panel follows the editor and a new Play replaces the active file", () => {

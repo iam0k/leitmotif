@@ -207,6 +207,7 @@ type HostMessage =
   | { type: 'play'; id: number; text: string; style: 'ambient' | 'piano'; label: string }
   | { type: 'stop'; id: number }
   | { type: 'idle'; file: { label: string; style: 'ambient' | 'piano' } | null }
+  | { type: 'visibility'; visible: boolean }
 
 // Webview → host
 type WebviewMessage =
@@ -233,10 +234,10 @@ Rules:
 
 ### 9.1. Panel
 
-- `createWebviewPanel('leitmotif.player', 'Leitmotif', { viewColumn: Beside, preserveFocus: true })`, with `enableScripts: true`, `retainContextWhenHidden: true` (so a hidden panel keeps playing; the README mentions the memory cost), and `localResourceRoots` limited to `dist/` and `media/`.
-- One panel per window, reused by every command. Closing it during playback works like **Stop**.
+- The status bar controls playback. The extension registers `leitmotif.playerView` as a `WebviewView` in the bottom Panel, alongside Terminal. The view enables scripts, limits local resources to `dist/`, and retains its context when hidden.
+- One view per window serves all playback commands. The first **Play** opens the view to initialize audio. Later requests use the retained view, and a request for an audio gesture reveals it. Collapsing the Panel keeps playback active. Disposing the view clears the playback request.
 - **CSP:** `default-src 'none'; script-src 'nonce-…'; style-src ${cspSource}; img-src ${cspSource}`. No inline styles or handlers, no external resources, no web fonts: the panel uses `--vscode-font-family` and the theme's CSS variables.
-- The idle panel shows **Play** when a code file is available. The button plays its selection or the whole file and becomes **Stop** during playback. The panel keeps its source when focused beside the editor. When there is no source available and playback is idle, the button is hidden.
+- The idle view also offers **Play** when a code file is available. The button plays its selection or the whole file and becomes **Stop** during playback. When there is no source available and playback is idle, the button is hidden.
 - During playback the panel shows the sounding file, style, and elapsed time. **Enable Sound** appears when needed. After playback stops the elapsed time clears, and the idle panel follows the active file.
 - Every control works from the keyboard, has an accessible name, and shows visible focus. Decorative glyphs are `aria-hidden`, as on the site.
 
@@ -261,7 +262,7 @@ Phase 1 starts with a short spike to see whether VS Code's webview allows audio 
 
 ### 9.4. Status bar
 
-- Idle: `♪ Ambient`; click opens **Choose Music Style**. Playing: `■ Leitmotif`; click stops.
+- Idle with a code file: `▶ Play Ambient` or `▶ Play Piano`; click plays the selection or file. During an active request the item reads **Stop** and can cancel playback. **Choose Music Style** is available in the Command Palette.
 - The tooltip names the style and says how to play.
 
 ### 9.5. Limits

@@ -42,6 +42,7 @@ let fill = null;
 let interval;
 /** @type {number | undefined} */
 let idleTimer;
+let viewVisible = true;
 /** @type {Promise<PianoBank> | null} */
 let pianoBank = null;
 
@@ -128,7 +129,7 @@ function runClock(session, context, scheduler, start, step, seconds) {
   let shown = -1;
   const id = session.request.id;
   fill = () => {
-    const ahead = context.currentTime + (document.hidden ? HIDDEN_LOOKAHEAD : LOOKAHEAD);
+    const ahead = context.currentTime + (document.hidden || !viewVisible ? HIDDEN_LOOKAHEAD : LOOKAHEAD);
     if (!scheduler.done()) {
       cues.push(...scheduler.fill(ahead, step).filter(({ tok }) => tok !== null));
       cues.sort((left, right) => left.t - right.t);
@@ -213,6 +214,11 @@ function resume(session) {
 
 window.addEventListener("message", (event) => {
   const message = /** @type {HostMessage} */ (event.data);
+  if (message.type === "visibility") {
+    viewVisible = message.visible;
+    fill?.();
+    return;
+  }
   if (message.type === "idle") {
     if (!current) {
       showFile(message.file);

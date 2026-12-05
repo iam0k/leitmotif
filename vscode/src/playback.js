@@ -40,6 +40,8 @@ export function createPlaybackChannel(send) {
   /** @type {import('./protocol.js').PlayMessage | null} */
   let current = null;
   return {
+    get isReady() { return ready; },
+    reset() { ready = false; current = null; },
     /** @param {import('./protocol.js').PlayMessage} message */
     play(message) {
       current = message;

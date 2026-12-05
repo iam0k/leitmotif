@@ -78,10 +78,11 @@ export function activate(context) {
   /** @param {string} [state] */
   function updateStatus(state) {
     const style = configuredStyle() === "piano" ? "Piano" : "Ambient";
-    status.text = active ? `$(primitive-square) ${state ?? "Leitmotif"}` : `$(unmute) ${style}`;
-    status.command = active ? "leitmotif.stop" : "leitmotif.selectStyle";
-    status.tooltip = active ? "Stop Leitmotif playback" : `${style}. Choose a music style, then run Leitmotif: Play.`;
-    status.show();
+    status.text = active ? `$(primitive-square) Stop${state ? ` · ${state}` : " Leitmotif"}` : `$(play) Play ${style}`;
+    status.command = active ? "leitmotif.stop" : "leitmotif.play";
+    status.tooltip = active ? "Stop Leitmotif playback" : `Play the selected code or file in ${style}`;
+    if (active || playerEditor()) status.show();
+    else status.hide();
     void vscode.commands.executeCommand("setContext", "leitmotif.playing", active !== null);
   }
 
@@ -117,7 +118,8 @@ export function activate(context) {
     if (!active || active.id !== message.id) return;
     switch (message.type) {
       case "needsGesture":
-        updateStatus("Enable sound");
+        updateStatus("Waiting for sound");
+        if (!player?.panel.visible) player?.panel.reveal();
         if (!gestureNoticeShown) {
           gestureNoticeShown = true;
           void vscode.window.showInformationMessage("Click Enable Sound in the Leitmotif panel to hear your code.");
@@ -125,8 +127,8 @@ export function activate(context) {
         break;
       case "loading": updateStatus("Loading Piano…"); break;
       case "started": {
-        if (active.truncated) updateStatus(`Leitmotif · first ${MAX_EVENTS.toLocaleString("en-US")} events`);
-        else updateStatus(active.shortened ? "Leitmotif · first part" : undefined);
+        if (active.truncated) updateStatus(`first ${MAX_EVENTS.toLocaleString("en-US")} events`);
+        else updateStatus(active.shortened ? "first part" : undefined);
         break;
       }
       case "tick": {
@@ -155,9 +157,9 @@ export function activate(context) {
   function getPlayer() {
     if (!player) {
       const panel = panelFactory(context.extensionUri, receive, () => {
-        player = null;
+        player?.channel.reset();
         stop();
-      }, updateIdlePlayer);
+      }, updateIdleControls);
       const channel = createPlaybackChannel((message) => panel.send(message));
       player = { panel, channel };
     }
@@ -165,7 +167,7 @@ export function activate(context) {
   }
 
   async function play() {
-    const editor = vscode.window.activeTextEditor;
+    const editor = vscode.window.activeTextEditor ?? playerEditor();
     if (!editor) { void vscode.window.showInformationMessage("Open a code file to play it."); return; }
     await playInEditor(editor);
   }
@@ -191,9 +193,9 @@ export function activate(context) {
     const target = getPlayer();
     decorations.clear();
     active = { id: request, editor, tokens: prepared.tokens, truncated: prepared.truncated, shortened };
-    updateStatus(shortened ? "Leitmotif · first part" : "Starting Leitmotif…");
-    target.panel.reveal();
+    updateStatus(shortened ? "first part" : "Starting…");
     target.channel.play({ type: "play", id: request, text: prepared.text, ...describeFile(document) });
+    if (!target.channel.isReady) target.panel.reveal();
   }
 
   async function selectStyle() {
@@ -209,9 +211,15 @@ export function activate(context) {
     await vscode.window.showTextDocument(document);
   }
 
+  function updateIdleControls() {
+    if (active) return;
+    updateStatus();
+    updateIdlePlayer();
+  }
+
   context.subscriptions.push(
     status,
-    { dispose() { player?.panel.dispose(); } },
+    { dispose() { player?.channel.stop(); player?.panel.dispose(); } },
     vscode.commands.registerCommand("leitmotif.play", play),
     vscode.commands.registerCommand("leitmotif.stop", stop),
     vscode.commands.registerCommand("leitmotif.selectStyle", selectStyle),
@@ -222,15 +230,15 @@ export function activate(context) {
         lastTextEditor = editor;
         if (editor !== active?.editor) decorations.clear();
       }
-      updateIdlePlayer();
+      updateIdleControls();
     }),
     vscode.window.onDidChangeVisibleTextEditors((editors) => {
       if (active && !editors.includes(active.editor)) decorations.clear();
-      updateIdlePlayer();
+      updateIdleControls();
     }),
     vscode.window.tabGroups.onDidChangeTabs(({ closed, opened }) => {
       if (!active) {
-        if (closed.length || opened.length) updateIdlePlayer();
+        if (closed.length || opened.length) updateIdleControls();
         return;
       }
       if (closed.length === 0) return;
@@ -253,12 +261,20 @@ export function activate(context) {
       if (event.affectsConfiguration("leitmotif.highlight.enabled")) decorations.clear();
     }),
   );
+  getPlayer();
   updateStatus();
 
   if (testMessages) {
     return {
       /** @param {typeof createPlayerPanel} [factory] */
-      usePanel(factory = createPlayerPanel) { player?.panel.dispose(); panelFactory = factory; },
+      usePanel(factory = createPlayerPanel) {
+        const previous = player;
+        player = null;
+        previous?.panel.dispose();
+        panelFactory = factory;
+      },
+      get playerVisible() { return player?.panel.visible ?? false; },
+      get statusCommand() { return status.command; },
       get range() { return decorations.range; },
       get messages() { return [...testMessages]; },
     };

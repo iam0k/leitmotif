@@ -65,3 +65,17 @@ test("sends idle file details only when the webview is ready and playback is idl
   channel.showIdle(file);
   assert.deepEqual(sent, [play, { type: "stop", id: 1 }, { type: "idle", file }]);
 });
+
+test("a recreated view waits for ready before it receives the next playback", () => {
+  const sent = [];
+  const channel = createPlaybackChannel((message) => sent.push(message));
+  const play = { type: "play", id: 1, text: "count", style: "ambient", label: "Counter.cs" };
+  channel.ready();
+  channel.play(play);
+  channel.reset();
+  assert.equal(channel.isReady, false);
+  channel.play({ ...play, id: 2 });
+  assert.equal(sent.length, 1);
+  channel.ready();
+  assert.deepEqual(sent, [play, { ...play, id: 2 }]);
+});

@@ -27,9 +27,10 @@ suite("Leitmotif in VS Code", () => {
 
   teardown(async () => {
     await vscode.commands.executeCommand("leitmotif.stop");
-    api.usePanel();
     await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
   });
+
+  suiteTeardown(() => api.usePanel());
 
   test("registers every MVP command and loads the actual webview script", async () => {
     const commands = await vscode.commands.getCommands(true);
@@ -38,6 +39,8 @@ suite("Leitmotif in VS Code", () => {
     }
     await vscode.commands.executeCommand("leitmotif.showPanel");
     await eventually(() => api.messages.some(({ type }) => type === "ready"));
+    assert.equal(api.playerVisible, true);
+    assert.ok(vscode.window.tabGroups.all.every(({ tabs }) => tabs.every(({ label }) => label !== "Leitmotif")));
   });
 
   test("the actual player starts or requests an audio gesture for both styles", async () => {
@@ -64,6 +67,30 @@ suite("Leitmotif in VS Code", () => {
     } finally {
       await configuration.update("style", original, vscode.ConfigurationTarget.Global);
     }
+  });
+
+  test("status-bar Play reaches the collapsed bottom view", async () => {
+    const document = await vscode.workspace.openTextDocument({ language: "javascript", content: "const count = 1;\n".repeat(20) });
+    await vscode.window.showTextDocument(document);
+    await vscode.commands.executeCommand("workbench.action.closePanel");
+    await eventually(() => !api.playerVisible, "The bottom view did not collapse");
+    const start = api.messages.length;
+    const messages = () => api.messages.slice(start);
+    assert.equal(api.statusCommand, "leitmotif.play");
+    await vscode.commands.executeCommand(api.statusCommand);
+    await eventually(() => messages().some(({ type }) => ["started", "needsGesture", "error"].includes(type)),
+      "The collapsed view did not receive Play");
+    assert.equal(messages().find(({ type }) => type === "error")?.message, undefined);
+    assert.equal(api.statusCommand, "leitmotif.stop");
+    if (messages().some(({ type }) => type === "needsGesture")) {
+      await eventually(() => api.playerVisible, "The sound prompt did not reopen the view");
+    } else {
+      await eventually(() => api.range && messages().some(({ type }) => type === "tick"));
+      assert.equal(api.playerVisible, false);
+    }
+    await vscode.commands.executeCommand(api.statusCommand);
+    assert.equal(api.range, undefined);
+    assert.equal(api.statusCommand, "leitmotif.play");
   });
 
   test("routes selection playback and clears decorations on Stop, edits, and panel close", async () => {
@@ -153,16 +180,15 @@ suite("Leitmotif in VS Code", () => {
   test("panel Play uses the visible selection when the panel takes focus", async () => {
     let receive, view;
     const sent = [];
-    api.usePanel((_extensionUri, onMessage, onClose, onViewChange) => {
+    api.usePanel((_extensionUri, onMessage, onClose) => {
       receive = onMessage;
       view = vscode.window.createWebviewPanel("leitmotif.test", "Test Player", {
         viewColumn: vscode.ViewColumn.Beside,
         preserveFocus: true,
       });
-      const viewState = view.onDidChangeViewState(onViewChange);
-      view.onDidDispose(() => { viewState.dispose(); onClose(); });
+      view.onDidDispose(onClose);
       return {
-        get visible() { return view.visible; },
+        visible: true,
         reveal: () => view.reveal(view.viewColumn, true),
         dispose: () => view.dispose(),
         send: (message) => sent.push(message),
