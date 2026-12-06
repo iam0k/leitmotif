@@ -6,7 +6,7 @@ og-description: Set up Leitmotif locally, test its editor and Web Audio features
 twitter-description: Set up Leitmotif locally, test its editor and Web Audio features, and regenerate the sampled piano bank.
 proficiency: Expert
 published: 2026-11-30
-modified: 2026-12-05
+modified: 2026-12-06
 -->
 
 # Leitmotif development guide: Run and test the app locally
@@ -148,3 +148,5 @@ node tools/build-docs.mjs
 ```
 
 Run `node tools/build-docs.mjs --check` to confirm the committed pages and `sitemap.xml` match the Markdown; it changes nothing and fails if a file is out of date. The build also fails on a broken link, a link to a missing heading, or an unclosed code fence. A comment block at the top of each Markdown file sets the page's kicker, title, descriptions, and dates; update `modified` when you change a page's content. Comments before headings, tables, and lists set section anchors, table labels, the case-study experiment, and the read-next links. GitHub hides these comments. For an animated GIF, add a still frame named `<name>-still.png` beside it; visitors who prefer reduced motion see the still frame instead.
+
+Start a download link's label with **Download** to give it a button style in the HTML docs. On GitHub it renders as a regular Markdown link.

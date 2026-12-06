@@ -44,7 +44,7 @@
         "image": "https://iam0k.github.io/leitmotif/docs/i/leitmotif-javascript-live-spectrogram.png",
         "inLanguage": "en",
         "datePublished": "2026-11-30",
-        "dateModified": "2026-12-05",
+        "dateModified": "2026-12-06",
         "author": { "@type": "Person", "@id": "https://iam0k.github.io/leitmotif/#author", "name": "iam0k", "url": "https://github.com/iam0k" },
         "proficiencyLevel": "Expert",
         "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -68,7 +68,7 @@
   <link rel="preload" href="../../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../styles/fonts.css">
-  <link rel="stylesheet" href="docs.css?v=46e4cb01ed82">
+  <link rel="stylesheet" href="docs.css?v=395f45ca65d2">
   <link rel="stylesheet" href="../../styles/site-footer.css">
   <script src="docs-menu.js" defer></script>
   <script src="../../scripts/share-page.js" defer></script>
@@ -236,6 +236,7 @@ npm run package -- --out leitmotif.vsix</code></pre>
           <p>The Markdown files are the source of truth: <a href="https://github.com/iam0k/leitmotif/tree/main/docs"><code>docs/*.md</code></a> and <a href="third-party-notices.html"><code>THIRD_PARTY_NOTICES.md</code></a>. Never edit <code>docs/site/*.html</code> directly. After changing the Markdown, regenerate the styled pages from the repository root:</p>
           <pre class="code-block"><code>node tools/build-docs.mjs</code></pre>
           <p>Run <code>node tools/build-docs.mjs --check</code> to confirm the committed pages and <code>sitemap.xml</code> match the Markdown; it changes nothing and fails if a file is out of date. The build also fails on a broken link, a link to a missing heading, or an unclosed code fence. A comment block at the top of each Markdown file sets the page's kicker, title, descriptions, and dates; update <code>modified</code> when you change a page's content. Comments before headings, tables, and lists set section anchors, table labels, the case-study experiment, and the read-next links. GitHub hides these comments. For an animated GIF, add a still frame named <code>&lt;name&gt;-still.png</code> beside it; visitors who prefer reduced motion see the still frame instead.</p>
+          <p>Start a download link's label with <strong>Download</strong> to give it a button style in the HTML docs. On GitHub it renders as a regular Markdown link.</p>
         </section>
       </article>
       <footer class="article-footer"><a href="#guide">Back to top</a></footer>

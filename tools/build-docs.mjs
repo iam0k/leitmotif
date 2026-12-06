@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 // caption. An image before the first section is the hero image. A raw <img>
 // line becomes a narrow phone-sized figure. An animated GIF with a sibling
 // <name>-still.png shows that still frame to visitors who prefer reduced motion.
+// Links whose labels start with "Download" get the download button style.
 // Links to other docs pages and #anchors are checked; a broken one fails the build.
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -259,7 +260,11 @@ function inline(text, page, pages){
   // escaping it once for the attribute.
   const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   out = esc(out)
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${attr(linkTarget(unesc(href), page, pages))}">${label}</a>`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
+      const target = attr(linkTarget(unesc(href), page, pages));
+      if (!/^Download\b/i.test(plain(label).trim())) return `<a href="${target}">${label}</a>`;
+      return `<a class="docs-download" href="${target}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span>${label}</span></a>`;
+    })
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*\s][^*]*?)\*/g, "<em>$1</em>");
   return out.replace(/\u0000(\d+)\u0000/g, (_, n) => codes[n]);

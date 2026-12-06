@@ -71,6 +71,24 @@ code { font: .87em var(--code-font); }
 .try-link { gap: .35rem; padding: .55rem .85rem; flex-shrink: 0; border-radius: .55rem; background: var(--control); color: var(--control-ink); text-decoration: none; font-weight: 650; }
 .try-link:hover { opacity: .86; }
 .try-link svg { width: .9rem; height: .9rem; }
+.docs-download {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .45rem .85rem;
+  border-radius: .55rem;
+  background: var(--control);
+  color: var(--control-ink);
+  font-weight: 650;
+  line-height: 1.35;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.docs-download:hover { background: color-mix(in srgb, var(--control) 85%, var(--page)); }
+.docs-download svg { inline-size: 1em; block-size: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.docs-download span { min-inline-size: 0; overflow-wrap: anywhere; }
 .docs-menu-trigger { display: none; }
 .docs-menu-button {
   align-items: center;

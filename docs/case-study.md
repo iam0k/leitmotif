@@ -6,7 +6,7 @@ og-description: How Leitmotif grew from a playful prototype into a careful brows
 twitter-description: How Leitmotif grew from a playful prototype into a thoughtful browser application.
 proficiency: Beginner
 published: 2026-11-30
-modified: 2026-12-05
+modified: 2026-12-06
 -->
 
 # Building Leitmotif one careful iteration at a time
@@ -132,6 +132,14 @@ The visualizations are not decoration. They explain why the music changed. That 
 ## How does Leitmotif work in VS Code?
 
 The VS Code extension plays a selection or an open file and highlights each sounding token in the editor. Both the website and extension use the shared scoring and audio engine. The extension removes shared indentation from selections before scoring them, which can change how a snippet sounds compared with pasting it into the site. Golden tests cover the shared engine's notes, chords, and Web Audio calls for the built-in examples.
+
+[Watch the 48-second VS Code demo with sound](i/leitmotif-vscode-extension-demo.mp4). It shows how to start Ambient from the editor menu, enable sound, and play the file again from the status bar with the panel closed.
+
+![Leitmotif highlights a sounding JavaScript token while the VS Code player shows Ambient playback and elapsed time.](i/leitmotif-vscode-extension-demo-still.png)
+
+[Download the Leitmotif 1.0.0 VSIX](https://github.com/iam0k/leitmotif/releases/download/v1.0.0/leitmotif-1.0.0.vsix)
+
+Follow the [extension quick start](overview.md#how-do-i-use-leitmotif-in-vs-code) to install it and play your first file.
 
 <!-- section: accessibility -->
 ## Accessibility was part of the design work

@@ -39,9 +39,11 @@ Try the [variable rename experiment](case-study.md#what-can-you-try-in-under-a-m
 
 Pick a file you know well. Hear a familiar name come back as a note and watch the highlight follow the music. The extension works offline in desktop VS Code 1.96 or later.
 
-1. [Download the Leitmotif 1.0.0 VSIX](https://github.com/iam0k/leitmotif/releases/download/v1.0.0/leitmotif-1.0.0.vsix). You can also [build the VSIX locally](development.md#how-do-i-build-and-test-the-vs-code-extension).
+1. [Download the Leitmotif 1.0.0 VSIX](https://github.com/iam0k/leitmotif/releases/download/v1.0.0/leitmotif-1.0.0.vsix)
 2. In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, and select the downloaded file.
 3. Open one of your source files and click **Play Ambient** in the status bar. Select a few lines first to hear just that part. If prompted, click **Enable Sound** in the **Leitmotif** view beside Terminal.
+
+You can also [build the VSIX locally](development.md#how-do-i-build-and-test-the-vs-code-extension).
 
 [Watch the 48-second VS Code demo with sound](i/leitmotif-vscode-extension-demo.mp4). It shows how to start Ambient from the editor’s right-click menu, enable sound, and replay the file from the status bar with the panel closed.
 
