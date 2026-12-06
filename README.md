@@ -6,7 +6,9 @@ Leitmotif is an open-source code sonification tool for your browser and VS Code.
 
 **[Try Leitmotif in your browser](https://iam0k.github.io/leitmotif/)** · [Install in VS Code](#leitmotif-for-vs-code) · [Read the documentation](https://iam0k.github.io/leitmotif/docs/site/)
 
-![Leitmotif in dark mode, with an Ambient spectrogram above the highlighted JavaScript example.](docs/i/leitmotif-javascript-live-spectrogram.png)
+[![Watch the Leitmotif demo with sound. A live spectrogram appears above the highlighted JavaScript snippet.](docs/i/leitmotif-overview-still.png)](https://iam0k.github.io/leitmotif/docs/i/leitmotif-overview.mp4)
+
+[Watch the 39-second demo with sound](https://iam0k.github.io/leitmotif/docs/i/leitmotif-overview.mp4) · [MP4 file in this repository](docs/i/leitmotif-overview.mp4)
 
 ## Quick start
 
