@@ -6,7 +6,7 @@ og-description: Get started with Leitmotif, a browser tool that turns source cod
 twitter-description: Get started with Leitmotif and turn source code into music with live visualizations and WAV export.
 proficiency: Beginner
 published: 2026-11-30
-modified: 2026-12-05
+modified: 2026-12-06
 -->
 
 # Leitmotif overview: Hear your code with Leitmotif
@@ -26,6 +26,13 @@ Try the [variable rename experiment](case-study.md#what-can-you-try-in-under-a-m
 
 > [!TIP]
 > On iPhone, turn off Silent mode if you hear no sound.
+
+<!-- section: demo | Video demo -->
+## What does Leitmotif sound like?
+
+[Watch the 39-second demo with sound](i/leitmotif-overview.mp4) to hear the same JavaScript snippet in Ambient and Piano. The demo switches among Piano Roll, Spectrogram, and Notes during playback, then shows how to save a WAV and reopen a shared snippet.
+
+![A violet and orange spectrogram fills the visualizer while Leitmotif highlights the active token in the JavaScript editor.](i/leitmotif-overview-still.png)
 
 <!-- section: vscode | VS Code extension -->
 ## How do I use Leitmotif in VS Code?
