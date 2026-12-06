@@ -4,13 +4,17 @@ Hear a file you know well become music. Pick a few lines or play the whole file 
 
 ## Install from a VSIX
 
-Use desktop VS Code 1.96 or later. Sign into GitHub and open a successful **VS Code Checks** run in [GitHub Actions](https://github.com/iam0k/leitmotif/actions). Download `leitmotif.vsix` under **Artifacts**, then run **Extensions: Install from VSIX...** in the Command Palette and select the file.
+Use desktop VS Code 1.96 or later. [Download the Leitmotif 1.0.0 VSIX](https://github.com/iam0k/leitmotif/releases/download/v1.0.0/leitmotif-1.0.0.vsix), then run **Extensions: Install from VSIX...** in the Command Palette and select the downloaded file.
 
 ## Play your own code
 
 1. Open one of your source files. Select a few lines to play just that part, or leave the selection empty to play the file.
 2. Click **Play Ambient** in the status bar. If prompted, click **Enable Sound** in the **Leitmotif** view beside Terminal.
 3. Watch the highlight follow the music. Try the same lines in Piano with **Leitmotif: Choose Music Style**.
+
+[![Watch the VS Code demo. Leitmotif highlights a sounding JavaScript token above the Ambient player panel.](https://iam0k.github.io/leitmotif/docs/i/leitmotif-vscode-extension-demo-still.png)](https://iam0k.github.io/leitmotif/docs/i/leitmotif-vscode-extension-demo.mp4)
+
+[Watch the 48-second Ambient demo with sound](https://iam0k.github.io/leitmotif/docs/i/leitmotif-vscode-extension-demo.mp4)
 
 You can also use **Play** and **Stop** in the editor context menu or assign shortcuts in **Keyboard Shortcuts**.
 
