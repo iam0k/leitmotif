@@ -23,11 +23,15 @@ Next, try the [variable rename experiment](docs/case-study.md#what-can-you-try-i
 
 Open a file you know well and listen for familiar names coming back as notes. Leitmotif plays a selection or the whole file in Ambient or Piano and highlights the sounding tokens. Playback happens locally in desktop VS Code 1.96 or later.
 
-1. Sign into GitHub and open the latest successful **VS Code Checks** run on `main`. Download `leitmotif.vsix` from **Artifacts**. [GitHub Actions](https://github.com/iam0k/leitmotif/actions)
+1. [Download the Leitmotif 1.0.0 VSIX](https://github.com/iam0k/leitmotif/releases/download/v1.0.0/leitmotif-1.0.0.vsix).
 2. In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, and select the downloaded file.
 3. Open one of your source files and click **Play** in the status bar. If prompted, click **Enable Sound** in the **Leitmotif** view beside Terminal.
 
 You can also [build the VSIX locally](docs/development.md#how-do-i-build-and-test-the-vs-code-extension).
+
+[![Watch the VS Code demo. Leitmotif highlights a sounding JavaScript token above the Ambient player panel.](docs/i/leitmotif-vscode-extension-demo-still.png)](https://iam0k.github.io/leitmotif/docs/i/leitmotif-vscode-extension-demo.mp4)
+
+[Watch the 48-second VS Code demo with sound](https://iam0k.github.io/leitmotif/docs/i/leitmotif-vscode-extension-demo.mp4) · [MP4 file in this repository](docs/i/leitmotif-vscode-extension-demo.mp4)
 
 ## How it works
 
